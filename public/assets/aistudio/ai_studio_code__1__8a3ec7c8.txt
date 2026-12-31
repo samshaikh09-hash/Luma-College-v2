@@ -1,0 +1,67 @@
+Clean up `Luma-College-v2` (package `io.github.impostor343.lumacollege`) by removing ALL non-College / dead code, unused Room tables, obsolete tests, and unnecessary permissions that belong to the main LUMA Calendar app — while keeping EVERY College-relevant feature, widget, and screen working identically (do not redesign or drop College functionality).
+
+### 1. DO NOT REMOVE — Keep As-Is
+Keep all of these screens, engines, and widgets fully intact:
+- `ui/CollegeAppShell.kt` (Home / Schedule / Subjects / Exams / Results bottom bar)
+- `ui/screens/college/CollegeHomeDashboard.kt` & `CollegeHomeCoolFeatures.kt` (`SkipDaySimulatorCard`, `StudyFocusTimerCard`, `WeeklyLoadAndVaultCard`, `AttendanceGoalCalcDialog`)
+- `ui/screens/college/CollegeScreen.kt`, `CollegeDialogs.kt`, `LectureDetailScreen.kt`
+- `ui/screens/college/SubjectStudyVaultScreen.kt`, `SubjectCheckFlashcardsSection.kt`, `RevisionPlannerDialog.kt`, `FlashcardUniqueTools.kt`, `SubjectPaperPredictionSection.kt`, `PaperBlueprintBuilderDialog.kt`, `QuestionBankPdfDialog.kt`, `QuestionBankAiImportDialog.kt`
+- `ui/screens/college/ExamPlannerSection.kt`, `ExamRevisionSection.kt`, `ExamPapersHubScreen.kt`, `ActualExamPaperEditorScreen.kt`, `ActualExamPaperReviewScreens.kt`
+- `ui/screens/college/ResultsSection.kt`, `GtuResultsSubSection.kt`
+- `ui/screens/college/AiImportAssistantScreen.kt`, `AiImportReviewEditor.kt`
+- `ui/screens/settings/CollegeSettingsScreen.kt`, `SettingsWidgetsScreen.kt`, `DailyDigestCard.kt` (keep College-only: today's lectures, attendance alerts, upcoming exams)
+- `ui/security/*`, `security/AppLockManager.kt`, `ui/theme/*`, `ui/components/LumaComponents.kt`, `LumaMotion.kt`, `LumaAmPmTimeField.kt`, `LumaTextEditing.kt`, `EpochTime.kt`, `TagSelectorSection.kt`, `LumaCollegeSyncCard.kt`
+- `domain/AttendanceCalculator.kt`, `ActualExamPaperEngine.kt`, `PaperPredictionEngine.kt`, `PredictedPaperPdfEngine.kt`, `QuestionBankPdfEngine.kt`, `QuestionBankAiImportParser.kt`, `CollegeImportParser.kt`, `ExamPrepScheduleEngine.kt`, `FlashcardSmartEngine.kt`, `GtuAcademicEngine.kt`, `MarksCalculator.kt`, `NextUpSelector.kt`, `SubjectInitials.kt`, `SubjectVisuals.kt`, `LumaTime.kt`, `StudyVaultExtrasStore.kt`, `ExamPlanExtrasStore.kt`, `AiImportHistoryStore.kt`, `AutoBackupManager.kt`, `BackupManager.kt`
+- `widgets/NextClassExamWidgetProvider.kt`, `SubjectsGridWidgetProvider.kt`, `AgendaWidgetProvider.kt`, `AgendaWidgetService.kt`, `MonthlyCalendarWidgetProvider.kt` (keep College events/exams/holidays only), `VectorIconRenderer.kt`, `WidgetText.kt`, `LumaWidgetUpdater.kt`
+- `reminders/PostLectureAttendanceManager.kt`, `PostLectureAttendanceReceiver.kt`, `ReminderReceiver.kt`, `ReminderScheduler.kt`, `AutoBackupReceiver.kt`, `DailyDigest.kt`, `DailyDigestReceiver.kt`, `BootReceiver.kt`
+- `sync/LumaCollegeBridgeProvider.kt`, `LumaCollegeSyncAuth.kt`, `LumaCollegeSyncClient.kt`, `LumaCollegeSyncContract.kt`, `LumaCollegeSyncEngine.kt`, `LumaCollegeSyncModels.kt`
+- `share/LumaShareHelper.kt` (keep only College & Question Bank share handling)
+
+### 2. IMPORTANT — Safe Extraction Before Deleting
+Before deleting `scoring/LumaScoring.kt`, move `LumaScoring.formatClock(minutes: Int)` into `domain/LumaTime.kt` (or a small helper) and update all call sites in `ui/screens/college/ExamPlannerSection.kt` so it compiles with zero dependency on `scoring/`.
+
+### 3. DELETE — All Non-College / Dead Code Belonging to LUMA Calendar
+1. **Bytewise Companion** (delete completely + remove `repository.syncBytewiseNow()` from `LumaApplication.kt:29`):
+   - `sync/BytewiseCurriculumIndex.kt`, `sync/BytewisePlansParser.kt`, `sync/BytewiseSyncAuth.kt`, `sync/BytewiseSyncContract.kt`, `sync/BytewiseSyncManager.kt`
+   - Tests: `BytewiseCurriculumParseTest.kt`, `BytewisePlansParserTest.kt`
+2. **Scoring, Points & Mascot** (zero mascot UI in this app):
+   - `scoring/LumaScoring.kt` (after moving `formatClock`), `scoring/LumaScoringInput.kt`, `scoring/MascotRules.kt`, `scoring/PointOverrides.kt`, `scoring/PointRules.kt`
+   - `domain/MascotMoodEngine.kt`, `domain/ProductivityEngine.kt`, `domain/ProductivityInputBuilder.kt`, `domain/DailyRecapEngine.kt`, `domain/ExamMood.kt` (remove `ExamMood.evaluate` call from `LumaViewModel.kt:337` unless actually displayed in UI)
+   - Dead orphaned UI dialogs (0 references): `ui/components/PointsBreakdownDialog.kt`, `ui/components/TaskCompletionDialog.kt`
+   - Tests: `MascotMoodEngineTest.kt`, `ProductivityEngineTest.kt`, `DailyRecapAndTagTest.kt`
+3. **Flash Interruption Overlays & Foreground Service** (delete completely + remove `FlashExcuse.init(this)` from `LumaApplication.kt:25`):
+   - `domain/FlashInterruptionEngine.kt`, `reminders/FlashOverlayService.kt`, `reminders/FlashPopupActivity.kt`, `reminders/FlashExcuse.kt`, `reminders/FlashThemeHelper.kt`, `data/db/FlashEntities.kt`, `ui/components/FlashInterruptionDialog.kt`
+   - Test: `FlashInterruptionEngineTest.kt`
+4. **Freestyle, Sleep, Quotes & Unused Day Helpers**:
+   - `domain/FreestyleClock.kt`, `reminders/FreestyleTimerStore.kt`, `domain/SleepStore.kt`, `domain/DailyQuote.kt` (0 references)
+   - `domain/DayViewHelpers.kt`, `domain/DayTimeModel.kt`, `domain/TaskCompletionPolicy.kt`, `domain/SnoozePolicy.kt` (inline/move any tiny helper still needed by `EventDialogs.kt` or `ReminderReceiver.kt`)
+   - Test: `FreestyleAndWrapTest.kt`
+5. **Non-College Room Entity Files & Unused Alarm Audio**:
+   - `data/db/GalleryEntities.kt`, `data/db/YearbookEntities.kt`, `data/db/MediaSyncEntities.kt`, `data/db/AlarmEntities.kt`, `reminders/AlarmPlayer.kt` (if unused by kept College reminders; otherwise keep strictly the minimal College reminder tone playback)
+6. **Obsolete Docs & Leftover Prompts**:
+   - Delete `docs/LUMA_SCORING_SPEC.md` and `public/assets/aistudio/*` (Living World / Cinematic Gesture / Secret Surprise prompts).
+   - Rewrite `README.md` accurately for **LUMA College** (`io.github.impostor343.lumacollege`) — remove references to Mascot, Bytewise, Reviews, Freestyle, and Diary.
+
+### 4. Slim Down Room Database, Repository, ViewModel & Backups
+- In `data/db/LumaDatabase.kt`, `data/db/Daos.kt`, `data/db/Entities.kt`, `data/LumaRepository.kt`, and `ui/LumaViewModel.kt`:
+  - Remove all 34 non-College Room entities & DAOs: `FreestyleLogEntity`, `ManualScreenTimeEntity`, `ReviewEntity`, `SeriesEntity`, `MascotDailyStateEntity`, `Bytewise*` (6 tables), `DiaryEntryEntity`, `AlarmEntity`, `AlarmOutcomeEntity`, `PersonalTopListEntity`, `PersonalTopListItemEntity`, `Media*` (4 tables), `Flash*` (2 tables), `Gallery*` (6 tables), `Yearbook*` / `TimeCapsuleEntity` / `SpecialEventEntity` / `BirthdayThemeStateEntity` (5 tables).
+  - **Keep ONLY College tables**: `SemesterEntity`, `SubjectEntity`, `TimetableLectureEntity`, `AttendanceRecordEntity`, `AttendanceHistoryEntity`, `CalendarEventEntity` (College subset), `ReminderRuleEntity`, `SubjectChapterEntity`, `ChapterMaterialEntity`, `SubjectQuestionEntity`, `RevisionSessionEntity`, `ExamPlanEntity`, `ExamPlanItemEntity`, `PredictedPaperEntity`, `ActualExamPaperEntity`, `ActualExamQuestionEntity`, `ExamReviewQuestionEntity`, `ResultSemesterEntity`, `ResultSubjectEntity`, `InternalMarksEntity`.
+  - Keep `Database` cleanly migrated or reset cleanly with `fallbackToDestructiveMigration` only if this is a fresh standalone package — OR preserve a clean `version` upgrade path so existing `LUMA College` installs don't lose College data. (Do NOT drop or break any College table columns.)
+  - Strip all non-College `StateFlow`s, imports, and helper methods from `LumaViewModel.kt` (currently ~315 non-College references) and `LumaRepository.kt`.
+  - In `domain/BackupManager.kt`, remove non-College fields from the backup DTO and keep `Json { ignoreUnknownKeys = true }` so full backups exported from **LUMA Calendar** still restore all College tables cleanly with zero errors!
+- Clean `data/model/Enums.kt` & `data/model/CustomNames.kt` of unused non-College enums only if unreferenced anywhere (`DiaryMood`, `MascotExpression`, `FreestyleActivityType`, etc. — keep `EventCategory` College entries and `ThemeMode`/`AccentPreset`/`ColorMixPreset`/`FontStylePreset`/`FontScalePreset` intact).
+- Trim `ui/screens/calendar/EventDialogs.kt` to strictly College event categories (`COLLEGE_LECTURE`, `COLLEGE_EXAM`, `ASSIGNMENT`, `WORKING_DAY`, `HOLIDAY`, `REMINDER_COLLEGE`, `DEADLINE`, `PROJECT`), removing Flash/Scoring/Media hooks.
+
+### 5. Clean Manifest, Permissions & Small Redundancies
+- In `app/src/main/AndroidManifest.xml`:
+  - Remove `FlashOverlayService`, `FlashPopupActivity`, and unused permissions: `SYSTEM_ALERT_WINDOW`, `USE_FULL_SCREEN_INTENT`, `FOREGROUND_SERVICE_SPECIAL_USE`, `FOREGROUND_SERVICE_MEDIA_PLAYBACK` (and `FOREGROUND_SERVICE` if no remaining foreground service needs it).
+  - Keep `POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED`, `VIBRATE`, `SCHEDULE_EXACT_ALARM`, `USE_EXACT_ALARM`, `WAKE_LOCK` (if needed for reminders), `.share.CollegeImportAlias`, `.share.QuestionBankImportAlias`, `FileProvider`, `LumaCollegeBridgeProvider`, and all 4 widget receivers + `AgendaWidgetService`.
+- In `widgets/AgendaWidgetProvider.kt`: remove the dead `SECTION_PERSONAL` constant/branch and keep tabs strictly College-native (`Lectures` / `Exams & Tasks`).
+- In `ui/screens/college/CollegeScreen.kt`: keep all 5 sub-tabs accessible, but add a parameter (e.g. `showInternalSubTabBar: Boolean = true`, set `false` when hosted inside `CollegeAppShell`) so users don't see a redundant second tab bar under the bottom navigation bar. Expose `AI Import` as a top-bar action button when the inner strip is hidden.
+- Keep **all** existing College cool features (`SkipDaySimulatorCard`, `StudyFocusTimerCard`, `WeeklyLoadAndVaultCard`, `AttendanceGoalCalcDialog`) intact — do NOT remove them.
+
+### 6. Verification Checklist (must pass cleanly)
+1. Zero references left to deleted classes, tables, DAOs, permissions, or `Bytewise` / `FlashExcuse` / `Mascot` / `Freestyle` / `Gallery` / `Yearbook` / `Diary` / `MediaSync`.
+2. Update any remaining tests (`ComprehensiveAuditTest.kt`, `LumaBugfixAndPolicyTest.kt`, `LumaUpgradesTest.kt`, `UpdateFeaturesTest.kt`, `SmartBunkAndBackupTest.kt`) that imported deleted non-College classes, keeping all College unit tests intact.
+3. Run `./gradlew compileDebugKotlin testDebugUnitTest` and verify zero compile errors and zero failing tests.
+4. Keep `BackupManager` backward-compatible with JSON backups exported from main **LUMA Calendar** (`ignoreUnknownKeys = true`).

@@ -97,45 +97,6 @@ data class RevisionSessionEntity(
     val completedAt: Long = System.currentTimeMillis()
 )
 
-/**
- * Personal curated ranked Top Lists for Movies, Series, Books, or All Reviews.
- */
-@Serializable
-@Entity(tableName = "personal_top_lists")
-data class PersonalTopListEntity(
-    @PrimaryKey val id: String,
-    val title: String,
-    val description: String = "",
-    val categoryScope: String = "ALL", // ALL, MOVIES, SERIES, BOOKS
-    val moodTag: String = "",
-    val accentHex: String = "#4F46E5",
-    val createdAt: Long = System.currentTimeMillis(),
-    val updatedAt: Long = System.currentTimeMillis()
-)
-
-/**
- * One ranked entry inside a Personal Top List.
- */
-@Serializable
-@Entity(
-    tableName = "personal_top_list_items",
-    indices = [Index("listId")]
-)
-data class PersonalTopListItemEntity(
-    @PrimaryKey val id: String,
-    val listId: String,
-    val rankOrder: Int,
-    val itemType: String = "REVIEW", // REVIEW, SERIES, CUSTOM
-    val refId: String? = null,
-    val title: String,
-    val note: String = "",
-    val rating: Float = 0f,
-    val coverUri: String? = null,
-    val addedAt: Long = System.currentTimeMillis(),
-    @ColumnInfo(defaultValue = "''") val subtitle: String = "",
-    @ColumnInfo(defaultValue = "0") val updatedAt: Long = System.currentTimeMillis()
-)
-
 @Dao
 interface StudyVaultDao {
     // Chapters
@@ -231,45 +192,18 @@ interface StudyVaultDao {
 
     @Query("DELETE FROM revision_sessions WHERE id = :id")
     suspend fun deleteRevisionSession(id: String)
-}
 
-@Dao
-interface PersonalTopListDao {
-    @Query("SELECT * FROM personal_top_lists ORDER BY updatedAt DESC")
-    fun observeAllLists(): Flow<List<PersonalTopListEntity>>
+    @Query("DELETE FROM subject_chapters")
+    suspend fun clearAllChapters()
 
-    @Query("SELECT * FROM personal_top_lists ORDER BY updatedAt DESC")
-    suspend fun getAllListsSnapshot(): List<PersonalTopListEntity>
+    @Query("DELETE FROM chapter_materials")
+    suspend fun clearAllMaterials()
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun upsertList(list: PersonalTopListEntity)
+    @Query("DELETE FROM subject_questions")
+    suspend fun clearAllQuestions()
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun upsertLists(lists: List<PersonalTopListEntity>)
-
-    @Query("DELETE FROM personal_top_lists WHERE id = :id")
-    suspend fun deleteList(id: String)
-
-    @Query("SELECT * FROM personal_top_list_items ORDER BY rankOrder ASC, addedAt ASC")
-    fun observeAllItems(): Flow<List<PersonalTopListItemEntity>>
-
-    @Query("SELECT * FROM personal_top_list_items ORDER BY rankOrder ASC, addedAt ASC")
-    suspend fun getAllItemsSnapshot(): List<PersonalTopListItemEntity>
-
-    @Query("SELECT * FROM personal_top_list_items WHERE listId = :listId ORDER BY rankOrder ASC, addedAt ASC")
-    suspend fun getItemsForListSnapshot(listId: String): List<PersonalTopListItemEntity>
-
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun upsertItem(item: PersonalTopListItemEntity)
-
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun upsertItems(items: List<PersonalTopListItemEntity>)
-
-    @Query("DELETE FROM personal_top_list_items WHERE id = :id")
-    suspend fun deleteItem(id: String)
-
-    @Query("DELETE FROM personal_top_list_items WHERE listId = :listId")
-    suspend fun deleteItemsForList(listId: String)
+    @Query("DELETE FROM revision_sessions")
+    suspend fun clearAllRevisionSessions()
 }
 
 /**
@@ -375,5 +309,11 @@ interface ExamPlanDao {
 
     @Query("UPDATE exam_plan_items SET isChecked = :checked, updatedAt = :now WHERE planId = :planId")
     suspend fun setAllCheckedForPlan(planId: String, checked: Boolean, now: Long)
+
+    @Query("DELETE FROM exam_plan_items")
+    suspend fun clearAllItems()
+
+    @Query("DELETE FROM exam_plans")
+    suspend fun clearAllPlans()
 }
 

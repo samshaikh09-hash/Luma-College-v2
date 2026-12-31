@@ -98,4 +98,13 @@ interface ResultsDao {
 
     @Query("DELETE FROM internal_marks WHERE subjectId = :subjectId")
     suspend fun deleteInternalForSubject(subjectId: String)
+
+    @Query("DELETE FROM internal_marks")
+    suspend fun clearInternal()
+
+    @Query("DELETE FROM result_subjects")
+    suspend fun clearSubjects()
+
+    @Query("DELETE FROM result_semesters")
+    suspend fun clearSemesters()
 }

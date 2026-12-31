@@ -41,11 +41,6 @@ object LumaShareHelper {
         else -> null
     }
 
-    fun isGalleryMediaMime(mimeType: String?): Boolean {
-        val m = mimeType?.lowercase(Locale.US).orEmpty()
-        return m.startsWith("image/") || m.startsWith("video/")
-    }
-
     fun isLikelyTextMime(mimeType: String?, fileName: String = ""): Boolean {
         val m = mimeType?.lowercase(Locale.US).orEmpty()
         val f = fileName.lowercase(Locale.US)

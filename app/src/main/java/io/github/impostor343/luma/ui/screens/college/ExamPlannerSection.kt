@@ -45,7 +45,6 @@ import io.github.impostor343.luma.domain.ExamPrepScheduleConfig
 import io.github.impostor343.luma.domain.ExamPrepScheduleEngine
 import io.github.impostor343.luma.domain.LumaTime
 import io.github.impostor343.luma.domain.TimeInterval
-import io.github.impostor343.luma.scoring.LumaScoring
 import io.github.impostor343.luma.ui.components.*
 import io.github.impostor343.luma.ui.theme.LocalLumaColors
 import io.github.impostor343.luma.ui.theme.MonoFontFamily
@@ -540,7 +539,7 @@ internal fun ExamPlanDetailScreen(
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
-                                "${LumaScoring.formatClock(plan.defaultStartMinute)}–${LumaScoring.formatClock(extras.dayEndMinute)}",
+                                "${LumaTime.formatClock(plan.defaultStartMinute)}–${LumaTime.formatClock(extras.dayEndMinute)}",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 maxLines = 1,
@@ -1035,7 +1034,7 @@ internal fun ExamPlanDetailScreen(
                 onToggleItemPinned(target.id, dateIso != null && pinned)
                 slotPickerItem = null
                 onShowMessage(
-                    if (dateIso != null) "Session mapped to $dateIso (${LumaScoring.formatClock(startMin ?: 0)} – ${LumaScoring.formatClock(endMin ?: 0)})${if (pinned) " • Locked" else ""}."
+                    if (dateIso != null) "Session mapped to $dateIso (${LumaTime.formatClock(startMin ?: 0)} – ${LumaTime.formatClock(endMin ?: 0)})${if (pinned) " • Locked" else ""}."
                     else "Session unscheduled."
                 )
             }
@@ -1974,7 +1973,7 @@ private fun ExamPlanTopicEditorDialog(
                         ) {
                             Icon(Icons.Rounded.Schedule, contentDescription = null, modifier = Modifier.size(15.dp))
                             Spacer(Modifier.width(5.dp))
-                            Text("Start: ${LumaScoring.formatClock(startTimeMinutes)}", maxLines = 1, style = MaterialTheme.typography.labelMedium)
+                            Text("Start: ${LumaTime.formatClock(startTimeMinutes)}", maxLines = 1, style = MaterialTheme.typography.labelMedium)
                         }
                         OutlinedButton(
                             onClick = { showEndTimePicker = true },
@@ -1983,13 +1982,13 @@ private fun ExamPlanTopicEditorDialog(
                         ) {
                             Icon(Icons.Rounded.Schedule, contentDescription = null, modifier = Modifier.size(15.dp))
                             Spacer(Modifier.width(5.dp))
-                            Text("End: ${LumaScoring.formatClock(endTimeMinutes)}", maxLines = 1, style = MaterialTheme.typography.labelMedium)
+                            Text("End: ${LumaTime.formatClock(endTimeMinutes)}", maxLines = 1, style = MaterialTheme.typography.labelMedium)
                         }
                     }
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         items(listOf(6 * 60, 8 * 60, 10 * 60, 14 * 60, 16 * 60, 18 * 60, 19 * 60, 20 * 60, 21 * 60)) { min ->
                             LumaFilterPill(
-                                label = LumaScoring.formatClock(min),
+                                label = LumaTime.formatClock(min),
                                 selected = startTimeMinutes == min,
                                 onClick = {
                                     startTimeMinutes = min
@@ -2291,7 +2290,7 @@ private fun SessionSlotPickerDialog(
                         modifier = Modifier.weight(1f)
                     ) {
                         Text(
-                            "Start\n${LumaScoring.formatClock(startMin)}",
+                            "Start\n${LumaTime.formatClock(startMin)}",
                             style = MaterialTheme.typography.labelMedium,
                             textAlign = TextAlign.Center
                         )
@@ -2302,7 +2301,7 @@ private fun SessionSlotPickerDialog(
                         modifier = Modifier.weight(1f)
                     ) {
                         Text(
-                            "End\n${LumaScoring.formatClock(endMin)}",
+                            "End\n${LumaTime.formatClock(endMin)}",
                             style = MaterialTheme.typography.labelMedium,
                             textAlign = TextAlign.Center
                         )
@@ -2540,10 +2539,10 @@ private fun ExamPlanSessionItemCard(
                         append(item.scheduledDateIso)
                         if (item.startTimeMinutes != null) {
                             append(" • ")
-                            append(LumaScoring.formatClock(item.startTimeMinutes))
+                            append(LumaTime.formatClock(item.startTimeMinutes))
                             if (item.endTimeMinutes != null) {
                                 append(" – ")
-                                append(LumaScoring.formatClock(item.endTimeMinutes))
+                                append(LumaTime.formatClock(item.endTimeMinutes))
                             }
                         }
                         if (plan.syncToTasks) append(" • In Tasks")
@@ -3088,14 +3087,14 @@ private fun ExamPlanScheduleControls(
                 shape = RoundedCornerShape(12.dp),
                 modifier = Modifier.weight(1f)
             ) {
-                Text("Start\n${LumaScoring.formatClock(startMinute)}", style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center)
+                Text("Start\n${LumaTime.formatClock(startMinute)}", style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center)
             }
             OutlinedButton(
                 onClick = { showEndPicker = true },
                 shape = RoundedCornerShape(12.dp),
                 modifier = Modifier.weight(1f)
             ) {
-                Text("End\n${LumaScoring.formatClock(endMinute)}", style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center)
+                Text("End\n${LumaTime.formatClock(endMinute)}", style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center)
             }
         }
 

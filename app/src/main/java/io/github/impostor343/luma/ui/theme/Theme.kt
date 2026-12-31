@@ -133,59 +133,17 @@ fun LumaTheme(
     val baseSecondary = if (hasMix) ensureLightLegible(ensureDarkLegible(rawSecondary, isDark), isDark) else defaultSecondary
     val baseTertiary = if (hasMix) ensureLightLegible(ensureDarkLegible(rawTertiary, isDark), isDark) else defaultTertiary
 
-    val bdayPrimary = if (isDark) BirthdayDarkPrimary else BirthdayLightPrimary
-    val bdaySecondary = if (isDark) BirthdayDarkSecondary else BirthdayLightSecondary
-    val bdayTertiary = if (isDark) BirthdayDarkTertiary else BirthdayLightTertiary
+    val primary = basePrimary
+    val secondary = baseSecondary
+    val tertiary = baseTertiary
 
-    val primary = when {
-        birthdayThemeActive && !birthdayThemeSubtle -> bdayPrimary
-        birthdayThemeActive && birthdayThemeSubtle -> lerp(basePrimary, bdayPrimary, 0.55f)
-        else -> basePrimary
-    }
-    val secondary = when {
-        birthdayThemeActive && !birthdayThemeSubtle -> bdaySecondary
-        birthdayThemeActive && birthdayThemeSubtle -> lerp(baseSecondary, bdaySecondary, 0.45f)
-        else -> baseSecondary
-    }
-    val tertiary = when {
-        birthdayThemeActive && !birthdayThemeSubtle -> bdayTertiary
-        birthdayThemeActive && birthdayThemeSubtle -> lerp(baseTertiary, bdayTertiary, 0.40f)
-        else -> baseTertiary
-    }
-
-    val useFullBirthdaySurfaces = birthdayThemeActive && !birthdayThemeSubtle
-    val canvas = when {
-        useFullBirthdaySurfaces -> if (isDark) BirthdayDarkCanvas else BirthdayLightCanvas
-        isDark -> LumaObsidianCanvas
-        else -> LumaPorcelainCanvas
-    }
-    val card = when {
-        useFullBirthdaySurfaces -> if (isDark) BirthdayDarkCard else BirthdayLightCard
-        isDark -> LumaObsidianCard
-        else -> LumaPorcelainCard
-    }
-    val surfaceVariant = when {
-        useFullBirthdaySurfaces -> if (isDark) BirthdayDarkSurfaceVariant else BirthdayLightSurfaceVariant
-        isDark -> LumaObsidianSurfaceVariant
-        else -> LumaPorcelainSurfaceVariant
-    }
-    val outline = when {
-        useFullBirthdaySurfaces -> if (isDark) BirthdayDarkOutline else BirthdayLightOutline
-        birthdayThemeActive && birthdayThemeSubtle -> lerp(if (isDark) LumaObsidianOutline else LumaPorcelainOutline, bdayPrimary, 0.25f)
-        isDark -> LumaObsidianOutline
-        else -> LumaPorcelainOutline
-    }
+    val canvas = if (isDark) LumaObsidianCanvas else LumaPorcelainCanvas
+    val card = if (isDark) LumaObsidianCard else LumaPorcelainCard
+    val surfaceVariant = if (isDark) LumaObsidianSurfaceVariant else LumaPorcelainSurfaceVariant
+    val outline = if (isDark) LumaObsidianOutline else LumaPorcelainOutline
     val outlineVariant = outline.copy(alpha = if (isDark) 0.65f else 0.70f)
-    val ink = when {
-        useFullBirthdaySurfaces -> if (isDark) BirthdayDarkInk else BirthdayLightInk
-        isDark -> LumaObsidianInk
-        else -> LumaPorcelainInk
-    }
-    val muted = when {
-        useFullBirthdaySurfaces -> if (isDark) BirthdayDarkMuted else BirthdayLightMuted
-        isDark -> LumaObsidianMuted
-        else -> LumaPorcelainMuted
-    }
+    val ink = if (isDark) LumaObsidianInk else LumaPorcelainInk
+    val muted = if (isDark) LumaObsidianMuted else LumaPorcelainMuted
 
     val primaryContainer = primary.copy(alpha = if (isDark) 0.18f else 0.11f)
     val secondaryContainer = secondary.copy(alpha = if (isDark) 0.18f else 0.11f)
@@ -214,11 +172,11 @@ fun LumaTheme(
             onSurface = ink,
             surfaceVariant = surfaceVariant,
             onSurfaceVariant = muted,
-            surfaceContainerLowest = if (useFullBirthdaySurfaces) BirthdayDarkCanvas else LumaObsidianContainerLowest,
-            surfaceContainerLow = if (useFullBirthdaySurfaces) lerp(BirthdayDarkCanvas, BirthdayDarkCard, 0.4f) else LumaObsidianContainerLow,
-            surfaceContainer = if (useFullBirthdaySurfaces) BirthdayDarkCard else LumaObsidianContainerDefault,
-            surfaceContainerHigh = if (useFullBirthdaySurfaces) BirthdayDarkSurfaceVariant else LumaObsidianContainerHigh,
-            surfaceContainerHighest = if (useFullBirthdaySurfaces) lerp(BirthdayDarkSurfaceVariant, BirthdayDarkOutline, 0.5f) else LumaObsidianContainerHighest,
+            surfaceContainerLowest = LumaObsidianContainerLowest,
+            surfaceContainerLow = LumaObsidianContainerLow,
+            surfaceContainer = LumaObsidianContainerDefault,
+            surfaceContainerHigh = LumaObsidianContainerHigh,
+            surfaceContainerHighest = LumaObsidianContainerHighest,
             outline = outline,
             outlineVariant = outlineVariant,
             error = errorColor,
@@ -244,11 +202,11 @@ fun LumaTheme(
             onSurface = ink,
             surfaceVariant = surfaceVariant,
             onSurfaceVariant = muted,
-            surfaceContainerLowest = if (useFullBirthdaySurfaces) BirthdayLightCard else LumaPorcelainContainerLowest,
-            surfaceContainerLow = if (useFullBirthdaySurfaces) lerp(BirthdayLightCard, BirthdayLightCanvas, 0.5f) else LumaPorcelainContainerLow,
-            surfaceContainer = if (useFullBirthdaySurfaces) BirthdayLightCanvas else LumaPorcelainContainerDefault,
-            surfaceContainerHigh = if (useFullBirthdaySurfaces) BirthdayLightSurfaceVariant else LumaPorcelainContainerHigh,
-            surfaceContainerHighest = if (useFullBirthdaySurfaces) lerp(BirthdayLightSurfaceVariant, BirthdayLightOutline, 0.4f) else LumaPorcelainContainerHighest,
+            surfaceContainerLowest = LumaPorcelainContainerLowest,
+            surfaceContainerLow = LumaPorcelainContainerLow,
+            surfaceContainer = LumaPorcelainContainerDefault,
+            surfaceContainerHigh = LumaPorcelainContainerHigh,
+            surfaceContainerHighest = LumaPorcelainContainerHighest,
             outline = outline,
             outlineVariant = outlineVariant,
             error = errorColor,
@@ -262,7 +220,7 @@ fun LumaTheme(
         bgMid = canvas,
         bgBottom = canvas,
         cardBg = card,
-        cardSoftBg = if (useFullBirthdaySurfaces) surfaceVariant else if (isDark) LumaObsidianContainerLow else LumaPorcelainContainerLow,
+        cardSoftBg = if (isDark) LumaObsidianContainerLow else LumaPorcelainContainerLow,
         cardBorder = outline.copy(alpha = 0.85f),
         divider = outline.copy(alpha = 0.55f),
         heroSageBg = card,
@@ -272,12 +230,12 @@ fun LumaTheme(
         success = LumaEmerald,
         warning = LumaWarmOrange,
         danger = errorColor,
-        starGold = if (birthdayThemeActive) bdayPrimary else LumaPrecisionAmber,
+        starGold = LumaPrecisionAmber,
         dustyBlue = if (isDark) Color(0xFF60A5FA) else LumaRoyalBlue,
         mutedOrange = if (isDark) Color(0xFFFB923C) else LumaWarmOrange,
-        subtleLavender = if (birthdayThemeActive) bdayTertiary else if (isDark) LumaLavender else LumaViolet,
+        subtleLavender = if (isDark) LumaLavender else LumaViolet,
         teal = if (isDark) Color(0xFF2DD4BF) else LumaPrecisionTeal,
-        coral = if (birthdayThemeActive) bdaySecondary else if (isDark) Color(0xFFFB7185) else LumaPrecisionCoral,
+        coral = if (isDark) Color(0xFFFB7185) else LumaPrecisionCoral,
         softPink = if (isDark) Color(0xFFF472B6) else LumaSoftPink,
         neutralGrey = LumaNeutralGrey
     )

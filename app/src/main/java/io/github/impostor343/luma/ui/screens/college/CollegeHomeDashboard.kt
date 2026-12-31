@@ -180,7 +180,9 @@ fun CollegeHomeDashboard(
         // 1. Greeting & Semester Banner
         item(key = "home_greeting") {
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
@@ -190,12 +192,12 @@ fun CollegeHomeDashboard(
                             today.dayOfWeek.getDisplayName(java.time.format.TextStyle.SHORT, Locale.getDefault()) +
                             ", " + today.month.getDisplayName(java.time.format.TextStyle.SHORT, Locale.getDefault()) +
                             " ${today.dayOfMonth}",
-                        style = MaterialTheme.typography.labelMedium,
+                        style = MaterialTheme.typography.labelMedium.copy(letterSpacing = 0.4.sp),
                         color = ext.teal,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        text = activeSemester?.name ?: "College Command Hub",
+                        text = activeSemester?.name ?: "College Hub",
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.ExtraBold,
                         maxLines = 1,
@@ -205,8 +207,11 @@ fun CollegeHomeDashboard(
                 Surface(
                     onClick = onOpenSemesters,
                     shape = RoundedCornerShape(14.dp),
-                    color = ext.teal.copy(alpha = 0.14f),
-                    border = BorderStroke(0.8.dp, ext.teal.copy(alpha = 0.35f)),
+                    color = if (ext.isDark) Color(0xFF172554).copy(alpha = 0.72f) else ext.teal.copy(alpha = 0.11f),
+                    border = BorderStroke(
+                        0.9.dp,
+                        if (ext.isDark) Color(0xFF38BDF8).copy(alpha = 0.34f) else ext.teal.copy(alpha = 0.32f)
+                    ),
                     modifier = Modifier.defaultMinSize(minHeight = 48.dp)
                 ) {
                     Row(
@@ -217,14 +222,14 @@ fun CollegeHomeDashboard(
                         Icon(
                             Icons.Rounded.School,
                             contentDescription = "Switch semester",
-                            tint = ext.teal,
+                            tint = if (ext.isDark) Color(0xFF7DD3FC) else ext.teal,
                             modifier = Modifier.size(18.dp)
                         )
                         Text(
-                            text = if (activeSemester != null) "Target $threshold%" else "Setup",
+                            text = if (activeSemester != null) "Terms" else "Setup",
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Bold,
-                            color = ext.teal,
+                            color = if (ext.isDark) Color(0xFFE0F2FE) else ext.teal,
                             maxLines = 1
                         )
                     }
@@ -257,50 +262,74 @@ fun CollegeHomeDashboard(
                 else -> "Safe zone • You can skip ${overall.skippableLectures} lecture${if (overall.skippableLectures == 1) "" else "s"}"
             }
 
+            val heroInk = if (ext.isDark) Color(0xFFF8FAFC) else Color(0xFF0F172A)
+            val heroMuted = if (ext.isDark) Color(0xFFCBD5E1) else Color(0xFF475569)
+            val heroGradient = if (ext.isDark) {
+                Brush.linearGradient(
+                    listOf(
+                        Color(0xFF111B3E),
+                        Color(0xFF162452),
+                        Color(0xFF0F172A)
+                    )
+                )
+            } else {
+                Brush.linearGradient(
+                    listOf(
+                        Color(0xFFFFFFFF),
+                        Color(0xFFF1F5FB),
+                        statusColor.copy(alpha = 0.08f)
+                    )
+                )
+            }
+            val heroBorder = if (ext.isDark) {
+                BorderStroke(1.dp, Color(0xFF38BDF8).copy(alpha = 0.24f))
+            } else {
+                BorderStroke(1.dp, statusColor.copy(alpha = 0.26f))
+            }
+            val accentChipBg = if (ext.isDark) Color(0xFF38BDF8).copy(alpha = 0.16f) else ext.teal.copy(alpha = 0.13f)
+            val accentChipFg = if (ext.isDark) Color(0xFF7DD3FC) else ext.teal
+
             Surface(
-                shape = RoundedCornerShape(24.dp),
-                color = MaterialTheme.colorScheme.surface,
-                border = BorderStroke(1.dp, statusColor.copy(alpha = 0.25f)),
+                shape = RoundedCornerShape(26.dp),
+                color = if (ext.isDark) Color(0xFF111B3E) else Color.White,
+                border = heroBorder,
+                shadowElevation = if (ext.isDark) 0.dp else 2.dp,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(
-                            Brush.linearGradient(
-                                listOf(
-                                    statusColor.copy(alpha = 0.11f),
-                                    MaterialTheme.colorScheme.surface
-                                )
-                            )
-                        )
-                        .padding(18.dp)
+                        .background(heroGradient)
+                        .padding(20.dp)
                 ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            Column(modifier = Modifier.weight(1f)) {
+                            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                 Text(
                                     text = "OVERALL ATTENDANCE",
-                                    style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 1.4.sp),
+                                    style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 1.6.sp),
                                     fontWeight = FontWeight.Bold,
-                                    color = statusColor
+                                    color = if (ext.isDark) Color(0xFF7DD3FC) else statusColor
                                 )
                                 Text(
                                     text = if (overall.totalConducted > 0) {
                                         String.format(Locale.US, "%.1f%%", overall.percentage)
                                     } else "--%",
-                                    style = MaterialTheme.typography.displaySmall.copy(fontFamily = MonoFontFamily),
+                                    style = MaterialTheme.typography.displayMedium.copy(
+                                        fontFamily = MonoFontFamily,
+                                        lineHeight = 46.sp
+                                    ),
                                     fontWeight = FontWeight.ExtraBold,
-                                    color = MaterialTheme.colorScheme.onSurface
+                                    color = heroInk
                                 )
                             }
                             Column(
                                 horizontalAlignment = Alignment.End,
-                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 LumaPillBadge(
                                     label = "Target $threshold%",
@@ -309,28 +338,28 @@ fun CollegeHomeDashboard(
                                 Surface(
                                     onClick = { showGoalCalc = true },
                                     shape = RoundedCornerShape(12.dp),
-                                    color = ext.teal.copy(alpha = 0.14f),
-                                    border = BorderStroke(0.75.dp, ext.teal.copy(alpha = 0.4f)),
+                                    color = accentChipBg,
+                                    border = BorderStroke(0.8.dp, accentChipFg.copy(alpha = 0.40f)),
                                     modifier = Modifier
-                                        .defaultMinSize(minHeight = 36.dp)
+                                        .defaultMinSize(minHeight = 48.dp)
                                         .testTag("home_goal_calc_btn")
                                 ) {
                                     Row(
-                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
                                         verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                        horizontalArrangement = Arrangement.spacedBy(5.dp)
                                     ) {
                                         Icon(
                                             Icons.Rounded.Calculate,
                                             contentDescription = "Open attendance goal calculator",
-                                            tint = ext.teal,
-                                            modifier = Modifier.size(14.dp)
+                                            tint = accentChipFg,
+                                            modifier = Modifier.size(16.dp)
                                         )
                                         Text(
                                             text = "Goal Calc",
                                             style = MaterialTheme.typography.labelSmall,
                                             fontWeight = FontWeight.Bold,
-                                            color = ext.teal
+                                            color = accentChipFg
                                         )
                                     }
                                 }
@@ -358,11 +387,11 @@ fun CollegeHomeDashboard(
                         ) {
                             HomeMiniStat("Attended", "${overall.attended}/${overall.totalConducted}", ext.success, Modifier.weight(1f))
                             HomeMiniStat("Absent", "${overall.absent}", ext.danger, Modifier.weight(1f))
-                            HomeMiniStat("Low Subj", "${belowTargetSubjects.size}", if (belowTargetSubjects.isNotEmpty()) ext.warning else ext.dustyBlue, Modifier.weight(1f))
+                            HomeMiniStat("Low Subj", "${belowTargetSubjects.size}", if (belowTargetSubjects.isNotEmpty()) ext.warning else accentChipFg, Modifier.weight(1f))
                         }
 
                         semesterProgress?.let { (semFrac, weekLabel, daysLeft) ->
-                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.SpaceBetween
@@ -370,12 +399,12 @@ fun CollegeHomeDashboard(
                                     Text(
                                         text = "Semester • $weekLabel",
                                         style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        color = heroMuted
                                     )
                                     Text(
                                         text = if (daysLeft > 0L) "$daysLeft days left" else "Final day",
                                         style = MaterialTheme.typography.labelSmall.copy(fontFamily = MonoFontFamily),
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        color = heroMuted
                                     )
                                 }
                                 LinearProgressIndicator(
@@ -384,8 +413,8 @@ fun CollegeHomeDashboard(
                                         .fillMaxWidth()
                                         .height(6.dp)
                                         .clip(RoundedCornerShape(99.dp)),
-                                    color = MaterialTheme.colorScheme.primary,
-                                    trackColor = MaterialTheme.colorScheme.surfaceVariant
+                                    color = if (ext.isDark) Color(0xFF38BDF8) else MaterialTheme.colorScheme.primary,
+                                    trackColor = if (ext.isDark) Color.White.copy(alpha = 0.14f) else MaterialTheme.colorScheme.surfaceVariant
                                 )
                             }
                         }
@@ -953,26 +982,28 @@ private fun AttendanceProgressBarWithTarget(
 
 @Composable
 private fun HomeMiniStat(label: String, value: String, color: Color, modifier: Modifier = Modifier) {
+    val ext = LocalLumaColors.current
     Surface(
-        shape = RoundedCornerShape(12.dp),
-        color = color.copy(alpha = 0.10f),
+        shape = RoundedCornerShape(14.dp),
+        color = color.copy(alpha = if (ext.isDark) 0.14f else 0.09f),
+        border = BorderStroke(0.75.dp, color.copy(alpha = if (ext.isDark) 0.28f else 0.20f)),
         modifier = modifier
     ) {
         Column(
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
             verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
             Text(
                 text = value,
                 style = MaterialTheme.typography.titleSmall.copy(fontFamily = MonoFontFamily),
-                fontWeight = FontWeight.Bold,
+                fontWeight = FontWeight.ExtraBold,
                 color = color,
                 maxLines = 1
             )
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = if (ext.isDark) Color(0xFFCBD5E1) else MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1
             )
         }
@@ -991,7 +1022,7 @@ private fun QuickAttButton(
         onClick = onClick,
         shape = RoundedCornerShape(12.dp),
         color = if (selected) color else color.copy(alpha = 0.10f),
-        border = BorderStroke(if (selected) 0.dp else 0.8.dp, color.copy(alpha = 0.45f)),
+        border = BorderStroke(if (selected) 0.dp else 0.85.dp, color.copy(alpha = 0.42f)),
         modifier = modifier.defaultMinSize(minHeight = 48.dp)
     ) {
         Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 8.dp)) {
@@ -1014,26 +1045,28 @@ private fun QuickActionTile(
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
+    val ext = LocalLumaColors.current
     Surface(
         onClick = onClick,
         shape = RoundedCornerShape(18.dp),
-        color = tint.copy(alpha = 0.09f),
-        border = BorderStroke(0.9.dp, tint.copy(alpha = 0.28f)),
-        modifier = modifier.defaultMinSize(minHeight = 76.dp)
+        color = if (ext.isDark) ext.cardBg else Color.White,
+        border = BorderStroke(0.9.dp, if (ext.isDark) tint.copy(alpha = 0.28f) else ext.cardBorder),
+        shadowElevation = if (ext.isDark) 0.dp else 1.dp,
+        modifier = modifier.defaultMinSize(minHeight = 82.dp)
     ) {
         Column(
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 10.dp),
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(6.dp)
+            verticalArrangement = Arrangement.spacedBy(7.dp)
         ) {
             Box(
                 modifier = Modifier
-                    .size(34.dp)
-                    .clip(RoundedCornerShape(11.dp))
-                    .background(tint.copy(alpha = 0.16f)),
+                    .size(38.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(tint.copy(alpha = if (ext.isDark) 0.18f else 0.12f)),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(icon, contentDescription = label, tint = tint, modifier = Modifier.size(19.dp))
+                Icon(icon, contentDescription = label, tint = tint, modifier = Modifier.size(20.dp))
             }
             Text(
                 text = label,

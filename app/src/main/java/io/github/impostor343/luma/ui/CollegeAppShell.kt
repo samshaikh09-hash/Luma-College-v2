@@ -66,12 +66,9 @@ data class LaunchDeepLink(
     val openDateIso: String? = null,
     val openAddEvent: Boolean = false,
     val openEventId: String? = null,
-    val flashEventId: String? = null,
     val openLectureId: String? = null,
     val openLectureDateIso: String? = null,
     val openSubjectId: String? = null,
-    val openFreestyleCheckIn: Boolean = false,
-    val sharedMediaUris: List<String> = emptyList(),
     val incomingShare: IncomingSharePayload? = null
 )
 
@@ -116,7 +113,6 @@ fun LumaApp(
     val actualExamQuestions by viewModel.actualExamQuestions.collectAsStateWithLifecycle()
     val aiImportBatches by viewModel.aiImportBatches.collectAsStateWithLifecycle()
     val allSubjects by viewModel.allSubjects.collectAsStateWithLifecycle()
-    val flashConfigs by viewModel.flashConfigs.collectAsStateWithLifecycle()
 
     // Strictly College-only calendar events everywhere inside Luma College
     val collegeOnlyState = remember(state) {
@@ -288,16 +284,27 @@ fun LumaApp(
                         SettingsWidgetsScreen(
                             state = collegeOnlyState,
                             onBack = { showWidgets = false },
-                            onUpdateMascot = viewModel::updateMascotSettings,
                             onUpdateCalendarTime = viewModel::updateCalendarTimeSettings,
-                            onUpdateWidgetSettings = viewModel::updateWidgetSettings,
+                            onUpdateWidgetSettings = { calShow, calHide, calMax, agAtt, agLec, agCol, agDone, agDays, agCap ->
+                                viewModel.updateCalendarTimeSettings()
+                                viewModel.updateWidgetSettings(
+                                    agendaShowAttendanceBanner = agAtt,
+                                    agendaShowLectures = agLec,
+                                    agendaShowCollegeEvents = agCol,
+                                    agendaShowCompleted = agDone,
+                                    agendaHorizonDays = agDays,
+                                    agendaMaxItems = agCap
+                                )
+                                if (calShow != null || calHide != null || calMax != null) {
+                                    viewModel.refreshAllWidgets()
+                                }
+                            },
                             onRefreshWidgets = {
                                 viewModel.refreshAllWidgets()
                                 viewModel.showMessage("All 4 College widgets refreshed.")
                             },
                             onShowMessage = viewModel::showMessage,
-                            onSaveSubject = viewModel::saveSubject,
-                            onUpdateMascotTaskLabel = viewModel::updateMascotTaskLabelSettings
+                            onSaveSubject = viewModel::saveSubject
                         )
                     }
                 }
@@ -479,65 +486,76 @@ fun LumaApp(
                                             .fillMaxSize()
                                             .widthIn(max = 760.dp)
                                     ) {
-                                        // Clean Spacious Top Utility Strip tinted with the active tab color
+                                        // Clean, balanced top app bar with active-tab accent & tidy action cluster
                                         Row(
                                             modifier = Modifier
                                                 .fillMaxWidth()
-                                                .padding(horizontal = 16.dp, vertical = 6.dp),
+                                                .padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 6.dp),
                                             verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                            horizontalArrangement = Arrangement.spacedBy(8.dp)
                                         ) {
-                                            Surface(
-                                                onClick = {
-                                                    viewModel.refreshLumaCollegeStatus()
-                                                    showSettings = true
-                                                },
-                                                shape = RoundedCornerShape(14.dp),
-                                                color = activeTabAccent.copy(alpha = 0.08f),
-                                                border = BorderStroke(0.85.dp, activeTabAccent.copy(alpha = 0.30f)),
+                                            val dotColor = when (syncState.connectionStatus) {
+                                                LumaCollegeConnectionStatus.LINKED -> ext.success
+                                                LumaCollegeConnectionStatus.PROVIDER_PENDING -> activeTabAccent
+                                                LumaCollegeConnectionStatus.SIGNING_MISMATCH -> ext.danger
+                                                LumaCollegeConnectionStatus.NOT_INSTALLED -> MaterialTheme.colorScheme.onSurfaceVariant
+                                            }
+                                            Row(
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(10.dp),
                                                 modifier = Modifier
-                                                    .defaultMinSize(minHeight = 48.dp)
-                                                    .weight(1f, fill = false)
-                                            ) {
-                                                Row(
-                                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                                                    verticalAlignment = Alignment.CenterVertically,
-                                                    horizontalArrangement = Arrangement.spacedBy(7.dp)
-                                                ) {
-                                                    val dotColor = when (syncState.connectionStatus) {
-                                                        LumaCollegeConnectionStatus.LINKED -> ext.success
-                                                        LumaCollegeConnectionStatus.PROVIDER_PENDING -> activeTabAccent
-                                                        LumaCollegeConnectionStatus.SIGNING_MISMATCH -> ext.danger
-                                                        LumaCollegeConnectionStatus.NOT_INSTALLED -> activeTabAccent
+                                                    .weight(1f)
+                                                    .clip(RoundedCornerShape(14.dp))
+                                                    .clickable {
+                                                        viewModel.refreshLumaCollegeStatus()
+                                                        showSettings = true
                                                     }
-                                                    Box(
-                                                        modifier = Modifier
-                                                            .size(8.dp)
-                                                            .clip(CircleShape)
-                                                            .background(dotColor)
+                                                    .padding(vertical = 4.dp, horizontal = 2.dp)
+                                            ) {
+                                                Box(
+                                                    modifier = Modifier
+                                                        .size(34.dp)
+                                                        .clip(RoundedCornerShape(11.dp))
+                                                        .background(activeTabAccent.copy(alpha = 0.14f)),
+                                                    contentAlignment = Alignment.Center
+                                                ) {
+                                                    Icon(
+                                                        imageVector = if (showAiImport) Icons.Rounded.AutoAwesome else activeTab.selectedIcon,
+                                                        contentDescription = null,
+                                                        tint = activeTabAccent,
+                                                        modifier = Modifier.size(18.dp)
                                                     )
+                                                }
+                                                Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
                                                     Text(
                                                         text = if (showAiImport) "AI Import"
                                                         else if (activeTab == CollegeNavTab.HOME) "Luma College"
                                                         else activeTab.label,
-                                                        style = MaterialTheme.typography.labelLarge,
+                                                        style = MaterialTheme.typography.titleMedium,
                                                         fontWeight = FontWeight.Bold,
-                                                        color = MaterialTheme.colorScheme.onSurface,
+                                                        color = MaterialTheme.colorScheme.onBackground,
                                                         maxLines = 1,
                                                         overflow = TextOverflow.Ellipsis
                                                     )
+                                                    Row(
+                                                        verticalAlignment = Alignment.CenterVertically,
+                                                        horizontalArrangement = Arrangement.spacedBy(5.dp)
+                                                    ) {
+                                                        Box(
+                                                            modifier = Modifier
+                                                                .size(6.dp)
+                                                                .clip(CircleShape)
+                                                                .background(dotColor)
+                                                        )
+                                                        Text(
+                                                            text = state.activeSemester?.name?.ifBlank { "College Workspace" } ?: "College Workspace",
+                                                            style = MaterialTheme.typography.labelSmall,
+                                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                            maxLines = 1,
+                                                            overflow = TextOverflow.Ellipsis
+                                                        )
+                                                    }
                                                 }
-                                            }
-                                            Spacer(Modifier.weight(1f))
-                                            IconButton(
-                                                onClick = { showAiImport = !showAiImport },
-                                                modifier = Modifier.testTag("college_ai_import_btn")
-                                            ) {
-                                                Icon(
-                                                    Icons.Rounded.AutoAwesome,
-                                                    contentDescription = "AI Import",
-                                                    tint = if (showAiImport) ext.teal else MaterialTheme.colorScheme.onSurface
-                                                )
                                             }
                                             IconButton(
                                                 onClick = { showGlobalSearch = true },
@@ -545,16 +563,18 @@ fun LumaApp(
                                             ) {
                                                 Icon(
                                                     Icons.Rounded.Search,
-                                                    contentDescription = "Search subjects, chapters, questions"
+                                                    contentDescription = "Search subjects, chapters, questions",
+                                                    tint = MaterialTheme.colorScheme.onSurface
                                                 )
                                             }
                                             IconButton(
-                                                onClick = { showWidgets = true },
-                                                modifier = Modifier.testTag("college_widgets_btn")
+                                                onClick = { showAiImport = !showAiImport },
+                                                modifier = Modifier.testTag("college_ai_import_btn")
                                             ) {
                                                 Icon(
-                                                    Icons.Rounded.Widgets,
-                                                    contentDescription = "Widgets Studio"
+                                                    Icons.Rounded.AutoAwesome,
+                                                    contentDescription = "AI Import",
+                                                    tint = if (showAiImport) ext.teal else activeTabAccent
                                                 )
                                             }
                                             IconButton(
@@ -566,7 +586,8 @@ fun LumaApp(
                                             ) {
                                                 Icon(
                                                     Icons.Rounded.Settings,
-                                                    contentDescription = "Settings & Sync"
+                                                    contentDescription = "Settings & Sync",
+                                                    tint = MaterialTheme.colorScheme.onSurface
                                                 )
                                             }
                                         }
@@ -634,6 +655,7 @@ fun LumaApp(
                                                 CollegeScreen(
                                                     state = collegeOnlyState,
                                                     externalSubTabIndex = mappedIndex,
+                                                    showInternalSubTabBar = false,
                                                     onExternalSubTabChange = { idx ->
                                                         if (idx == 4) {
                                                             showAiImport = true
@@ -761,9 +783,6 @@ fun LumaApp(
                     subjects = state.activeSubjects,
                     activeSemesterId = state.activeSemester?.id,
                     existingEvents = collegeOnlyState.events,
-                    flashConfigs = flashConfigs,
-                    onSaveFlashConfig = viewModel::saveFlashConfig,
-                    onDeleteFlashConfig = viewModel::deleteFlashConfig,
                     onDismiss = { showEventEditor = false },
                     onSave = { evt, rems ->
                         viewModel.saveEvent(evt, rems)

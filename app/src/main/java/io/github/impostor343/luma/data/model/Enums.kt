@@ -1,7 +1,5 @@
 package io.github.impostor343.luma.data.model
 
-import androidx.annotation.DrawableRes
-import io.github.impostor343.luma.R
 import kotlinx.serialization.Serializable
 
 /** Top-level groups shown first when adding an event. Each has its own time rule. */
@@ -85,83 +83,12 @@ enum class ReminderUnit(val label: String, val minutesMultiplier: Int) {
     DAYS("Days", 1440)
 }
 
-/**
- * Strictly uses ONLY the 6 mascot expression PNGs supplied by the user.
- */
-@Serializable
-enum class MascotExpression(
-    val label: String,
-    @param:DrawableRes val drawableRes: Int
-) {
-    CELEBRATE("Celebrating", R.drawable.mascot_celebrate),
-    HAPPY("Happy", R.drawable.mascot_happy),
-    NEUTRAL("Neutral", R.drawable.mascot_neutral),
-    SLEEPY("Sleepy", R.drawable.mascot_sleepy),
-    SAD("Sad", R.drawable.mascot_sad),
-    PANIC("Panicked", R.drawable.mascot_panic),
-    CRYING("Crying", R.drawable.mascot_crying),
-    ANGRY("Angry", R.drawable.mascot_angry);
-
-    companion object {
-        fun fromNameOrDefault(name: String?): MascotExpression =
-            entries.firstOrNull { it.name.equals(name, ignoreCase = true) } ?: HAPPY
-    }
-}
-
-@Serializable
-enum class FreestyleState(val label: String) {
-    OFF("OFF"),
-    ON("ON"),
-    PAUSE("PAUSE")
-}
-
-@Serializable
-enum class FreestyleActivityType(val defaultLabel: String, val suggestedReviewCategory: ReviewCategory?) {
-    MOVIES("Movies", ReviewCategory.MOVIES),
-    SERIES("Series", ReviewCategory.SERIES),
-    SOCIAL_MEDIA("Social Media", null),
-    DOOMSCROLLING("Doomscrolling", null),
-    DID_NOTHING("Did nothing", null),
-    READING("Study", ReviewCategory.STUDY_TOPICS),
-    LEARNING("Learning", ReviewCategory.STUDY_TOPICS),
-    PERSONAL("Personal", null),
-    CUSTOM("Custom", ReviewCategory.CUSTOM);
-
-    val label: String get() = CustomNames.get("FreestyleActivityType", name, defaultLabel)
-}
-
 @Serializable
 enum class AttendanceStatus(val label: String) {
     ATTENDED("Attended"),
     ABSENT("Not Attended"),
     CANCELLED("Cancelled"),
     HOLIDAY("Holiday")
-}
-
-@Serializable
-enum class ReviewCategory(val defaultLabel: String) {
-    EXAMS("Exams"),
-    MOVIES("Movies"),
-    SERIES("Series"),
-    BOOKS("Books"),
-    LECTURES("Lectures"),
-    STUDY_TOPICS("Study"),
-    BYTEWISE("Bytewise"),
-    PROJECTS("Projects"),
-    CUSTOM("Others");
-
-    val label: String get() = CustomNames.get("ReviewCategory", name, defaultLabel)
-}
-
-@Serializable
-enum class DiaryMood(val label: String) {
-    GOOD("Good"),
-    CALM("Calm"),
-    GRATEFUL("Grateful"),
-    PROUD("Proud"),
-    TIRED("Tired"),
-    STRESSED("Stressed"),
-    LOW("Low")
 }
 
 @Serializable
@@ -197,14 +124,6 @@ enum class AccentPreset(val label: String, val primaryHex: String, val secondary
             else -> entries.firstOrNull { it.name.equals(name, ignoreCase = true) } ?: EUCALYPTUS
         }
     }
-}
-
-@Serializable
-enum class DiaryCategory(val defaultLabel: String) {
-    PERSONAL("Personal"),
-    POWER("Power");
-
-    val label: String get() = CustomNames.get("DiaryCategory", name, defaultLabel)
 }
 
 enum class FontStylePreset(val label: String) {

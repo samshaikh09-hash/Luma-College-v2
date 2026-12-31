@@ -3,7 +3,6 @@
 
     <!-- Local notifications, reminders, and reboot rescheduling -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
@@ -21,10 +20,6 @@
         <provider android:authorities="io.github.impostor343.luma.collegesync" />
     </queries>
 
-    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
 
     <application
@@ -160,16 +155,7 @@
             android:exported="true"
             android:grantUriPermissions="false" />
 
-        <service
-            android:name=".reminders.FlashOverlayService"
-            android:exported="false"
-            android:foregroundServiceType="specialUse">
-            <property
-                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="Display a user-enabled hourly Freestyle check-in and scheduled task interruption overlay" />
-        </service>
-
-        <!-- Reminders, Flash Interruption actions, and Boot rescheduling -->
+        <!-- Reminders and Boot rescheduling -->
         <receiver
             android:name=".reminders.DailyDigestReceiver"
             android:exported="false" />
@@ -263,17 +249,5 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_subjects_grid_info" />
         </receiver>
-
-        <activity
-            android:name=".reminders.FlashPopupActivity"
-            android:exported="false"
-            android:excludeFromRecents="true"
-            android:launchMode="singleTop"
-            android:noHistory="true"
-            android:taskAffinity=""
-            android:showWhenLocked="true"
-            android:turnScreenOn="true"
-            android:showOnLockScreen="true"
-            android:theme="@android:style/Theme.DeviceDefault.NoActionBar" />
     </application>
 </manifest>

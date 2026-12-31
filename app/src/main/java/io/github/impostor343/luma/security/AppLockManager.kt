@@ -154,15 +154,6 @@ object AppLockManager {
         customizeSession.intValue = customizeSession.intValue + 1
     }
 
-    /** Power entries are hidden from every list until the Power PIN is entered. */
-    fun visibleDiary(entries: List<io.github.impostor343.luma.data.db.DiaryEntryEntity>): List<io.github.impostor343.luma.data.db.DiaryEntryEntity> =
-        if (isSectionLocked()) emptyList()
-        else entries.filter { it.category != "POWER" || powerUnlocked.value }
-
-    /** A Diary entry is locked when the Diary section is locked, or when it is a Power entry and the Power PIN is not entered. */
-    fun isEntryLocked(entry: io.github.impostor343.luma.data.db.DiaryEntryEntity): Boolean =
-        isSectionLocked() || (entry.category == "POWER" && !powerUnlocked.value)
-
-    /** Diary and Reviews are hidden behind the lock only when the lock is turned on. */
+    /** App lock is active when enabled and not unlocked in this session. */
     fun isSectionLocked(): Boolean = isEnabled() && !sectionUnlocked.value
 }

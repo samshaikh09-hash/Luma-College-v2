@@ -48,7 +48,6 @@ class AgendaWidgetProvider : AppWidgetProvider() {
         const val ACTION_SELECT_COLLEGE = "io.github.impostor343.luma.WIDGET_AGENDA_SELECT_COLLEGE"
         const val PREF_ACTIVE_SECTION = "agenda_widget_active_section"
         const val SECTION_COLLEGE = "COLLEGE"
-        const val SECTION_PERSONAL = "PERSONAL"
 
         private fun refreshAllInstances(context: Context, onComplete: () -> Unit = {}) {
             val mgr = AppWidgetManager.getInstance(context)

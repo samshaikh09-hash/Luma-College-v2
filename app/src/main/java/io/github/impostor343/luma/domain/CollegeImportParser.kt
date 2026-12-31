@@ -99,7 +99,7 @@ enum class AiImportPreset(
     COLLEGE("College", "Semesters, timetable lectures, exams, assignments, holidays"),
     STUDY_SCHEDULE("Study Schedule", "Study blocks, revision plans, mock tests, reading"),
     DAILY_ROUTINE("Routine & Tasks", "Habits, gym, chores, projects, deadlines, reminders"),
-    MEDIA_AND_CUSTOM("Media & Anything", "Movies, series, books, Bytewise, custom plans")
+    MEDIA_AND_CUSTOM("Custom Plans", "Study plans, workshops, labs, and custom events")
 }
 
 /** Identifies a single entry inside an [ImportedSemesterPayload] for multi-select bulk actions. */
@@ -182,7 +182,7 @@ object CollegeImportParser {
             AiImportPreset.DAILY_ROUTINE ->
                 "Extract my daily routines, habits, workouts, chores, personal schedules, projects, deadlines, and reminders. Put recurring blocks in \"items\" with \"weekdays\" and one-off plans with \"date\". Leave unused arrays empty []."
             AiImportPreset.MEDIA_AND_CUSTOM ->
-                "Extract my movies, series, books, Bytewise sessions, watch plans, or any custom schedule/list into \"items\" using exact matching subCategory values (\"Movies\", \"Series\", \"Books\", \"Bytewise\", \"Study\", \"Personal\", or \"Custom\"). Leave unused arrays empty []."
+                "Extract my study plans, workshops, seminars, or any custom academic schedule into \"items\" using subCategory values (\"Study\", \"Projects\", \"Deadlines\", or \"Custom\"). Leave unused arrays empty []."
         }
         val itemsExamples = when (preset) {
             AiImportPreset.STUDY_SCHEDULE -> """
@@ -194,9 +194,9 @@ object CollegeImportParser {
     { "name": "Capstone Project Sprint", "category": "Task", "subCategory": "Projects", "date": "2026-08-14", "weekdays": null, "startTime": "2:00 PM", "endTime": "4:00 PM", "location": null, "subjectName": null, "notes": null },
     { "name": "Pay Electricity Bill", "category": "Reminder", "subCategory": "Personal", "date": "2026-08-05", "weekdays": null, "startTime": "10:00 AM", "endTime": null, "location": null, "subjectName": null, "notes": null }"""
             AiImportPreset.MEDIA_AND_CUSTOM -> """
-    { "name": "Interstellar", "category": "Schedule", "subCategory": "Movies", "date": "2026-08-15", "weekdays": null, "startTime": "8:30 PM", "endTime": "11:30 PM", "location": null, "subjectName": null, "notes": null },
-    { "name": "Severance S02E01", "category": "Schedule", "subCategory": "Series", "date": "2026-08-16", "weekdays": null, "startTime": "9:00 PM", "endTime": "10:00 PM", "location": null, "subjectName": null, "notes": null },
-    { "name": "Atomic Habits Ch. 3", "category": "Schedule", "subCategory": "Books", "date": null, "weekdays": ["Saturday", "Sunday"], "startTime": "10:00 AM", "endTime": "11:00 AM", "location": null, "subjectName": null, "notes": null }"""
+    { "name": "DBMS Revision Sprint", "category": "Schedule", "subCategory": "Study", "date": "2026-08-15", "weekdays": null, "startTime": "6:30 PM", "endTime": "8:00 PM", "location": "Library", "subjectName": "Database Management Systems", "notes": null },
+    { "name": "Project Demo Practice", "category": "Task", "subCategory": "Projects", "date": "2026-08-16", "weekdays": null, "startTime": "2:00 PM", "endTime": "3:00 PM", "location": "Lab 2", "subjectName": null, "notes": null },
+    { "name": "Weekly PYQ Solving", "category": "Schedule", "subCategory": "Study", "date": null, "weekdays": ["Saturday", "Sunday"], "startTime": "10:00 AM", "endTime": "11:30 AM", "location": null, "subjectName": null, "notes": null }"""
             else -> """
     { "name": "Evening Study & Revision", "category": "Schedule", "subCategory": "Study", "date": null, "weekdays": ["Monday", "Wednesday", "Friday"], "startTime": "7:00 PM", "endTime": "8:30 PM", "location": null, "subjectName": null, "notes": null },
     { "name": "Capstone Project Review", "category": "Task", "subCategory": "Projects", "date": "2026-11-10", "weekdays": null, "startTime": "2:00 PM", "endTime": "3:00 PM", "location": "Lab 2", "subjectName": null, "notes": null },
@@ -218,14 +218,14 @@ STRICT RULES:
    - Exams and tests -> "examinations" ONLY.
    - Assignments and submissions -> "assignments" ONLY.
    - Seminars, workshops, orientations, other college events -> "academicEvents" ONLY.
-   - Study schedules, revision plans, reading, books, movies, series, Bytewise, personal routines, workouts, projects, standalone deadlines, reminders, or anything else -> "items" ONLY.
+   - Study schedules, revision plans, reading, projects, standalone deadlines, reminders, or anything else -> "items" ONLY.
 6. Allowed category and subCategory values inside "items" (use these spellings exactly):
    - Event: Working day, Holiday (date only; startTime and endTime must be null).
-   - Schedule (or Routine): Study, Lectures, Exams, Personal, Movies, Series, Books, Bytewise, Custom (startTime and endTime).
+   - Schedule (or Routine): Study, Lectures, Exams, Custom (startTime and endTime).
    - Task: Assignments, Projects, Deadlines (startTime; endTime optional if single deadline moment, otherwise after startTime).
-   - Reminder: College, Personal (startTime only; endTime must be null).
+   - Reminder: College (startTime only; endTime must be null).
    Use "weekdays" (e.g. ["Monday", "Wednesday"]) for repeating items in "items", and "date" ("YYYY-MM-DD") for one-off items.
-   You may also add an optional "category" field (e.g. "READING", "PERSONAL_TASK", "PROJECT", "DEADLINE", "CUSTOM", "MOVIE", "SERIES", "BOOK", "BYTEWISE") on items in "holidays", "examinations", "assignments", or "academicEvents" to override the default category.
+   You may also add an optional "category" field (e.g. "COLLEGE_LECTURE", "COLLEGE_EXAM", "ASSIGNMENT", "PROJECT", "DEADLINE", "WORKING_DAY", "HOLIDAY", "REMINDER_COLLEGE") on items in "holidays", "examinations", "assignments", or "academicEvents" to override the default category.
 7. Dates must be "YYYY-MM-DD". Every time must include AM or PM, like "9:00 AM" or "1:30 PM" (convert 24-hour times to AM/PM). endTime must always be after startTime.
 8. Output ONLY a single valid JSON object (no Markdown code fences, no trailing commas, no commentary before or after). Keep unused arrays empty as []. Treat all values below as schema examples only and do not include them unless present in my documents/request:
 
@@ -779,10 +779,7 @@ STRICT RULES:
             "deadline" -> EventCategory.DEADLINE
             "holiday" -> EventCategory.HOLIDAY
             "working day", "regular teaching" -> EventCategory.WORKING_DAY
-            "movie", "film" -> EventCategory.MOVIE
-            "serie", "series", "show", "tv show" -> EventCategory.SERIES
-            "book" -> EventCategory.BOOK
-            "bytewise" -> EventCategory.BYTEWISE
+            "bytewise", "movie", "film", "serie", "series", "show", "tv show", "book" -> EventCategory.CUSTOM
             "personal", "personal task", "routine", "habit" -> EventCategory.PERSONAL_TASK
             "custom", "event" -> EventCategory.CUSTOM
             "college reminder" -> EventCategory.REMINDER_COLLEGE
@@ -812,13 +809,13 @@ STRICT RULES:
                 "revision" to EventCategory.READING,
                 "exam prep" to EventCategory.READING,
                 "reading" to EventCategory.READING,
-                "book" to EventCategory.BOOK,
-                "movie" to EventCategory.MOVIE,
-                "film" to EventCategory.MOVIE,
-                "serie" to EventCategory.SERIES,
-                "series" to EventCategory.SERIES,
-                "tv show" to EventCategory.SERIES,
-                "bytewise" to EventCategory.BYTEWISE,
+                "book" to EventCategory.CUSTOM,
+                "movie" to EventCategory.CUSTOM,
+                "film" to EventCategory.CUSTOM,
+                "serie" to EventCategory.CUSTOM,
+                "series" to EventCategory.CUSTOM,
+                "tv show" to EventCategory.CUSTOM,
+                "bytewise" to EventCategory.CUSTOM,
                 "assignment" to EventCategory.ASSIGNMENT,
                 "project" to EventCategory.PROJECT,
                 "deadline" to EventCategory.DEADLINE,

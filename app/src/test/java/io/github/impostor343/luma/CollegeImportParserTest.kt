@@ -234,11 +234,11 @@ class CollegeImportParserTest {
         val studyPrompt = CollegeImportParser.generateChatGptPrompt(null, AiImportPreset.STUDY_SCHEDULE)
         assertTrue(studyPrompt.contains("Study"))
         val mediaPrompt = CollegeImportParser.generateChatGptPrompt(null, AiImportPreset.MEDIA_AND_CUSTOM)
-        assertTrue(mediaPrompt.contains("Movies") || mediaPrompt.contains("Movie"))
+        assertTrue(mediaPrompt.contains("Custom") || mediaPrompt.contains("College"))
     }
 
     @Test
-    fun `resolveSubCategory maps study revision media and custom aliases cleanly`() {
+    fun `resolveSubCategory maps study revision and legacy aliases cleanly`() {
         assertEquals(
             EventCategory.READING,
             CollegeImportParser.resolveSubCategory(MainCategory.SCHEDULE, "Study", "DSA Practice", null)
@@ -252,19 +252,19 @@ class CollegeImportParserTest {
             CollegeImportParser.resolveSubCategory(MainCategory.SCHEDULE, "Exam Prep", "DBMS Mock", null)
         )
         assertEquals(
-            EventCategory.BOOK,
+            EventCategory.CUSTOM,
             CollegeImportParser.resolveSubCategory(MainCategory.SCHEDULE, "Books", "Clean Code", null)
         )
         assertEquals(
-            EventCategory.MOVIE,
+            EventCategory.CUSTOM,
             CollegeImportParser.resolveSubCategory(MainCategory.SCHEDULE, "Movies", "Interstellar", null)
         )
         assertEquals(
-            EventCategory.SERIES,
+            EventCategory.CUSTOM,
             CollegeImportParser.resolveSubCategory(MainCategory.SCHEDULE, "Series", "Dark", null)
         )
         assertEquals(
-            EventCategory.BYTEWISE,
+            EventCategory.CUSTOM,
             CollegeImportParser.resolveSubCategory(MainCategory.SCHEDULE, "Bytewise", "Daily Session", null)
         )
     }

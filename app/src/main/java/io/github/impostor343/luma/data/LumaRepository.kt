@@ -1,16 +1,14 @@
 package io.github.impostor343.luma.data
 
-import kotlinx.coroutines.flow.combine
 import android.content.Context
 import androidx.room.withTransaction
 import io.github.impostor343.luma.data.db.*
 import io.github.impostor343.luma.data.model.AttendanceStatus
 import io.github.impostor343.luma.data.model.EventCategory
+import io.github.impostor343.luma.data.model.MainCategory
 import io.github.impostor343.luma.data.model.ReminderCategoryGroup
 import io.github.impostor343.luma.data.model.ReminderUnit
-import io.github.impostor343.luma.data.model.ReviewCategory
 import io.github.impostor343.luma.data.prefs.LumaPreferences
-import android.net.Uri
 import io.github.impostor343.luma.domain.ActualExamPaperSnapshotFactory
 import io.github.impostor343.luma.domain.AiImportBatchRecord
 import io.github.impostor343.luma.domain.AiImportHistoryStore
@@ -24,23 +22,13 @@ import io.github.impostor343.luma.domain.ExamPlanExtrasStore
 import io.github.impostor343.luma.domain.ExamPrepScheduleConfig
 import io.github.impostor343.luma.domain.ExamPrepScheduleEngine
 import io.github.impostor343.luma.domain.ExamReviewScoring
-import io.github.impostor343.luma.domain.TimeInterval
-import io.github.impostor343.luma.domain.FlashInterruptionEngine
-import io.github.impostor343.luma.domain.FreestyleAppCodec
-import io.github.impostor343.luma.domain.FreestyleAppTrackingPolicy
 import io.github.impostor343.luma.domain.ImportedSemesterPayload
-import io.github.impostor343.luma.domain.PaperFormatType
 import io.github.impostor343.luma.domain.SemesterIsolationEngine
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
+import io.github.impostor343.luma.domain.TimeInterval
 import io.github.impostor343.luma.reminders.PostLectureAttendanceManager
 import io.github.impostor343.luma.reminders.ReminderScheduler
-import io.github.impostor343.luma.sync.BytewiseCurriculumCatalog
-import io.github.impostor343.luma.sync.BytewiseCurriculumIndex
-import io.github.impostor343.luma.sync.BytewiseSyncManager
-import io.github.impostor343.luma.sync.BytewiseSyncResult
+import io.github.impostor343.luma.sync.LumaCollegeSyncClient
 import io.github.impostor343.luma.widgets.LumaWidgetUpdater
-import io.github.impostor343.luma.scoring.SleepRecord
 import kotlinx.coroutines.flow.Flow
 import java.time.LocalDate
 import java.util.UUID
@@ -49,151 +37,32 @@ class LumaRepository(private val context: Context) {
     private val appContext = context.applicationContext
     val db: LumaDatabase = LumaDatabase.getInstance(appContext)
     val prefs: LumaPreferences = LumaPreferences(appContext)
-    val syncManager: BytewiseSyncManager = BytewiseSyncManager(appContext)
     val aiImportHistoryStore: AiImportHistoryStore = AiImportHistoryStore.getInstance(appContext)
     val examPlanExtrasStore: ExamPlanExtrasStore = ExamPlanExtrasStore.getInstance(appContext)
-    val collegeSyncClient: io.github.impostor343.luma.sync.LumaCollegeSyncClient =
-        io.github.impostor343.luma.sync.LumaCollegeSyncClient(appContext, db)
+    val collegeSyncClient: LumaCollegeSyncClient = LumaCollegeSyncClient(appContext, db)
     val backupManager: BackupManager = BackupManager(db, java.io.File(appContext.filesDir, "covers"))
-    val bytewiseCatalog: BytewiseCurriculumCatalog by lazy { BytewiseCurriculumIndex.load(appContext) }
 
     val eventsFlow: Flow<List<CalendarEventEntity>> = db.calendarEventDao().observeAll()
     val remindersFlow: Flow<List<ReminderRuleEntity>> = db.reminderRuleDao().observeAll()
-    val freestyleLogsFlow: Flow<List<FreestyleLogEntity>> = db.freestyleLogDao().observeAll()
-    val manualScreenTimeFlow: Flow<List<ManualScreenTimeEntity>> = db.manualScreenTimeDao().observeAll()
     val semestersFlow: Flow<List<SemesterEntity>> = db.collegeDao().observeSemesters()
     val subjectsFlow: Flow<List<SubjectEntity>> = db.collegeDao().observeAllSubjects()
     val lecturesFlow: Flow<List<TimetableLectureEntity>> = db.collegeDao().observeAllLectures()
     val attendanceFlow: Flow<List<AttendanceRecordEntity>> = db.collegeDao().observeAllAttendance()
     val attendanceHistoryFlow: Flow<List<AttendanceHistoryEntity>> = db.collegeDao().observeAttendanceHistory()
-    val reviewsFlow: Flow<List<ReviewEntity>> = db.reviewDao().observeAll()
-    val seriesFlow: Flow<List<SeriesEntity>> = db.seriesDao().observeAll()
-
-    // College-focused repository (Gallery, Luma Media sync, Living Yearbook removed)
-
-    suspend fun upsertSeries(series: SeriesEntity) {
-        val now = System.currentTimeMillis()
-        val existing = db.seriesDao().getById(series.id)
-        db.seriesDao().upsert(
-            series.copy(
-                createdAt = existing?.createdAt?.takeIf { it > 0L } ?: series.createdAt.takeIf { it > 0L } ?: now,
-                updatedAt = now
-            )
-        )
-    }
-
-    /** Updates ONLY the series poster image and custom initials; never affects scores, completion, or timestamps. */
-    suspend fun updateSeriesPoster(seriesId: String, coverUri: String?, coverText: String) {
-        val cleanInitials = coverText.trim().take(4).uppercase()
-        db.seriesDao().updatePosterAndInitials(seriesId, coverUri, cleanInitials)
-    }
-
-    suspend fun importMedia(series: List<SeriesEntity>, reviews: List<ReviewEntity>) {
-        // Upsert series first so every imported episode is attached to a known permanent ID.
-        val now = System.currentTimeMillis()
-        series.forEach { s ->
-            val existing = db.seriesDao().getById(s.id)
-            db.seriesDao().upsert(
-                s.copy(
-                    createdAt = existing?.createdAt?.takeIf { it > 0L } ?: now,
-                    updatedAt = now
-                )
-            )
-        }
-        // Re-importing the same file (even on a later day) must not duplicate existing movies or episodes.
-        val existingKeys = db.reviewDao().getAllSnapshot().mapNotNull { review ->
-            when {
-                review.category == "SERIES" && review.episodeRef.isNotBlank() ->
-                    "SERIES|${review.episodeRef.trim().uppercase()}"
-                review.category == "MOVIES" ->
-                    "MOVIES|${review.title.trim().lowercase()}"
-                else -> null
-            }
-        }.toMutableSet()
-        val unique = reviews.filter { review ->
-            val key = when {
-                review.category == "SERIES" && review.episodeRef.isNotBlank() ->
-                    "SERIES|${review.episodeRef.trim().uppercase()}"
-                review.category == "MOVIES" ->
-                    "MOVIES|${review.title.trim().lowercase()}"
-                else -> review.id
-            }
-            existingKeys.add(key)
-        }
-        saveReviews(unique)
-    }
-    suspend fun deleteSeries(id: String) {
-        // Episode reviews are keyed by the permanent series ID, so remove only this series' history.
-        val series = db.seriesDao().getById(id)
-        val allReviews = db.reviewDao().getAllSnapshot()
-        val affectedEpisodes = allReviews.filter { rev ->
-            rev.category == "SERIES" && (
-                rev.episodeRef.startsWith(id) ||
-                    rev.seriesId == id ||
-                    (rev.episodeRef.isBlank() && !series?.title.isNullOrBlank() && rev.title == series?.title)
-                )
-        }
-        affectedEpisodes.forEach { ep ->
-            db.reviewDao().deleteById(ep.id)
-        }
-        db.reviewDao().deleteEpisodesForSeries("$id%", series?.title.orEmpty())
-        db.seriesDao().deleteById(id)
-    }
-    val diaryEntriesFlow: Flow<List<DiaryEntryEntity>> = db.diaryDao().observeAll()
-    val bytewiseCompletionsFlow: Flow<List<BytewiseCompletionEntity>> = db.bytewiseSyncDao().observeCompletions()
-    val bytewisePlannedLecturesFlow: Flow<List<BytewisePlannedLectureEntity>> = db.bytewiseSyncDao().observePlannedLectures()
-    val bytewiseSyncMetaFlow: Flow<List<BytewiseSyncMetaEntity>> = db.bytewiseSyncDao().observeMeta()
-    val bytewiseSessionLinksFlow: Flow<List<BytewiseSessionLinkEntity>> = db.bytewiseSyncDao().observeSessionLinks()
-    val bytewiseOutboundEventsFlow: Flow<List<BytewiseOutboundEventEntity>> = db.bytewiseSyncDao().observeOutboundEvents()
-    val mascotStatesFlow: Flow<List<MascotDailyStateEntity>> = db.mascotStateDao().observeRecent()
-    val mascotAlarmFlow = combine(db.mascotStateDao().observeRecent(), db.alarmDao().observeOutcomes()) { m, o -> m to o }
-    val bytewiseSyncEventsFlow: Flow<List<BytewiseSyncEventLogEntity>> = db.bytewiseSyncDao().observeRecentEvents()
     val subjectChaptersFlow: Flow<List<SubjectChapterEntity>> = db.studyVaultDao().observeAllChapters()
     val chapterMaterialsFlow: Flow<List<ChapterMaterialEntity>> = db.studyVaultDao().observeAllMaterials()
     val subjectQuestionsFlow: Flow<List<SubjectQuestionEntity>> = db.studyVaultDao().observeAllQuestions()
     val revisionSessionsFlow: Flow<List<RevisionSessionEntity>> = db.studyVaultDao().observeAllRevisionSessions()
-    val personalTopListsFlow: Flow<List<PersonalTopListEntity>> = db.personalTopListDao().observeAllLists()
-    val personalTopListItemsFlow: Flow<List<PersonalTopListItemEntity>> = db.personalTopListDao().observeAllItems()
     val examPlansFlow: Flow<List<ExamPlanEntity>> = db.examPlanDao().observeAllPlans()
     val examPlanItemsFlow: Flow<List<ExamPlanItemEntity>> = db.examPlanDao().observeAllItems()
     val predictedPapersFlow: Flow<List<PredictedPaperEntity>> = db.examPaperDao().observeAllPredictedPapers()
     val examReviewQuestionsFlow: Flow<List<ExamReviewQuestionEntity>> = db.examPaperDao().observeAllExamReviewQuestions()
     val actualExamPapersFlow: Flow<List<ActualExamPaperEntity>> = db.actualExamPaperDao().observeAllPapers()
     val actualExamQuestionsFlow: Flow<List<ActualExamQuestionEntity>> = db.actualExamPaperDao().observeAllQuestions()
-    val flashConfigsFlow: Flow<List<FlashInterruptionConfigEntity>> = db.flashInterruptionDao().observeConfigs()
-    val flashLogsFlow: Flow<List<FlashInterruptionLogEntity>> = db.flashInterruptionDao().observeRecentLogs()
 
     suspend fun ensureDefaultCategoryReminders() {
         val existing = db.reminderRuleDao().getAllSnapshot().filter { it.eventId == null }
-        if (existing.isNotEmpty()) {
-            // Personal Tasks moved from a 30-minute default to "remind at start time".
-            val personal = existing.firstOrNull { it.id == "def_personal_tasks" }
-            if (personal != null && personal.offsetMinutes == 30) {
-                db.reminderRuleDao().upsertAll(listOf(personal.copy(
-                    offsetValue = 0,
-                    offsetUnit = ReminderUnit.MINUTES.name,
-                    offsetMinutes = 0,
-                    useFlashInterruption = true
-                )))
-            }
-            // Ensure Bytewise Sessions default rule exists on upgrades from earlier DB versions.
-            if (existing.none { it.categoryGroup == ReminderCategoryGroup.BYTEWISE_SESSIONS.name }) {
-                db.reminderRuleDao().upsert(
-                    ReminderRuleEntity(
-                        id = "def_bytewise_sessions",
-                        eventId = null,
-                        categoryGroup = ReminderCategoryGroup.BYTEWISE_SESSIONS.name,
-                        offsetValue = ReminderCategoryGroup.BYTEWISE_SESSIONS.defaultOffsetMinutes,
-                        offsetUnit = ReminderUnit.MINUTES.name,
-                        offsetMinutes = ReminderCategoryGroup.BYTEWISE_SESSIONS.defaultOffsetMinutes,
-                        useNotification = true,
-                        useFlashInterruption = true,
-                        alarmMode = io.github.impostor343.luma.reminders.AlarmPlayer.MODE_READ_ALOUD
-                    )
-                )
-            }
-            return
-        }
+        if (existing.isNotEmpty()) return
         val defaults = ReminderCategoryGroup.entries.map { group ->
             val (value, unit) = when {
                 group.defaultOffsetMinutes >= 1440 && group.defaultOffsetMinutes % 1440 == 0 ->
@@ -210,14 +79,8 @@ class LumaRepository(private val context: Context) {
                 offsetUnit = unit.name,
                 offsetMinutes = group.defaultOffsetMinutes,
                 useNotification = true,
-                useFlashInterruption = group == ReminderCategoryGroup.PERSONAL_TASKS ||
-                    group == ReminderCategoryGroup.DEADLINES ||
-                    group == ReminderCategoryGroup.BYTEWISE_SESSIONS,
-                alarmMode = if (group == ReminderCategoryGroup.BYTEWISE_SESSIONS) {
-                    io.github.impostor343.luma.reminders.AlarmPlayer.MODE_READ_ALOUD
-                } else {
-                    io.github.impostor343.luma.reminders.AlarmPlayer.MODE_NONE
-                }
+                useFlashInterruption = false,
+                alarmMode = null
             )
         }
         db.reminderRuleDao().upsertAll(defaults)
@@ -227,7 +90,7 @@ class LumaRepository(private val context: Context) {
         event: CalendarEventEntity,
         reminders: List<ReminderRuleEntity>
     ) {
-        val normalizedEvent = if (EventCategory.fromNameOrDefault(event.category).main == io.github.impostor343.luma.data.model.MainCategory.EVENT) {
+        val normalizedEvent = if (EventCategory.fromNameOrDefault(event.category).main == MainCategory.EVENT) {
             event.copy(startTimeMinutes = null, endTimeMinutes = null)
         } else event
         val oldRules = db.reminderRuleDao().getForEvent(normalizedEvent.id)
@@ -240,75 +103,23 @@ class LumaRepository(private val context: Context) {
         if (linkedRules.isNotEmpty()) {
             db.reminderRuleDao().upsertAll(linkedRules)
         }
-        val bwLink = db.bytewiseSyncDao().getSessionLinkByEventId(normalizedEvent.id)
-        if (bwLink != null && normalizedEvent.startTimeMinutes != null) {
-            val safeEnd = (normalizedEvent.endTimeMinutes ?: (normalizedEvent.startTimeMinutes + bwLink.durationLimitMinutes))
-                .coerceIn(normalizedEvent.startTimeMinutes + 15, 24 * 60 - 1)
-            db.bytewiseSyncDao().upsertSessionLink(
-                bwLink.copy(
-                    scheduledDate = normalizedEvent.dateIso,
-                    startTimeMinutes = normalizedEvent.startTimeMinutes,
-                    endTimeMinutes = safeEnd,
-                    durationLimitMinutes = (safeEnd - normalizedEvent.startTimeMinutes).coerceAtLeast(15),
-                    userCustomizedTiming = true,
-                    updatedAt = now
-                )
-            )
-        }
         if (ExamPrepScheduleEngine.isExamPrepEventId(normalizedEvent.id)) {
             syncCalendarEventBackToExamPlanItem(normalizedEvent)
         }
-        // Task-end confirmation is independent of optional start-reminder rules.
         ReminderScheduler.scheduleForEvent(
             context = appContext,
             event = normalizedEvent,
             rules = linkedRules,
-            useFlashEnd = bwLink?.useFlashEnd ?: true,
-            snoozeMinutes = bwLink?.snoozeMinutes ?: io.github.impostor343.luma.domain.SnoozePolicy.DEFAULT_SNOOZE_MINUTES
+            snoozeMinutes = ReminderScheduler.DEFAULT_SNOOZE_MINUTES
         )
         LumaWidgetUpdater.refreshAll(appContext)
     }
 
-    /**
-     * Updates an event's start/end time directly (e.g. from Day view drag handles),
-     * keeping Bytewise session links and system reminders synchronized.
-     */
     suspend fun rescheduleEventTime(eventId: String, newStartMinutes: Int, newEndMinutes: Int) {
         val evt = db.calendarEventDao().getById(eventId) ?: return
-        // All-day events stay full-day (00:00 - 23:59) and never adopt a clock slot.
-        if (EventCategory.fromNameOrDefault(evt.category).main == io.github.impostor343.luma.data.model.MainCategory.EVENT) {
-            return
-        }
+        if (EventCategory.fromNameOrDefault(evt.category).main == MainCategory.EVENT) return
         val safeStart = newStartMinutes.coerceIn(0, 23 * 60 + 45)
         val safeEnd = newEndMinutes.coerceIn(safeStart + 15, 24 * 60 - 1)
-        val bwLink = db.bytewiseSyncDao().getSessionLinkByEventId(eventId)
-        if (bwLink != null) {
-            val plan = db.bytewiseSyncDao().getAllPlannedLecturesSnapshot().firstOrNull { it.planItemId == bwLink.planItemId }
-            syncManager.saveBytewiseSessionPlan(
-                planItemId = bwLink.planItemId,
-                day = bwLink.day,
-                sessionId = bwLink.sessionId,
-                title = plan?.title ?: evt.title,
-                moduleName = plan?.moduleName.orEmpty(),
-                topicName = plan?.topicName.orEmpty(),
-                phase = plan?.phase.orEmpty(),
-                dayFocus = plan?.dayFocus.orEmpty(),
-                dateIso = evt.dateIso,
-                startTimeMinutes = safeStart,
-                endTimeMinutes = safeEnd,
-                remindBeforeMinutes = bwLink.remindBeforeMinutes,
-                useNotification = bwLink.useNotification,
-                useFlashStart = bwLink.useFlashStart,
-                useFlashEnd = bwLink.useFlashEnd,
-                soundEnabled = bwLink.soundEnabled,
-                vibrateEnabled = bwLink.vibrateEnabled,
-                alarmMode = bwLink.alarmMode,
-                alarmSoundUri = bwLink.alarmSoundUri,
-                snoozeMinutes = bwLink.snoozeMinutes,
-                isCompleted = evt.isCompleted
-            )
-            return
-        }
         val updated = evt.copy(
             startTimeMinutes = safeStart,
             endTimeMinutes = safeEnd,
@@ -327,13 +138,6 @@ class LumaRepository(private val context: Context) {
     }
 
     suspend fun toggleEventCompleted(event: CalendarEventEntity, completed: Boolean) {
-        val bwLink = db.bytewiseSyncDao().getSessionLinkByEventId(event.id)
-        if (bwLink != null || event.category == EventCategory.BYTEWISE.name || event.id.startsWith("bw_plan_")) {
-            if (bwLink != null) {
-                syncManager.recordLumaCompletionForEvent(event.id, completed)
-                return
-            }
-        }
         val now = System.currentTimeMillis()
         db.calendarEventDao().setCompleted(event.id, completed, if (completed) now else null, now)
         if (ExamPrepScheduleEngine.isExamPrepEventId(event.id)) {
@@ -356,7 +160,7 @@ class LumaRepository(private val context: Context) {
         completionMode: String
     ) {
         val now = System.currentTimeMillis()
-        val safeMode = io.github.impostor343.luma.domain.TaskCompletionPolicy.normalizeMode(completionMode)
+        val safeMode = if (completionMode.equals("PARTIAL", ignoreCase = true)) "PARTIAL" else "FULL"
         val safeStart = actualStartMinutes?.coerceIn(0, 23 * 60 + 59)
         val safeEnd = actualEndMinutes?.coerceIn(0, 23 * 60 + 59)?.takeIf {
             safeStart == null || it > safeStart
@@ -373,10 +177,6 @@ class LumaRepository(private val context: Context) {
             updatedAt = now
         )
         db.calendarEventDao().upsert(updated)
-        val bwLink = db.bytewiseSyncDao().getSessionLinkByEventId(event.id)
-        if (bwLink != null) {
-            syncManager.recordLumaCompletionForEvent(event.id, true)
-        }
         if (ExamPrepScheduleEngine.isExamPrepEventId(event.id)) {
             syncCalendarEventBackToExamPlanItem(updated)
         }
@@ -416,18 +216,10 @@ class LumaRepository(private val context: Context) {
     }
 
     suspend fun deleteEvent(eventId: String) {
-        val existing = db.calendarEventDao().getById(eventId)
-        val bwLink = db.bytewiseSyncDao().getSessionLinkByEventId(eventId)
-        if (bwLink != null || eventId.startsWith("bw_plan_")) {
-            val planId = bwLink?.planItemId ?: eventId.removePrefix("bw_plan_")
-            syncManager.deleteBytewiseSession(planId, eventId)
-            return
-        }
         val rules = db.reminderRuleDao().getForEvent(eventId)
         ReminderScheduler.cancelForEvent(appContext, eventId, rules)
         db.reminderRuleDao().deleteForEvent(eventId)
         db.calendarEventDao().deleteById(eventId)
-        runCatching { db.flashInterruptionDao().deleteConfig(FlashInterruptionEngine.targetKeyForTask(eventId)) }
         if (ExamPrepScheduleEngine.isExamPrepEventId(eventId)) {
             val linkedItem = db.examPlanDao().getItemByLinkedEventId(eventId)
                 ?: ExamPrepScheduleEngine.extractItemIdFromEventId(eventId)?.let { db.examPlanDao().getItemById(it) }
@@ -443,7 +235,6 @@ class LumaRepository(private val context: Context) {
                 )
             }
         }
-        // Note: reviews referencing sourceEventId are intentionally NEVER deleted
         LumaWidgetUpdater.refreshAll(appContext)
     }
 
@@ -455,49 +246,7 @@ class LumaRepository(private val context: Context) {
         db.reminderRuleDao().deleteById(ruleId)
     }
 
-    suspend fun addFreestyleLog(log: FreestyleLogEntity) {
-        val sanitized = log.copy(
-            appsCsv = FreestyleAppCodec.sanitizeForCategory(log.activityType, log.appsCsv, log.durationMinutes)
-        )
-        db.freestyleLogDao().upsert(sanitized)
-        LumaWidgetUpdater.refreshAll(appContext)
-    }
-
-    suspend fun updateFreestyleLog(log: FreestyleLogEntity) {
-        val safeMins = log.durationMinutes.coerceAtLeast(1)
-        val sanitized = log.copy(
-            durationMinutes = safeMins,
-            endedAt = log.startedAt + safeMins * 60_000L,
-            appsCsv = FreestyleAppCodec.sanitizeForCategory(log.activityType, log.appsCsv, safeMins)
-        )
-        db.freestyleLogDao().upsert(sanitized)
-        LumaWidgetUpdater.refreshAll(appContext)
-    }
-
-    suspend fun deleteFreestyleLog(id: String) {
-        db.freestyleLogDao().deleteById(id)
-        LumaWidgetUpdater.refreshAll(appContext)
-    }
-
-    suspend fun upsertManualScreenTime(entry: ManualScreenTimeEntity) {
-        val now = System.currentTimeMillis()
-        val eligibleCat = FreestyleAppTrackingPolicy.normalizeEligibleCategory(entry.category).name
-        val cleanApp = FreestyleAppCodec.normalizeAppName(entry.appName)
-        if (cleanApp.isEmpty() || entry.minutes <= 0) return
-        db.manualScreenTimeDao().upsert(
-            entry.copy(
-                appName = cleanApp,
-                category = eligibleCat,
-                minutes = entry.minutes.coerceIn(1, 1440),
-                notes = entry.notes.trim(),
-                updatedAt = now
-            )
-        )
-    }
-
-    suspend fun deleteManualScreenTime(id: String) {
-        db.manualScreenTimeDao().deleteById(id)
-    }
+    // ---- College Semesters, Subjects, Timetable, Attendance ----
 
     suspend fun upsertSemester(semester: SemesterEntity, makeActive: Boolean = false) {
         val existing = db.collegeDao().getSemestersSnapshot()
@@ -557,10 +306,6 @@ class LumaRepository(private val context: Context) {
         LumaWidgetUpdater.refreshAll(appContext)
     }
 
-    /**
-     * Marks or corrects attendance for a specific lecture occurrence without ever creating duplicates.
-     * Always appends an audit entry to attendance_history.
-     */
     suspend fun markAttendance(
         semesterId: String,
         subjectId: String,
@@ -573,7 +318,6 @@ class LumaRepository(private val context: Context) {
         val existing = db.collegeDao().findAttendanceRecord(semesterId, lectureId, dateIso)
         val previousStatus = existing?.status
 
-        // Prevent duplicate audit entries & redundant writes if identical status is re-submitted
         if (previousStatus == status.name) {
             PostLectureAttendanceManager.dismissNotification(appContext, lectureId, dateIso)
             LumaWidgetUpdater.refreshAll(appContext)
@@ -641,7 +385,6 @@ class LumaRepository(private val context: Context) {
         if (mat.subjectsToUpsert.isNotEmpty()) db.collegeDao().upsertSubjects(mat.subjectsToUpsert)
         if (mat.lecturesToInsert.isNotEmpty()) db.collegeDao().upsertLectures(mat.lecturesToInsert)
         if (mat.eventsToInsert.isNotEmpty()) db.calendarEventDao().upsertAll(mat.eventsToInsert)
-        // Imported events get their category's default reminders and notifications, like events created in the app.
         for (evt in mat.eventsToInsert) {
             val rules = defaultRulesCopyFor(evt)
             if (rules.isNotEmpty()) db.reminderRuleDao().upsertAll(rules)
@@ -669,7 +412,6 @@ class LumaRepository(private val context: Context) {
         return Triple(mat.subjectsToUpsert.size, mat.lecturesToInsert.size, mat.eventsToInsert.size)
     }
 
-    /** Deletes a single section (subjects, lectures, holidays, exams, etc.) from a recorded AI import batch. */
     suspend fun deleteAiImportSection(batchId: String, sectionKey: String): Int {
         val batch = aiImportHistoryStore.current.firstOrNull { it.id == batchId } ?: return 0
         val ids = batch.idsForSection(sectionKey)
@@ -685,7 +427,6 @@ class LumaRepository(private val context: Context) {
         return ids.size
     }
 
-    /** Deletes EVERY record created by an AI import batch (and its semester if the batch created it). */
     suspend fun deleteAiImportBatch(batchId: String): Int {
         val batch = aiImportHistoryStore.current.firstOrNull { it.id == batchId } ?: return 0
         val count = deleteBatchRecords(batch)
@@ -695,7 +436,6 @@ class LumaRepository(private val context: Context) {
         return count
     }
 
-    /** Deletes every recorded AI import batch across all sections and semesters. */
     suspend fun deleteAllAiImports(): Int {
         val all = aiImportHistoryStore.current.toList()
         var total = 0
@@ -708,10 +448,6 @@ class LumaRepository(private val context: Context) {
         return total
     }
 
-    /**
-     * Batch-updates selected saved calendar events (category, date or day shift, start/end time,
-     * location, notes, subject) and refreshes reminder alarms + widgets.
-     */
     suspend fun batchUpdateSavedEvents(
         eventIds: Collection<String>,
         newCategory: EventCategory? = null,
@@ -742,24 +478,20 @@ class LumaRepository(private val context: Context) {
             } else existing.dateIso
             val resolvedStart = if (updateTimes && newStartTimeMinutes != null) {
                 newStartTimeMinutes.coerceIn(0, 1439)
-            } else {
-                existing.startTimeMinutes
-            }
+            } else existing.startTimeMinutes
             val resolvedEnd = if (updateTimes && newEndTimeMinutes != null) {
                 newEndTimeMinutes.coerceIn(0, 1439).takeIf { resolvedStart == null || it > resolvedStart }
-            } else {
-                existing.endTimeMinutes?.takeIf { resolvedStart == null || it > resolvedStart }
-            }
+            } else existing.endTimeMinutes?.takeIf { resolvedStart == null || it > resolvedStart }
             val resolvedIsDeadline = if (newCategory != null) {
                 newCategory == EventCategory.ASSIGNMENT ||
                     newCategory == EventCategory.COLLEGE_EXAM ||
                     newCategory == EventCategory.DEADLINE
             } else existing.isDeadline
             val resolvedIsRoutine = if (newCategory != null) {
-                newCategory.main == io.github.impostor343.luma.data.model.MainCategory.SCHEDULE && existing.isRoutine
+                newCategory.main == MainCategory.SCHEDULE && existing.isRoutine
             } else existing.isRoutine
 
-            val next = existing.copy(
+            updatedEvents += existing.copy(
                 category = resolvedCategory.name,
                 dateIso = resolvedDate,
                 startTimeMinutes = resolvedStart,
@@ -771,7 +503,6 @@ class LumaRepository(private val context: Context) {
                 isRoutine = resolvedIsRoutine,
                 updatedAt = now
             )
-            updatedEvents += next
         }
 
         if (updatedEvents.isEmpty()) return 0
@@ -784,16 +515,13 @@ class LumaRepository(private val context: Context) {
                 val fresh = defaultRulesCopyFor(evt)
                 if (fresh.isNotEmpty()) db.reminderRuleDao().upsertAll(fresh)
                 fresh
-            } else {
-                oldRules
-            }
+            } else oldRules
             ReminderScheduler.scheduleForEvent(appContext, evt, rulesToSchedule)
         }
         LumaWidgetUpdater.refreshAll(appContext)
         return updatedEvents.size
     }
 
-    /** Deletes any combination of selected saved subjects, lectures, and events and prunes batch history. */
     suspend fun batchDeleteAiImportedItems(
         subjectIds: Collection<String>,
         lectureIds: Collection<String>,
@@ -840,10 +568,6 @@ class LumaRepository(private val context: Context) {
         return count
     }
 
-    /**
-     * Scans already-saved timetable lectures & events inside the given semester and removes exact duplicates
-     * (keeps the first copy of each duplicate slot/event and cancels reminders for removed copies).
-     */
     suspend fun removeDuplicateCollegeRecords(semesterId: String): Pair<Int, Int> {
         var removedLectures = 0
         var removedEvents = 0
@@ -879,269 +603,22 @@ class LumaRepository(private val context: Context) {
         return removedLectures to removedEvents
     }
 
-    suspend fun saveReview(review: ReviewEntity) {
-        val persisted = review.copy(updatedAt = System.currentTimeMillis())
-        db.reviewDao().upsert(persisted)
-        val isBytewise = persisted.category == io.github.impostor343.luma.data.model.ReviewCategory.BYTEWISE.name ||
-            persisted.sourceEventId?.startsWith("bw_plan_") == true
-        if (isBytewise) {
-            val link = persisted.sourceEventId?.let { db.bytewiseSyncDao().getSessionLinkByEventId(it) }
-            val planItemId = link?.planItemId
-                ?: persisted.sourceEventId?.removePrefix("bw_plan_").orEmpty().ifBlank { "manual:${persisted.id}" }
-            val day = link?.day ?: Regex("""Day\s+(\d+)""", RegexOption.IGNORE_CASE)
-                .find(persisted.title)?.groupValues?.getOrNull(1)?.toIntOrNull() ?: 0
-            val sessionId = link?.sessionId.orEmpty()
-                .ifBlank { if (day > 0) "D${day.toString().padStart(4, '0')}" else "" }
-            syncManager.recordBytewiseSessionReview(
-                planItemId = planItemId,
-                day = day,
-                sessionId = sessionId,
-                review = persisted
-            )
-        }
-    }
-
-    /** Updates ONLY the review/movie poster image and custom initials; never touches rating, dates, completion, or scoring points. */
-    suspend fun updateReviewPoster(reviewId: String, coverUri: String?, coverText: String, movieTitle: String? = null) {
-        val cleanInitials = coverText.trim().take(4).uppercase()
-        if (!movieTitle.isNullOrBlank()) {
-            db.reviewDao().updateMoviePosterByTitle(movieTitle, coverUri, cleanInitials)
-        } else {
-            db.reviewDao().updatePosterAndInitials(reviewId, coverUri, cleanInitials)
-        }
-    }
-
-    suspend fun saveReviews(reviews: List<ReviewEntity>) {
-        if (reviews.isNotEmpty()) {
-            val now = System.currentTimeMillis()
-            db.reviewDao().upsertAll(reviews.map { it.copy(updatedAt = now) })
-        }
-    }
-
-    suspend fun deleteReview(id: String) {
-        db.examPaperDao().deleteQuestionsForReview(id)
-        db.reviewDao().deleteById(id)
-    }
-
-    suspend fun saveReviewWithExamQuestions(
-        review: ReviewEntity,
-        examQuestions: List<ExamReviewQuestionEntity>
-    ) {
-        val now = System.currentTimeMillis()
-        val isExam = review.category == ReviewCategory.EXAMS.name
-        val persistedReview = if (isExam && examQuestions.isNotEmpty()) {
-            val format = PaperFormatType.fromCode(review.examFormat.ifBlank { PaperFormatType.MID_SEM_CO.code })
-            val customMax = if (format == PaperFormatType.CUSTOM) review.examMaxMarks else 0.0
-            val summary = ExamReviewScoring.calculateScore(format, examQuestions, customMax)
-            review.copy(
-                examFormat = format.code,
-                examMaxMarks = summary.maxScoreable,
-                examPrintedMarks = summary.totalPrinted,
-                examScoredMarks = summary.totalScored,
-                updatedAt = now
-            )
-        } else {
-            review.copy(
-                examFormat = if (isExam) review.examFormat else "",
-                examMaxMarks = if (isExam) review.examMaxMarks else 0.0,
-                examPrintedMarks = if (isExam) review.examPrintedMarks else 0.0,
-                examScoredMarks = if (isExam) review.examScoredMarks else 0.0,
-                updatedAt = now
-            )
-        }
-
-        val normalizedQuestions = if (isExam) {
-            examQuestions.mapIndexed { idx, q ->
-                val maxM = q.maxMarks.coerceAtLeast(0.0)
-                val scored = if (q.attempted) q.marksScored.coerceIn(0.0, maxM) else 0.0
-                q.copy(
-                    reviewId = persistedReview.id,
-                    sortOrder = idx,
-                    maxMarks = maxM,
-                    marksScored = scored,
-                    updatedAt = now
-                )
-            }
-        } else {
-            emptyList()
-        }
-
-        db.withTransaction {
-            db.reviewDao().upsert(persistedReview)
-            db.examPaperDao().deleteQuestionsForReview(persistedReview.id)
-            if (normalizedQuestions.isNotEmpty()) {
-                db.examPaperDao().upsertExamReviewQuestions(normalizedQuestions)
-            }
-        }
-
-        val isBytewise = persistedReview.category == ReviewCategory.BYTEWISE.name ||
-            persistedReview.sourceEventId?.startsWith("bw_plan_") == true
-        if (isBytewise) {
-            val link = persistedReview.sourceEventId?.let { db.bytewiseSyncDao().getSessionLinkByEventId(it) }
-            val planItemId = link?.planItemId
-                ?: persistedReview.sourceEventId?.removePrefix("bw_plan_").orEmpty().ifBlank { "manual:${persistedReview.id}" }
-            val day = link?.day ?: Regex("""Day\s+(\d+)""", RegexOption.IGNORE_CASE)
-                .find(persistedReview.title)?.groupValues?.getOrNull(1)?.toIntOrNull() ?: 0
-            val sessionId = link?.sessionId.orEmpty()
-                .ifBlank { if (day > 0) "D${day.toString().padStart(4, '0')}" else "" }
-            syncManager.recordBytewiseSessionReview(
-                planItemId = planItemId,
-                day = day,
-                sessionId = sessionId,
-                review = persistedReview
-            )
-        }
-    }
-
-    /**
-     * Saves a diary entry and syncs a privacy-safe 'Diary entry' marker to Calendar
-     * at the entry's date and time — NEVER copying paragraphs into Calendar or widgets.
-     */
-    suspend fun saveDiaryEntry(entry: DiaryEntryEntity) {
-        val now = System.currentTimeMillis()
-        val calendarEventId = entry.linkedCalendarEventId ?: "diary_cal_${entry.id}"
-        val persistedEntry = entry.copy(
-            linkedCalendarEventId = calendarEventId,
-            updatedAt = now
-        )
-        db.diaryDao().upsert(persistedEntry)
-
-        val existingCal = db.calendarEventDao().getById(calendarEventId)
-        val calMarker = CalendarEventEntity(
-            id = calendarEventId,
-            title = "Diary entry",
-            description = "",
-            category = EventCategory.DIARY.name,
-            dateIso = persistedEntry.dateIso,
-            startTimeMinutes = persistedEntry.timeMinutes,
-            endTimeMinutes = null,
-            location = "",
-            isCompleted = false,
-            isDeadline = false,
-            isRoutine = false,
-            createdAt = existingCal?.createdAt ?: now,
-            updatedAt = now
-        )
-        db.calendarEventDao().upsert(calMarker)
-        LumaWidgetUpdater.refreshAll(appContext)
-    }
-
-    suspend fun deleteDiaryEntry(entryId: String) {
-        val existing = db.diaryDao().getById(entryId)
-        val linkedCalId = existing?.linkedCalendarEventId ?: "diary_cal_$entryId"
-        db.diaryDao().deleteById(entryId)
-        db.calendarEventDao().deleteById(linkedCalId)
-        LumaWidgetUpdater.refreshAll(appContext)
-    }
-
-    suspend fun saveDailyMascotState(state: MascotDailyStateEntity) {
-        db.mascotStateDao().upsert(state)
-    }
-
-    suspend fun syncBytewiseNow(): BytewiseSyncResult = syncManager.reconcileNow()
-
-    fun openBytewiseApp(): Boolean = syncManager.launchBytewiseApp()
-
-    suspend fun saveBytewiseSessionPlan(
-        planItemId: String,
-        day: Int,
-        sessionId: String,
-        title: String,
-        moduleName: String,
-        topicName: String,
-        phase: String,
-        dayFocus: String,
-        dateIso: String,
-        startTimeMinutes: Int,
-        endTimeMinutes: Int,
-        remindBeforeMinutes: Int,
-        useNotification: Boolean,
-        useFlashStart: Boolean,
-        useFlashEnd: Boolean,
-        soundEnabled: Boolean,
-        vibrateEnabled: Boolean,
-        alarmMode: String,
-        alarmSoundUri: String?,
-        snoozeMinutes: Int,
-        isCompleted: Boolean
-    ): BytewiseSessionLinkEntity = syncManager.saveBytewiseSessionPlan(
-        planItemId = planItemId,
-        day = day,
-        sessionId = sessionId,
-        title = title,
-        moduleName = moduleName,
-        topicName = topicName,
-        phase = phase,
-        dayFocus = dayFocus,
-        dateIso = dateIso,
-        startTimeMinutes = startTimeMinutes,
-        endTimeMinutes = endTimeMinutes,
-        remindBeforeMinutes = remindBeforeMinutes,
-        useNotification = useNotification,
-        useFlashStart = useFlashStart,
-        useFlashEnd = useFlashEnd,
-        soundEnabled = soundEnabled,
-        vibrateEnabled = vibrateEnabled,
-        alarmMode = alarmMode,
-        alarmSoundUri = alarmSoundUri,
-        snoozeMinutes = snoozeMinutes,
-        isCompleted = isCompleted
-    )
-
-    suspend fun setBytewiseSessionCompleted(
-        planItemId: String,
-        day: Int,
-        sessionId: String,
-        title: String,
-        moduleId: String = "",
-        moduleName: String = "",
-        topicId: String = "",
-        topicName: String = "",
-        phase: String = "",
-        completed: Boolean
-    ) = syncManager.setBytewiseSessionCompleted(
-        planItemId = planItemId,
-        day = day,
-        sessionId = sessionId,
-        title = title,
-        moduleId = moduleId,
-        moduleName = moduleName,
-        topicId = topicId,
-        topicName = topicName,
-        phase = phase,
-        completed = completed
-    )
-
-    suspend fun recordBytewiseMissedForEvent(eventId: String) =
-        syncManager.recordLumaMissedForEvent(eventId)
-
-    suspend fun applyBytewiseDefaultsToUpcoming() {
-        syncManager.materializePlannedLecturesToSchedule(forceApplyDefaultsToUpcomingUncustomized = true)
-        LumaWidgetUpdater.refreshAll(appContext)
-    }
-
     suspend fun exportBackupJson(): String = backupManager.exportJson()
 
-    suspend fun restoreBackupJson(rawJson: String): Result<Int> {
-        val res = backupManager.restoreFromJson(rawJson)
-        return res.map { bundle ->
-            // Restored event reminders exist only in the database until handed back to the system scheduler.
-            val remindersByEvent = bundle.reminders.filter { it.eventId != null }.groupBy { it.eventId!! }
-            val linksByEvent = bundle.bytewiseSessionLinks.associateBy { it.calendarEventId }
-            bundle.events.filter { !it.isCompleted }.forEach { evt ->
-                val link = linksByEvent[evt.id]
-                ReminderScheduler.scheduleForEvent(
-                    context = appContext,
-                    event = evt,
-                    rules = remindersByEvent[evt.id].orEmpty(),
-                    useFlashEnd = link?.useFlashEnd ?: true,
-                    snoozeMinutes = link?.snoozeMinutes ?: 10
-                )
-            }
-            LumaWidgetUpdater.refreshAll(appContext)
-            bundle.events.size + bundle.semesters.size + bundle.lectures.size + bundle.reviews.size +
-                bundle.diaryEntries.size + bundle.series.size + bundle.alarms.size
+    suspend fun restoreBackupJson(rawJson: String): Result<Int> = runCatching {
+        val bundle = backupManager.restoreJson(rawJson)
+        val remindersByEvent = bundle.reminders.filter { it.eventId != null }.groupBy { it.eventId!! }
+        bundle.events.filter { !it.isCompleted }.forEach { evt ->
+            ReminderScheduler.scheduleForEvent(
+                context = appContext,
+                event = evt,
+                rules = remindersByEvent[evt.id].orEmpty()
+            )
         }
+        PostLectureAttendanceManager.rescheduleAll(appContext)
+        LumaWidgetUpdater.refreshAll(appContext)
+        bundle.events.size + bundle.semesters.size + bundle.subjects.size + bundle.lectures.size +
+            bundle.examPlans.size + bundle.actualExamPapers.size + bundle.resultSemesters.size
     }
 
     suspend fun runDataIntegrityCheck(): DataIntegrityReport = backupManager.runIntegrityCheck()
@@ -1180,7 +657,7 @@ class LumaRepository(private val context: Context) {
         LumaWidgetUpdater.refreshAll(appContext)
     }
 
-    // ---- Subject Study Vault (Chapters, PDFs/Materials, Question Bank, Revision Sessions) ----
+    // ---- Subject Study Vault ----
 
     suspend fun saveSubjectChapter(chapter: SubjectChapterEntity) {
         db.studyVaultDao().upsertChapter(chapter.copy(updatedAt = System.currentTimeMillis()))
@@ -1239,9 +716,7 @@ class LumaRepository(private val context: Context) {
         examEventId: String?,
         chapterId: String?,
         durationMinutes: Int,
-        dateIso: String,
-        alsoLogFreestyleStudy: Boolean = true,
-        sessionTitle: String = "Exam Revision"
+        dateIso: String
     ) {
         val mins = durationMinutes.coerceAtLeast(1)
         val now = System.currentTimeMillis()
@@ -1256,54 +731,10 @@ class LumaRepository(private val context: Context) {
                 completedAt = now
             )
         )
-        if (alsoLogFreestyleStudy) {
-            db.freestyleLogDao().upsert(
-                FreestyleLogEntity(
-                    id = "free_rev_${UUID.randomUUID().toString().take(8)}",
-                    activityType = io.github.impostor343.luma.data.model.FreestyleActivityType.LEARNING.name,
-                    title = sessionTitle,
-                    notes = "Logged via Exam Revision Mode",
-                    startedAt = now - mins * 60_000L,
-                    endedAt = now,
-                    durationMinutes = mins,
-                    dateIso = dateIso
-                )
-            )
-        }
         LumaWidgetUpdater.refreshAll(appContext)
     }
 
-    // ---- Personal Top Lists (Reviews) ----
-
-    suspend fun savePersonalTopList(list: PersonalTopListEntity) {
-        db.personalTopListDao().upsertList(list.copy(updatedAt = System.currentTimeMillis()))
-    }
-
-    suspend fun deletePersonalTopList(listId: String) {
-        db.personalTopListDao().deleteItemsForList(listId)
-        db.personalTopListDao().deleteList(listId)
-    }
-
-    suspend fun savePersonalTopListItem(item: PersonalTopListItemEntity) {
-        db.personalTopListDao().upsertItem(item.copy(updatedAt = System.currentTimeMillis()))
-    }
-
-    suspend fun deletePersonalTopListItem(itemId: String) {
-        db.personalTopListDao().deleteItem(itemId)
-    }
-
-    suspend fun reorderPersonalTopListItems(listId: String, orderedIds: List<String>) {
-        val now = System.currentTimeMillis()
-        val current = db.personalTopListDao().getItemsForListSnapshot(listId).associateBy { it.id }
-        val updated = orderedIds.mapIndexedNotNull { idx, id ->
-            current[id]?.copy(rankOrder = idx + 1, updatedAt = now)
-        }
-        if (updated.isNotEmpty()) {
-            db.personalTopListDao().upsertItems(updated)
-        }
-    }
-
-    // ---- Exam Planner (Multi-Day Mapped Study Sessions Synced with Tasks & Calendar) ----
+    // ---- Exam Planner ----
 
     private suspend fun syncCalendarEventBackToExamPlanItem(event: CalendarEventEntity) {
         val item = db.examPlanDao().getItemByLinkedEventId(event.id)
@@ -1342,7 +773,6 @@ class LumaRepository(private val context: Context) {
         val subject = subjectsById[item.subjectId ?: plan.subjectId]
         val built = ExamPrepScheduleEngine.buildCalendarEventForItem(plan, item.copy(linkedCalendarEventId = eventId), subject)
         if (built == null) {
-            // Preserve custom reminder offsets before removing the linked calendar event so toggling sync back on restores them
             val existingRules = db.reminderRuleDao().getForEvent(eventId)
             if (existingRules.isNotEmpty()) {
                 examPlanExtrasStore.cacheReminderOffsets(
@@ -1372,7 +802,7 @@ class LumaRepository(private val context: Context) {
                     ReminderRuleEntity(
                         id = UUID.randomUUID().toString(),
                         eventId = merged.id,
-                        categoryGroup = ReminderCategoryGroup.BOOKS_AND_READING.name,
+                        categoryGroup = ReminderCategoryGroup.EXAMINATIONS.name,
                         offsetValue = offset,
                         offsetUnit = ReminderUnit.MINUTES.name,
                         offsetMinutes = offset,
@@ -1384,7 +814,7 @@ class LumaRepository(private val context: Context) {
                     )
                 }
             } else {
-                getDefaultRemindersForCategory(EventCategory.READING).map { rule ->
+                getDefaultRemindersForCategory(EventCategory.COLLEGE_EXAM).map { rule ->
                     rule.copy(id = UUID.randomUUID().toString(), eventId = merged.id)
                 }
             }
@@ -1462,7 +892,6 @@ class LumaRepository(private val context: Context) {
         val ownItemIds = db.examPlanDao().getItemsForPlanSnapshot(excludePlanId).map { it.id }.toSet()
         val ownEventIds = ownItemIds.map { ExamPrepScheduleEngine.linkedEventIdFor(it) }.toSet()
 
-        // 1. Existing non-completed timed calendar events (excluding this plan's own synced blocks)
         val events = db.calendarEventDao().getAllSnapshot()
         events.forEach { ev ->
             if (ev.isCompleted || ev.id in ownEventIds) return@forEach
@@ -1473,7 +902,6 @@ class LumaRepository(private val context: Context) {
             }
         }
 
-        // 2. Other exam plans' scheduled pending sessions
         val allPlanItems = db.examPlanDao().getAllItemsSnapshot()
         allPlanItems.forEach { item ->
             if (item.planId == excludePlanId || item.isChecked) return@forEach
@@ -1485,7 +913,6 @@ class LumaRepository(private val context: Context) {
             }
         }
 
-        // 3. Active semester timetable lectures expanded across the target date horizon
         val activeSem = db.collegeDao().getActiveSemester()
         val allLectures = db.collegeDao().getAllLecturesSnapshot()
         val activeLectures = if (activeSem != null) allLectures.filter { it.semesterId == activeSem.id } else allLectures
@@ -1615,7 +1042,7 @@ class LumaRepository(private val context: Context) {
         LumaWidgetUpdater.refreshAll(appContext)
     }
 
-    // ---- Paper Prediction (Mid-Sem CO, Final GTU 70m, Custom Marks — Strictly Semester-Isolated) ----
+    // ---- Paper Prediction ----
 
     suspend fun savePredictedPaper(paper: PredictedPaperEntity) {
         val subject = db.collegeDao().getAllSubjectsSnapshot().firstOrNull { it.id == paper.subjectId }
@@ -1632,7 +1059,7 @@ class LumaRepository(private val context: Context) {
         db.examPaperDao().deletePredictedPaper(id)
     }
 
-    // ---- Actual Exam Paper Review (Completely Separated from Predicted Papers & Question Bank) ----
+    // ---- Actual Exam Paper Review ----
 
     suspend fun saveActualExamPaperWithQuestions(
         paper: ActualExamPaperEntity,
@@ -1684,7 +1111,6 @@ class LumaRepository(private val context: Context) {
             )
         }
 
-        // Explicit opt-in ONLY: never auto-insert AI or manual exam questions into the Question Bank
         val existingSubjectQKeys = allBankQuestions
             .filter { it.subjectId == normalizedPaper.subjectId }
             .map { it.question.trim().lowercase() }
@@ -1739,7 +1165,6 @@ class LumaRepository(private val context: Context) {
         val existing = db.actualExamPaperDao().getPaperById(paper.id)
             ?: return Result.failure(IllegalArgumentException("Exam paper no longer exists."))
         val now = System.currentTimeMillis()
-        // Never allow overall review save to alter semesterId or subjectId
         val updated = existing.copy(
             overallReviewed = paper.overallReviewed,
             overallExperience = paper.overallExperience.trim(),
@@ -1758,46 +1183,10 @@ class LumaRepository(private val context: Context) {
         return Result.success(updated)
     }
 
-    /**
-     * Deletes ONLY the Actual Exam Paper and its question snapshots.
-     * NEVER deletes or modifies original Subject Question Bank entries.
-     */
     suspend fun deleteActualExamPaper(paperId: String) {
         db.withTransaction {
             db.actualExamPaperDao().deleteQuestionsForPaper(paperId)
             db.actualExamPaperDao().deletePaper(paperId)
         }
     }
-
-    // --- Universal Flash Interruption Rules & Logs ---
-    suspend fun upsertFlashConfig(config: FlashInterruptionConfigEntity) {
-        val normalized = config.copy(
-            durationSeconds = FlashInterruptionEngine.clampDurationSeconds(config.durationSeconds),
-            snoozeMinutes = config.snoozeMinutes.coerceIn(1, 60),
-            cooldownMinutes = config.cooldownMinutes.coerceIn(0, 120),
-            updatedAt = System.currentTimeMillis()
-        )
-        db.flashInterruptionDao().upsertConfig(normalized)
-        if (normalized.targetKey == FlashInterruptionEngine.GLOBAL_KEY) {
-            prefs.updateNotificationSettings(
-                flashEnabled = normalized.enabled,
-                soundEnabled = normalized.soundEnabled,
-                vibrateEnabled = normalized.vibrateEnabled
-            )
-        }
-    }
-
-    suspend fun deleteFlashConfig(targetKey: String) {
-        db.flashInterruptionDao().deleteConfig(targetKey)
-    }
-
-    suspend fun insertFlashLog(log: FlashInterruptionLogEntity) {
-        db.flashInterruptionDao().insertLog(log)
-    }
-
-    suspend fun pruneOldFlashLogs(daysToKeep: Int = 60) {
-        val cutoff = System.currentTimeMillis() - daysToKeep * 86_400_000L
-        db.flashInterruptionDao().pruneOlderThan(cutoff)
-    }
-
 }

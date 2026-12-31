@@ -18,10 +18,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.impostor343.luma.data.db.CalendarEventEntity
-import io.github.impostor343.luma.data.db.DiaryEntryEntity
-import io.github.impostor343.luma.data.db.ReviewEntity
 import io.github.impostor343.luma.data.model.EventCategory
-import io.github.impostor343.luma.data.model.ReviewCategory
 import io.github.impostor343.luma.ui.theme.LocalLumaColors
 import java.util.Locale
 
@@ -61,23 +58,6 @@ object TagHistoryHelper {
         return parseCsvTags(currentCsv).any { it.equals(trimmed, ignoreCase = true) }
     }
 
-    fun lastUsedFromDiary(entries: List<DiaryEntryEntity>, limit: Int = 8): List<String> {
-        val seen = LinkedHashSet<String>()
-        val out = mutableListOf<String>()
-        entries
-            .sortedByDescending { maxOf(it.updatedAt, it.createdAt) }
-            .forEach { entry ->
-                parseCsvTags(entry.tagsCsv).forEach { tag ->
-                    val key = tag.lowercase(Locale.US)
-                    if (seen.add(key)) {
-                        out += tag
-                        if (out.size >= limit) return out
-                    }
-                }
-            }
-        return out
-    }
-
     fun lastUsedFromEvents(
         events: List<CalendarEventEntity>,
         category: EventCategory? = null,
@@ -105,36 +85,6 @@ object TagHistoryHelper {
         return out
     }
 
-    fun lastUsedFromReviews(
-        reviews: List<ReviewEntity>,
-        category: ReviewCategory? = null,
-        limit: Int = 8
-    ): List<String> {
-        val seen = LinkedHashSet<String>()
-        val out = mutableListOf<String>()
-        val sorted = reviews.sortedByDescending { maxOf(it.updatedAt, it.createdAt) }
-        val prioritized = if (category != null) {
-            sorted.filter { it.category.equals(category.name, ignoreCase = true) } +
-                sorted.filterNot { it.category.equals(category.name, ignoreCase = true) }
-        } else {
-            sorted
-        }
-        for (rev in prioritized) {
-            for (tag in parseCsvTags(rev.tagsCsv)) {
-                val key = tag.lowercase(Locale.US)
-                if (seen.add(key)) {
-                    out += tag
-                    if (out.size >= limit) return out
-                }
-            }
-        }
-        return out
-    }
-
-    fun commonTagsForDiary(): List<String> = listOf(
-        "Gratitude", "Win", "Study", "Reflection", "College", "Friends", "Health", "Goals", "Idea", "Sleep"
-    )
-
     fun commonTagsForEventCategory(cat: EventCategory): List<String> = when (cat) {
         EventCategory.WORKING_DAY -> listOf("Extra Lab", "Make-up Day", "Full Day", "Practical", "Academic")
         EventCategory.HOLIDAY -> listOf("Public Holiday", "College Break", "Festival", "Rest Day", "Weekend")
@@ -153,18 +103,6 @@ object TagHistoryHelper {
         EventCategory.REMINDER_COLLEGE -> listOf("Bring File", "Submission", "Meet Prof", "Attendance", "Notice")
         EventCategory.REMINDER_PERSONAL -> listOf("Call", "Buy", "Pay Bill", "Medicine", "Follow Up")
         EventCategory.DIARY -> emptyList()
-    }
-
-    fun commonTagsForReviewCategory(cat: ReviewCategory): List<String> = when (cat) {
-        ReviewCategory.MOVIES -> listOf("Sci-Fi", "Thriller", "Drama", "Must Watch", "Cinema", "Rewatchable", "Great Score")
-        ReviewCategory.SERIES -> listOf("Binge-worthy", "Slow Burn", "Plot Twist", "Character Arc", "Finale", "Must Watch")
-        ReviewCategory.BOOKS -> listOf("Insightful", "Page-turner", "Takeaways", "Reference", "Re-read")
-        ReviewCategory.EXAMS -> listOf("Tricky", "Lengthy", "Scoring", "Conceptual", "Direct PYQ", "Needs Revision")
-        ReviewCategory.LECTURES,
-        ReviewCategory.STUDY_TOPICS,
-        ReviewCategory.BYTEWISE -> listOf("High Yield", "Crystal Clear", "Tough Topic", "Exam Relevant", "Practice More")
-        ReviewCategory.PROJECTS -> listOf("Shipped", "Clean UI", "Bug Fix", "Architecture", "Teamwork")
-        ReviewCategory.CUSTOM -> listOf("Memorable", "Worth It", "Lesson Learned", "Recommended")
     }
 }
 

@@ -244,25 +244,3 @@ fun readableOnColor(bg: Color): Color {
     val luminance = 0.299f * bg.red + 0.587f * bg.green + 0.114f * bg.blue
     return if (luminance > 0.58f) LumaObsidianCanvas else Color.White
 }
-
-// Living Yearbook — Full-App Birthday Theme Tokens (champagne gold, warm ivory, celestial velvet)
-val BirthdayLightCanvas = Color(0xFFFFFBF2)
-val BirthdayLightCard = Color(0xFFFFFFFF)
-val BirthdayLightSurfaceVariant = Color(0xFFF6EFE0)
-val BirthdayLightOutline = Color(0xFFE7D8B9)
-val BirthdayLightPrimary = Color(0xFFB57C17)
-val BirthdayLightSecondary = Color(0xFFC24D6B)
-val BirthdayLightTertiary = Color(0xFF4F5D9E)
-val BirthdayLightInk = Color(0xFF1F180D)
-val BirthdayLightMuted = Color(0xFF6B5D47)
-
-val BirthdayDarkCanvas = Color(0xFF0E0B14)
-val BirthdayDarkCard = Color(0xFF171221)
-val BirthdayDarkSurfaceVariant = Color(0xFF231B32)
-val BirthdayDarkOutline = Color(0xFF3A2D4F)
-val BirthdayDarkPrimary = Color(0xFFF5C96A)
-val BirthdayDarkSecondary = Color(0xFFF28CA4)
-val BirthdayDarkTertiary = Color(0xFF9EB0FF)
-val BirthdayDarkInk = Color(0xFFFCF7EC)
-val BirthdayDarkMuted = Color(0xFFB8A9C9)
-

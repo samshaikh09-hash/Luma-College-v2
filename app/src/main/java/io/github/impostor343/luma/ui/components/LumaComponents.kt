@@ -41,7 +41,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import io.github.impostor343.luma.data.model.MascotExpression
 import io.github.impostor343.luma.ui.theme.LocalLumaColors
 import io.github.impostor343.luma.ui.theme.MonoFontFamily
 import java.util.Locale
@@ -349,84 +348,6 @@ fun LumaIconPillButton(
                 tint = tint,
                 modifier = Modifier.size(19.dp)
             )
-        }
-    }
-}
-
-/**
- * Renders the user-provided mascot PNG cleanly on a transparent canvas.
- * Zero idle animation; optionally interactive with playful squash -> hop -> tilt -> spring settle on tap.
- */
-@Composable
-fun LumaMascotImage(
-    expression: MascotExpression,
-    modifier: Modifier = Modifier,
-    size: Dp = 84.dp,
-    deadlineCount: Int = 0,
-    showDeadlineBadge: Boolean = false,
-    interactive: Boolean = false,
-    onTap: (() -> Unit)? = null
-) {
-    val reducedMotion = rememberReducedMotion()
-    val ext = LocalLumaColors.current
-    val tapMotion = if (interactive || onTap != null) rememberMascotTapMotion() else null
-
-    val tapMod = if (tapMotion != null) {
-        Modifier
-            .graphicsLayer {
-                scaleX = tapMotion.scaleX.value
-                scaleY = tapMotion.scaleY.value
-                translationY = tapMotion.offsetY.value
-                rotationZ = tapMotion.rotationZ.value
-            }
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-                role = Role.Button
-            ) {
-                tapMotion.trigger()
-                onTap?.invoke()
-            }
-    } else {
-        Modifier
-    }
-
-    Box(
-        modifier = modifier
-            .size(size)
-            .then(tapMod),
-        contentAlignment = Alignment.Center
-    ) {
-        Crossfade(
-            targetState = expression,
-            animationSpec = tween(durationMillis = if (reducedMotion) 0 else LumaMotion.FAST_MS),
-            label = "mascot_expression"
-        ) { target ->
-            Image(
-                painter = painterResource(id = target.drawableRes),
-                contentDescription = "Luma mascot feeling ${target.label}",
-                modifier = Modifier.fillMaxSize(),
-                contentScale = ContentScale.Fit
-            )
-        }
-        if (showDeadlineBadge && deadlineCount > 0) {
-            Box(
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .size(22.dp)
-                    .clip(CircleShape)
-                    .background(ext.danger),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = if (deadlineCount > 99) "99" else deadlineCount.toString(),
-                    style = MaterialTheme.typography.labelSmall.copy(
-                        fontFamily = MonoFontFamily,
-                        fontWeight = FontWeight.Bold
-                    ),
-                    color = MaterialTheme.colorScheme.onError
-                )
-            }
         }
     }
 }

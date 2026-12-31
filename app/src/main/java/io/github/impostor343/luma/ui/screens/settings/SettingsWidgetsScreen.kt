@@ -26,7 +26,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.github.impostor343.luma.data.db.SubjectEntity
-import io.github.impostor343.luma.data.model.MascotExpression
 import io.github.impostor343.luma.data.prefs.LumaPreferences
 import io.github.impostor343.luma.domain.SubjectInitials
 import io.github.impostor343.luma.domain.SubjectVisuals
@@ -52,42 +51,21 @@ import io.github.impostor343.luma.widgets.SubjectsGridWidgetProvider
 fun SettingsWidgetsScreen(
     state: LumaUiState,
     onBack: () -> Unit,
-    onUpdateMascot: (Boolean?, Boolean?, Boolean?, MascotExpression?) -> Unit,
     onUpdateCalendarTime: (Boolean?, Boolean?, Int?, Int?) -> Unit,
     onUpdateWidgetSettings: (
-        mascotDeadlineDays: Int?,
-        mascotIncludeExams: Boolean?,
-        mascotTapAction: String?,
         calendarShowEvents: Boolean?,
         calendarHideCompleted: Boolean?,
         calendarMaxChips: Int?,
-        agendaDefaultSection: String?,
         agendaShowAttendanceBanner: Boolean?,
         agendaShowLectures: Boolean?,
         agendaShowCollegeEvents: Boolean?,
-        agendaShowPersonalEvents: Boolean?,
         agendaShowCompleted: Boolean?,
         agendaHorizonDays: Int?,
         agendaMaxItems: Int?
     ) -> Unit,
     onRefreshWidgets: () -> Unit,
     onShowMessage: (String) -> Unit,
-    onSaveSubject: (SubjectEntity) -> Unit = {},
-    onUpdateMascotTaskLabel: (
-        enabled: Boolean?,
-        mode: String?,
-        position: String?,
-        align: String?,
-        textSp: Int?,
-        maxLines: Int?,
-        bold: Boolean?,
-        bgEnabled: Boolean?,
-        textColorHex: String?,
-        gapDp: Int?,
-        hideIdle: Boolean?,
-        idleText: String?,
-        showTime: Boolean?
-    ) -> Unit = { _, _, _, _, _, _, _, _, _, _, _, _, _ -> }
+    onSaveSubject: (SubjectEntity) -> Unit = {}
 ) {
     BackHandler(onBack = onBack)
     val context = LocalContext.current
@@ -208,7 +186,7 @@ fun SettingsWidgetsScreen(
                     subtitle = "Display coloured task & lecture titles inside date cells",
                     checked = settings.widgetCalendarShowEvents,
                     onCheckedChange = {
-                        onUpdateWidgetSettings(null, null, null, it, null, null, null, null, null, null, null, null, null, null)
+                        onUpdateWidgetSettings(it, null, null, null, null, null, null, null, null)
                     }
                 )
                 if (settings.widgetCalendarShowEvents) {
@@ -217,7 +195,7 @@ fun SettingsWidgetsScreen(
                         subtitle = "Keep calendar cells focused only on open items",
                         checked = settings.widgetCalendarHideCompleted,
                         onCheckedChange = {
-                            onUpdateWidgetSettings(null, null, null, null, it, null, null, null, null, null, null, null, null, null)
+                            onUpdateWidgetSettings(null, it, null, null, null, null, null, null, null)
                         }
                     )
                     Spacer(Modifier.height(6.dp))
@@ -228,7 +206,7 @@ fun SettingsWidgetsScreen(
                         selected = settings.widgetCalendarMaxChips,
                         labelFor = { if (it == 1) "1 Chip (Clean)" else "2 Chips (Detailed)" },
                         onSelect = { max ->
-                            onUpdateWidgetSettings(null, null, null, null, null, max, null, null, null, null, null, null, null, null)
+                            onUpdateWidgetSettings(null, null, max, null, null, null, null, null, null)
                         }
                     )
                 }
@@ -286,7 +264,7 @@ fun SettingsWidgetsScreen(
                     subtitle = "Show semester attendance %, safe skips & recovery alert",
                     checked = settings.widgetAgendaShowAttendanceBanner,
                     onCheckedChange = {
-                        onUpdateWidgetSettings(null, null, null, null, null, null, null, it, null, null, null, null, null, null)
+                        onUpdateWidgetSettings(null, null, null, it, null, null, null, null, null)
                     }
                 )
                 SettingsSwitchRow(
@@ -294,7 +272,7 @@ fun SettingsWidgetsScreen(
                     subtitle = "List today's scheduled classes with live attendance status",
                     checked = settings.widgetAgendaShowLectures,
                     onCheckedChange = {
-                        onUpdateWidgetSettings(null, null, null, null, null, null, null, null, it, null, null, null, null, null)
+                        onUpdateWidgetSettings(null, null, null, null, it, null, null, null, null)
                     }
                 )
                 SettingsSwitchRow(
@@ -302,7 +280,7 @@ fun SettingsWidgetsScreen(
                     subtitle = "Show exams, assignments & academic deadlines",
                     checked = settings.widgetAgendaShowCollegeEvents,
                     onCheckedChange = {
-                        onUpdateWidgetSettings(null, null, null, null, null, null, null, null, null, it, null, null, null, null)
+                        onUpdateWidgetSettings(null, null, null, null, null, it, null, null, null)
                     }
                 )
                 SettingsSwitchRow(
@@ -310,7 +288,7 @@ fun SettingsWidgetsScreen(
                     subtitle = "Display finished tasks with strikethrough instead of hiding",
                     checked = settings.widgetAgendaShowCompleted,
                     onCheckedChange = {
-                        onUpdateWidgetSettings(null, null, null, null, null, null, null, null, null, null, null, it, null, null)
+                        onUpdateWidgetSettings(null, null, null, null, null, null, it, null, null)
                     }
                 )
 
@@ -329,7 +307,7 @@ fun SettingsWidgetsScreen(
                             label = if (days == 1) "Today" else "${days}d",
                             selected = settings.widgetAgendaHorizonDays == days,
                             onClick = {
-                                onUpdateWidgetSettings(null, null, null, null, null, null, null, null, null, null, null, null, days, null)
+                                onUpdateWidgetSettings(null, null, null, null, null, null, null, days, null)
                             }
                         )
                     }
@@ -379,7 +357,7 @@ fun SettingsWidgetsScreen(
                             label = "$cap",
                             selected = settings.widgetAgendaMaxItems == cap,
                             onClick = {
-                                onUpdateWidgetSettings(null, null, null, null, null, null, null, null, null, null, null, null, null, cap)
+                                onUpdateWidgetSettings(null, null, null, null, null, null, null, null, cap)
                             }
                         )
                     }

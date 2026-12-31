@@ -4,14 +4,13 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import io.github.impostor343.luma.data.db.LumaDatabase
-import io.github.impostor343.luma.sync.BytewiseSyncManager
 import io.github.impostor343.luma.widgets.LumaWidgetUpdater
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 /**
- * Reschedules all pending reminders without duplicates, refreshes widgets, and reconciles Bytewise after reboot or update.
+ * Reschedules all pending College reminders without duplicates and refreshes widgets after reboot or update.
  */
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
@@ -32,29 +31,17 @@ class BootReceiver : BroadcastReceiver() {
                 val db = LumaDatabase.getInstance(context)
                 val events = db.calendarEventDao().getAllSnapshot()
                 val allRules = db.reminderRuleDao().getAllSnapshot().groupBy { it.eventId }
-                val bwLinks = db.bytewiseSyncDao().getAllSessionLinksSnapshot().associateBy { it.calendarEventId }
                 for (event in events) {
                     if (!event.isCompleted) {
-                        val link = bwLinks[event.id]
                         ReminderScheduler.scheduleForEvent(
                             context = context,
                             event = event,
-                            rules = allRules[event.id].orEmpty(),
-                            useFlashEnd = link?.useFlashEnd ?: true,
-                            snoozeMinutes = link?.snoozeMinutes ?: 10
+                            rules = allRules[event.id].orEmpty()
                         )
                     }
                 }
-                val prefs = io.github.impostor343.luma.data.prefs.LumaPreferences(context)
-                val checkInEnabled = prefs.getWidgetPrefBoolean("freestyle_hourly_checkin", true)
-                if (prefs.getWidgetPrefString("freestyle_state", "OFF") == "ON" && checkInEnabled && FreestyleTimerStore.read(context).isActive) {
-                    ReminderScheduler.scheduleFreestyleCheckIn(context)
-                } else {
-                    ReminderScheduler.cancelFreestyleCheckIn(context)
-                }
                 PostLectureAttendanceManager.rescheduleAll(context)
                 LumaWidgetUpdater.refreshAll(context)
-                BytewiseSyncManager(context).reconcileNow()
             } finally {
                 pending.finish()
             }

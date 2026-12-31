@@ -1,28 +1,27 @@
 package io.github.impostor343.luma
 
 import android.Manifest
-import android.content.Intent
 import android.content.ClipData
-import android.net.Uri
-import android.provider.Settings
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import androidx.fragment.app.FragmentActivity
-import io.github.impostor343.luma.security.AppLockManager
-import io.github.impostor343.luma.diagnostics.CrashReporter
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.viewModels
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.ui.unit.dp
-import androidx.activity.enableEdgeToEdge
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.activity.viewModels
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import androidx.fragment.app.FragmentActivity
+import io.github.impostor343.luma.diagnostics.CrashReporter
+import io.github.impostor343.luma.security.AppLockManager
 import io.github.impostor343.luma.share.IncomingSharePayload
 import io.github.impostor343.luma.share.IncomingShareTarget
 import io.github.impostor343.luma.share.LumaShareHelper
@@ -47,7 +46,6 @@ class MainActivity : FragmentActivity() {
         enableEdgeToEdge()
         parseIntent(intent)
         requestNotificationPermissionIfNeeded()
-        requestOverlayPermissionOnce()
 
         setContent {
             LumaApp(
@@ -58,7 +56,7 @@ class MainActivity : FragmentActivity() {
             pendingCrashReport.value?.let { report ->
                 AlertDialog(
                     onDismissRequest = { pendingCrashReport.value = null },
-                    shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp),
+                    shape = RoundedCornerShape(28.dp),
                     title = { Text("Luma College recovered from a crash") },
                     text = {
                         Text(
@@ -70,7 +68,7 @@ class MainActivity : FragmentActivity() {
                     },
                     confirmButton = {
                         Button(
-                            shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp),
+                            shape = RoundedCornerShape(14.dp),
                             onClick = {
                                 val send = Intent(Intent.ACTION_SEND).apply {
                                     type = "text/plain"
@@ -140,7 +138,6 @@ class MainActivity : FragmentActivity() {
                 if (uri != null) sharedUris.add(uri.toString())
             }
         }
-        // Fallback to ClipData if provided without EXTRA_STREAM
         if (sharedUris.isEmpty() && (action == Intent.ACTION_SEND || action == Intent.ACTION_SEND_MULTIPLE)) {
             intent.clipData?.let { cd ->
                 for (i in 0 until cd.itemCount) {
@@ -154,7 +151,6 @@ class MainActivity : FragmentActivity() {
         val extraText = intent.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString().orEmpty()
         val firstSharedUri = sharedUris.firstOrNull()?.let { runCatching { Uri.parse(it) }.getOrNull() }
         val isGenericImportShare = action == Intent.ACTION_SEND && aliasTarget == null &&
-            !LumaShareHelper.isGalleryMediaMime(mimeType) &&
             (extraText.isNotBlank() || firstSharedUri != null)
 
         val incomingSharePayload: IncomingSharePayload? = if (action == Intent.ACTION_SEND && (aliasTarget != null || isGenericImportShare)) {
@@ -180,46 +176,25 @@ class MainActivity : FragmentActivity() {
             null
         }
 
-        intent.getStringExtra(EXTRA_REVIEW_EVENT_ID)?.let { viewModel.openReviewForEvent(it) }
         val tab = intent.getStringExtra(EXTRA_OPEN_TAB)
         val dateIso = intent.getStringExtra(EXTRA_OPEN_DATE_ISO)
         val addEvent = intent.getBooleanExtra(EXTRA_OPEN_ADD_EVENT, false)
         val eventId = intent.getStringExtra(EXTRA_OPEN_EVENT_ID)
-        val flashId = intent.getStringExtra(EXTRA_FLASH_EVENT_ID)
         val lecId = intent.getStringExtra(EXTRA_OPEN_LECTURE_ID)
         val lecDate = intent.getStringExtra(EXTRA_OPEN_LECTURE_DATE)
         val subjectId = intent.getStringExtra(EXTRA_OPEN_SUBJECT_ID)
-        val freestyleCheckIn = intent.getBooleanExtra(EXTRA_FREESTYLE_CHECKIN, false)
 
-        if (tab != null || dateIso != null || addEvent || eventId != null || flashId != null || lecId != null || subjectId != null || freestyleCheckIn || incomingSharePayload != null) {
+        if (tab != null || dateIso != null || addEvent || eventId != null || lecId != null || subjectId != null || incomingSharePayload != null) {
             pendingDeepLink.value = LaunchDeepLink(
                 openTab = tab,
                 openDateIso = dateIso,
                 openAddEvent = addEvent,
                 openEventId = eventId,
-                flashEventId = flashId,
                 openLectureId = lecId,
                 openLectureDateIso = lecDate,
                 openSubjectId = subjectId,
-                openFreestyleCheckIn = freestyleCheckIn,
-                sharedMediaUris = emptyList(),
                 incomingShare = incomingSharePayload
             )
-        }
-    }
-
-    private fun requestOverlayPermissionOnce() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(this)) {
-            val prefs = getSharedPreferences("luma_permission_prompts", MODE_PRIVATE)
-            if (!prefs.getBoolean("overlay_prompted", false)) {
-                prefs.edit().putBoolean("overlay_prompted", true).apply()
-                window.decorView.postDelayed({
-                    runCatching {
-                        startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                            Uri.parse("package:$packageName")))
-                    }
-                }, 900)
-            }
         }
     }
 
@@ -240,11 +215,8 @@ class MainActivity : FragmentActivity() {
         const val EXTRA_OPEN_DATE_ISO = "luma_open_date_iso"
         const val EXTRA_OPEN_ADD_EVENT = "luma_open_add_event"
         const val EXTRA_OPEN_EVENT_ID = "luma_open_event_id"
-        const val EXTRA_FLASH_EVENT_ID = "luma_flash_event_id"
-        const val EXTRA_REVIEW_EVENT_ID = "luma_review_event_id"
         const val EXTRA_OPEN_LECTURE_ID = "luma_open_lecture_id"
         const val EXTRA_OPEN_LECTURE_DATE = "luma_open_lecture_date"
         const val EXTRA_OPEN_SUBJECT_ID = "luma_open_subject_id"
-        const val EXTRA_FREESTYLE_CHECKIN = "luma_open_freestyle_checkin"
     }
 }

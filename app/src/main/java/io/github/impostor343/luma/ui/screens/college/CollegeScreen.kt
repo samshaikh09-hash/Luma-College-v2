@@ -151,7 +151,8 @@ fun CollegeScreen(
     externalSubTabIndex: Int? = null,
     onExternalSubTabChange: ((Int) -> Unit)? = null,
     onOpenExamPapersHub: () -> Unit = {},
-    onQuickMarkAttendance: (semesterId: String, subjectId: String, lectureId: String, dateIso: String, status: AttendanceStatus) -> Unit = { _, _, _, _, _ -> }
+    onQuickMarkAttendance: (semesterId: String, subjectId: String, lectureId: String, dateIso: String, status: AttendanceStatus) -> Unit = { _, _, _, _, _ -> },
+    showInternalSubTabBar: Boolean = true
 ) {
     val today = remember(state.todayIso) { LocalDate.parse(state.todayIso) }
     val savedExamEvents = remember(state.events) {
@@ -371,212 +372,323 @@ fun CollegeScreen(
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 28.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        // Architectural Editorial Header
-        item(key = "college_header") {
-            LumaScreenHeader(
-                eyebrow = "Academics",
-                title = "College"
-            ) {
-                LumaIconPillButton(
-                    icon = Icons.Rounded.School,
-                    contentDescription = "Manage semesters",
-                    onClick = { showSemesterDialog = true },
-                    active = activeSemester != null
-                )
-            }
-        }
-
-        // Top Action Row: Semester Selector + Create/Manage Semesters + AI Import
-        item(key = "college_action_row") {
-            LazyRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                item {
-                    Surface(
+        if (showInternalSubTabBar) {
+            // Standalone Editorial Header
+            item(key = "college_header") {
+                LumaScreenHeader(
+                    eyebrow = "Academics",
+                    title = "College"
+                ) {
+                    LumaIconPillButton(
+                        icon = Icons.Rounded.School,
+                        contentDescription = "Manage semesters",
                         onClick = { showSemesterDialog = true },
-                        modifier = Modifier
-                            .defaultMinSize(minHeight = 42.dp)
-                            .testTag("college_semester_selector"),
-                        shape = RoundedCornerShape(14.dp),
-                        color = MaterialTheme.colorScheme.surface,
-                        border = BorderStroke(0.85.dp, MaterialTheme.colorScheme.outline),
-                        tonalElevation = 0.dp,
-                        shadowElevation = 0.dp
-                    ) {
+                        active = activeSemester != null
+                    )
+                }
+            }
+
+            // Top Action Row: Semester Selector + Create/Manage Semesters + AI Import
+            item(key = "college_action_row") {
+                LazyRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    item {
+                        Surface(
+                            onClick = { showSemesterDialog = true },
+                            modifier = Modifier
+                                .defaultMinSize(minHeight = 42.dp)
+                                .testTag("college_semester_selector"),
+                            shape = RoundedCornerShape(14.dp),
+                            color = MaterialTheme.colorScheme.surface,
+                            border = BorderStroke(0.85.dp, MaterialTheme.colorScheme.outline),
+                            tonalElevation = 0.dp,
+                            shadowElevation = 0.dp
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                Text(
+                                    text = activeSemester?.name ?: "No Semester",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Icon(
+                                    Icons.Rounded.KeyboardArrowDown,
+                                    contentDescription = "Switch semester",
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            }
+                        }
+                    }
+                    item {
+                        LumaPrimaryButton(
+                            text = if (activeSemester == null) "Create Semester" else "Semesters",
+                            icon = Icons.Rounded.Add,
+                            onClick = { showSemesterDialog = true },
+                            modifier = Modifier.testTag("college_create_first_sem")
+                        )
+                    }
+                    item {
+                        LumaTonalButton(
+                            text = if (aiImportBatches.isNotEmpty()) "AI Imports (${aiImportBatches.size})" else "AI Import",
+                            icon = Icons.Rounded.AutoAwesome,
+                            onClick = { selectSubTab(CollegeSubTab.AI_IMPORT) }
+                        )
+                    }
+                }
+            }
+
+            // Architectural Overall Attendance Hero Card (only in standalone mode; Home tab hosts it otherwise)
+            item(key = "college_attendance_hero") {
+                val att = state.overallAttendance
+                val statusColor = when {
+                    att.totalConducted == 0 -> MaterialTheme.colorScheme.primary
+                    att.isBelowThreshold -> ext.danger
+                    att.isNearThreshold -> ext.warning
+                    else -> ext.success
+                }
+                val pctText = if (att.totalConducted == 0) "--%" else String.format(Locale.US, "%.1f%%", att.percentage)
+
+                LumaCard {
+                    if (activeSemester == null) {
+                        Text(
+                            text = "No active semester yet",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            text = "Create a semester profile or import your college timetable with the offline AI Import Assistant.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    } else {
                         Row(
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.Top
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = "ATTENDANCE",
+                                    style = MaterialTheme.typography.labelSmall.copy(
+                                        fontWeight = FontWeight.Bold,
+                                        letterSpacing = 2.4.sp
+                                    ),
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                                Spacer(Modifier.height(4.dp))
+                                Text(
+                                    text = pctText,
+                                    style = MaterialTheme.typography.displaySmall.copy(
+                                        fontFamily = MonoFontFamily,
+                                        fontWeight = FontWeight.Bold
+                                    ),
+                                    color = statusColor
+                                )
+                                Spacer(Modifier.height(2.dp))
+                                Text(
+                                    text = "${activeSemester.startDateIso} → ${activeSemester.endDateIso} • Target ${activeSemester.attendanceThresholdPercent}%",
+                                    style = MaterialTheme.typography.bodySmall.copy(fontFamily = MonoFontFamily),
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            Box(
+                                modifier = Modifier
+                                    .size(42.dp)
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.BarChart,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(22.dp)
+                                )
+                            }
+                        }
+
+                        Spacer(Modifier.height(12.dp))
+                        LumaAnimatedProgressBar(
+                            progress = if (att.totalConducted == 0) 0f else (att.percentage / 100.0).toFloat(),
+                            color = statusColor,
+                            trackColor = statusColor.copy(alpha = 0.16f),
+                            height = 8.dp
+                        )
+
+                        Spacer(Modifier.height(10.dp))
+                        FlowRow(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
                             Text(
-                                text = activeSemester?.name ?: "No Semester",
+                                text = "${att.attended} / ${att.totalConducted} Lectures",
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.padding(end = 12.dp)
+                            )
+                            Text(
+                                text = if (att.isBelowThreshold) {
+                                    "Attend ${att.lecturesNeededToRecover} in a row"
+                                } else {
+                                    "Absent ${att.absent} • Skippable ${att.skippableLectures}"
+                                },
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = statusColor
+                            )
+                        }
+
+                        Spacer(Modifier.height(8.dp))
+                        Surface(
+                            shape = RoundedCornerShape(10.dp),
+                            color = ext.cardBg.copy(alpha = if (ext.isDark) 0.55f else 0.72f),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(
+                                text = att.explanation,
+                                style = MaterialTheme.typography.bodySmall,
+                                fontWeight = FontWeight.Medium,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp)
+                            )
+                        }
+                    }
+                }
+            }
+
+            if (externalSubTabIndex == null) {
+                item(key = "college_subtabs") {
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        items(CollegeSubTab.entries) { tab ->
+                            LumaFilterPill(
+                                label = tab.label,
+                                selected = activeSubTab == tab,
+                                onClick = { selectSubTab(tab) },
+                                modifier = Modifier.testTag("college_tab_${tab.name.lowercase()}")
+                            )
+                        }
+                    }
+                }
+            }
+        } else {
+            // Sleek compact semester & live-attendance bar when hosted inside CollegeAppShell
+            item(key = "college_compact_strip") {
+                val att = state.overallAttendance
+                val statusColor = when {
+                    att.totalConducted == 0 -> MaterialTheme.colorScheme.primary
+                    att.isBelowThreshold -> ext.danger
+                    att.isNearThreshold -> ext.warning
+                    else -> ext.success
+                }
+                val pctText = if (att.totalConducted == 0) "--%" else String.format(Locale.US, "%.0f%%", att.percentage)
+                val tabTitle = when (activeSubTab) {
+                    CollegeSubTab.TIMETABLE -> "Timetable"
+                    CollegeSubTab.SUBJECTS -> "Subjects"
+                    CollegeSubTab.EXAMS -> "Exams & Planner"
+                    CollegeSubTab.RESULTS -> "Results"
+                    CollegeSubTab.AI_IMPORT -> "AI Import"
+                }
+
+                Surface(
+                    shape = RoundedCornerShape(18.dp),
+                    color = ext.cardBg,
+                    border = BorderStroke(0.9.dp, ext.cardBorder),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 14.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                            Text(
+                                text = tabTitle,
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.ExtraBold,
                                 color = MaterialTheme.colorScheme.onSurface,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
-                            Icon(
-                                Icons.Rounded.KeyboardArrowDown,
-                                contentDescription = "Switch semester",
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.size(18.dp)
+                            Text(
+                                text = activeSemester?.let {
+                                    "${it.name} • Target ${it.attendanceThresholdPercent}%"
+                                } ?: "Tap to create or select a semester",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
-                    }
-                }
-                item {
-                    LumaPrimaryButton(
-                        text = if (activeSemester == null) "Create Semester" else "Semesters",
-                        icon = Icons.Rounded.Add,
-                        onClick = { showSemesterDialog = true },
-                        modifier = Modifier.testTag("college_create_first_sem")
-                    )
-                }
-                item {
-                    LumaTonalButton(
-                        text = if (aiImportBatches.isNotEmpty()) "AI Imports (${aiImportBatches.size})" else "AI Import",
-                        icon = Icons.Rounded.AutoAwesome,
-                        onClick = { selectSubTab(CollegeSubTab.AI_IMPORT) }
-                    )
-                }
-            }
-        }
-
-        // Architectural Overall Attendance Hero Card
-        item(key = "college_attendance_hero") {
-            val att = state.overallAttendance
-            val statusColor = when {
-                att.totalConducted == 0 -> MaterialTheme.colorScheme.primary
-                att.isBelowThreshold -> ext.danger
-                att.isNearThreshold -> ext.warning
-                else -> ext.success
-            }
-            val pctText = if (att.totalConducted == 0) "--%" else String.format(Locale.US, "%.1f%%", att.percentage)
-
-            LumaCard {
-                if (activeSemester == null) {
-                    Text(
-                        text = "No active semester yet",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Spacer(Modifier.height(4.dp))
-                    Text(
-                        text = "Create a semester profile or import your college timetable with the offline AI Import Assistant.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                } else {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.Top
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = "ATTENDANCE",
-                                style = MaterialTheme.typography.labelSmall.copy(
-                                    fontWeight = FontWeight.Bold,
-                                    letterSpacing = 2.4.sp
-                                ),
-                                color = MaterialTheme.colorScheme.primary
-                            )
-                            Spacer(Modifier.height(4.dp))
-                            Text(
-                                text = pctText,
-                                style = MaterialTheme.typography.displaySmall.copy(
-                                    fontFamily = MonoFontFamily,
-                                    fontWeight = FontWeight.Bold
-                                ),
-                                color = statusColor
-                            )
-                            Spacer(Modifier.height(2.dp))
-                            Text(
-                                text = "${activeSemester.startDateIso} → ${activeSemester.endDateIso} • Target ${activeSemester.attendanceThresholdPercent}%",
-                                style = MaterialTheme.typography.bodySmall.copy(fontFamily = MonoFontFamily),
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
+                        if (activeSemester != null) {
+                            Surface(
+                                shape = RoundedCornerShape(12.dp),
+                                color = statusColor.copy(alpha = 0.13f),
+                                border = BorderStroke(0.75.dp, statusColor.copy(alpha = 0.35f))
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(5.dp)
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(7.dp)
+                                            .clip(CircleShape)
+                                            .background(statusColor)
+                                    )
+                                    Text(
+                                        text = pctText,
+                                        style = MaterialTheme.typography.labelMedium.copy(fontFamily = MonoFontFamily),
+                                        fontWeight = FontWeight.Bold,
+                                        color = statusColor,
+                                        maxLines = 1
+                                    )
+                                }
+                            }
                         }
-                        Box(
+                        Surface(
+                            onClick = { showSemesterDialog = true },
+                            shape = RoundedCornerShape(12.dp),
+                            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = if (ext.isDark) 0.5f else 0.78f),
+                            border = BorderStroke(0.75.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.28f)),
                             modifier = Modifier
-                                .size(42.dp)
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)),
-                            contentAlignment = Alignment.Center
+                                .defaultMinSize(minHeight = 40.dp)
+                                .testTag("college_semester_selector")
                         ) {
-                            Icon(
-                                imageVector = Icons.Rounded.BarChart,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(22.dp)
-                            )
+                            Row(
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                Icon(
+                                    Icons.Rounded.School,
+                                    contentDescription = "Manage semesters",
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Text(
+                                    text = if (activeSemester == null) "Setup" else "Terms",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    maxLines = 1
+                                )
+                            }
                         }
-                    }
-
-                    Spacer(Modifier.height(12.dp))
-                    LumaAnimatedProgressBar(
-                        progress = if (att.totalConducted == 0) 0f else (att.percentage / 100.0).toFloat(),
-                        color = statusColor,
-                        trackColor = statusColor.copy(alpha = 0.16f),
-                        height = 8.dp
-                    )
-
-                    Spacer(Modifier.height(10.dp))
-                    FlowRow(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        Text(
-                            text = "${att.attended} / ${att.totalConducted} Lectures",
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier.padding(end = 12.dp)
-                        )
-                        Text(
-                            text = if (att.isBelowThreshold) {
-                                "Attend ${att.lecturesNeededToRecover} in a row"
-                            } else {
-                                "Absent ${att.absent} • Skippable ${att.skippableLectures}"
-                            },
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            color = statusColor
-                        )
-                    }
-
-                    Spacer(Modifier.height(8.dp))
-                    Surface(
-                        shape = RoundedCornerShape(10.dp),
-                        color = ext.cardBg.copy(alpha = if (ext.isDark) 0.55f else 0.72f),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text(
-                            text = att.explanation,
-                            style = MaterialTheme.typography.bodySmall,
-                            fontWeight = FontWeight.Medium,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp)
-                        )
-                    }
-                }
-            }
-        }
-
-        // Sub-Tabs: only shown when embedded without an external adaptive NavigationBar/Rail
-        if (externalSubTabIndex == null) {
-            item(key = "college_subtabs") {
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    items(CollegeSubTab.entries) { tab ->
-                        LumaFilterPill(
-                            label = tab.label,
-                            selected = activeSubTab == tab,
-                            onClick = { selectSubTab(tab) },
-                            modifier = Modifier.testTag("college_tab_${tab.name.lowercase()}")
-                        )
                     }
                 }
             }

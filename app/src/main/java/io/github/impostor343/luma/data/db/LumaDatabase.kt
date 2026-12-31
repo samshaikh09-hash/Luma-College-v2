@@ -11,83 +11,37 @@ import androidx.sqlite.db.SupportSQLiteDatabase
     entities = [
         CalendarEventEntity::class,
         ReminderRuleEntity::class,
-        FreestyleLogEntity::class,
         SemesterEntity::class,
         SubjectEntity::class,
         TimetableLectureEntity::class,
         AttendanceRecordEntity::class,
         AttendanceHistoryEntity::class,
-        ReviewEntity::class,
-        SeriesEntity::class,
-        MascotDailyStateEntity::class,
-        BytewiseCompletionEntity::class,
         ResultSemesterEntity::class,
         ResultSubjectEntity::class,
         InternalMarksEntity::class,
-        BytewiseSyncEventLogEntity::class,
-        BytewiseSyncMetaEntity::class,
-        BytewisePlannedLectureEntity::class,
-        BytewiseSessionLinkEntity::class,
-        BytewiseOutboundEventEntity::class,
-        DiaryEntryEntity::class,
-        AlarmEntity::class,
-        AlarmOutcomeEntity::class,
         SubjectChapterEntity::class,
         ChapterMaterialEntity::class,
         SubjectQuestionEntity::class,
         RevisionSessionEntity::class,
-        PersonalTopListEntity::class,
-        PersonalTopListItemEntity::class,
         ExamPlanEntity::class,
         ExamPlanItemEntity::class,
-        MediaSyncTombstoneEntity::class,
-        MediaFavouriteMomentEntity::class,
-        MediaWatchScoreLogEntity::class,
-        MediaSyncMetaEntity::class,
         PredictedPaperEntity::class,
         ExamReviewQuestionEntity::class,
         ActualExamPaperEntity::class,
-        ActualExamQuestionEntity::class,
-        FlashInterruptionConfigEntity::class,
-        FlashInterruptionLogEntity::class,
-        GalleryCategoryEntity::class,
-        GalleryMediaEntity::class,
-        GalleryCommentEntity::class,
-        GalleryStoryEntity::class,
-        GalleryHighlightEntity::class,
-        GalleryHighlightItemEntity::class,
-        ManualScreenTimeEntity::class,
-        YearbookProfileEntity::class,
-        YearbookEditionEntity::class,
-        TimeCapsuleEntity::class,
-        SpecialEventEntity::class,
-        BirthdayThemeStateEntity::class
+        ActualExamQuestionEntity::class
     ],
-    version = 36,
+    version = 37,
     exportSchema = false
 )
 abstract class LumaDatabase : RoomDatabase() {
     abstract fun calendarEventDao(): CalendarEventDao
     abstract fun reminderRuleDao(): ReminderRuleDao
-    abstract fun freestyleLogDao(): FreestyleLogDao
-    abstract fun manualScreenTimeDao(): ManualScreenTimeDao
     abstract fun collegeDao(): CollegeDao
-    abstract fun reviewDao(): ReviewDao
-    abstract fun seriesDao(): SeriesDao
-    abstract fun mascotStateDao(): MascotStateDao
-    abstract fun bytewiseSyncDao(): BytewiseSyncDao
-    abstract fun diaryDao(): DiaryDao
-    abstract fun alarmDao(): AlarmDao
     abstract fun resultsDao(): ResultsDao
     abstract fun studyVaultDao(): StudyVaultDao
-    abstract fun personalTopListDao(): PersonalTopListDao
     abstract fun examPlanDao(): ExamPlanDao
-    abstract fun mediaSyncDao(): MediaSyncDao
     abstract fun examPaperDao(): ExamPaperDao
     abstract fun actualExamPaperDao(): ActualExamPaperDao
-    abstract fun flashInterruptionDao(): FlashInterruptionDao
-    abstract fun galleryDao(): GalleryDao
-    abstract fun yearbookDao(): YearbookDao
 
     companion object {
         @Volatile
@@ -1201,6 +1155,49 @@ abstract class LumaDatabase : RoomDatabase() {
             }
         }
 
+        /** Drops unused non-College tables on upgrade while preserving 100% of College data. */
+        val MIGRATION_36_37 = object : Migration(36, 37) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                listOf(
+                    "freestyle_logs",
+                    "manual_screen_time_entries",
+                    "reviews",
+                    "series",
+                    "mascot_daily_states",
+                    "bytewise_completions",
+                    "bytewise_sync_event_log",
+                    "bytewise_sync_meta",
+                    "bytewise_planned_lectures",
+                    "bytewise_session_links",
+                    "bytewise_outbound_events",
+                    "diary_entries",
+                    "alarms",
+                    "alarm_outcomes",
+                    "personal_top_lists",
+                    "personal_top_list_items",
+                    "media_sync_tombstones",
+                    "media_favourite_moments",
+                    "media_watch_score_logs",
+                    "media_sync_meta",
+                    "flash_interruption_configs",
+                    "flash_interruption_logs",
+                    "gallery_categories",
+                    "gallery_media",
+                    "gallery_comments",
+                    "gallery_stories",
+                    "gallery_highlights",
+                    "gallery_highlight_items",
+                    "yearbook_profiles",
+                    "yearbook_editions",
+                    "time_capsules",
+                    "yearbook_special_events",
+                    "yearbook_theme_state"
+                ).forEach { table ->
+                    db.execSQL("DROP TABLE IF EXISTS `$table`")
+                }
+            }
+        }
+
         fun getInstance(context: Context): LumaDatabase {
             return INSTANCE ?: synchronized(this) {
                 INSTANCE ?: Room.databaseBuilder(
@@ -1208,7 +1205,17 @@ abstract class LumaDatabase : RoomDatabase() {
                     LumaDatabase::class.java,
                     "luma_local.db"
                 )
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16, MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19, MIGRATION_19_20, MIGRATION_20_21, MIGRATION_21_22, MIGRATION_22_23, MIGRATION_23_24, MIGRATION_24_25, MIGRATION_25_26, MIGRATION_26_27, MIGRATION_27_28, MIGRATION_28_29, MIGRATION_29_30, MIGRATION_30_31, MIGRATION_31_32, MIGRATION_32_33, MIGRATION_33_34, MIGRATION_34_35, MIGRATION_35_36)
+                    .addMigrations(
+                        MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6,
+                        MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11,
+                        MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16,
+                        MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19, MIGRATION_19_20, MIGRATION_20_21,
+                        MIGRATION_21_22, MIGRATION_22_23, MIGRATION_23_24, MIGRATION_24_25, MIGRATION_25_26,
+                        MIGRATION_26_27, MIGRATION_27_28, MIGRATION_28_29, MIGRATION_29_30, MIGRATION_30_31,
+                        MIGRATION_31_32, MIGRATION_32_33, MIGRATION_33_34, MIGRATION_34_35, MIGRATION_35_36,
+                        MIGRATION_36_37
+                    )
+                    .fallbackToDestructiveMigrationOnDowngrade(dropAllTables = true)
                     .build()
                     .also { INSTANCE = it }
             }

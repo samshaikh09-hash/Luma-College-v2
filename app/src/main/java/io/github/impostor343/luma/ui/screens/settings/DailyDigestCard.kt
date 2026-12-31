@@ -24,7 +24,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.github.impostor343.luma.reminders.DailyDigest
-import io.github.impostor343.luma.scoring.LumaScoring
+import io.github.impostor343.luma.domain.LumaTime
 import io.github.impostor343.luma.ui.components.LumaCard
 import io.github.impostor343.luma.ui.theme.LocalLumaColors
 
@@ -98,7 +98,7 @@ fun DailyDigestCard() {
                     border = BorderStroke(1.dp, ext.cardBorder),
                     modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp)
                 ) {
-                    Text("Send at ${LumaScoring.formatClock(hour * 60 + minute)}")
+                    Text("Send at ${LumaTime.formatClock(hour * 60 + minute)}")
                 }
             }
         }

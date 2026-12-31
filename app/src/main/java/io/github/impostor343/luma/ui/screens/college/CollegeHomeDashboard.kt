@@ -977,14 +977,6 @@ private fun HomeMiniStat(label: String, value: String, color: Color, modifier: M
             )
         }
     }
-
-    if (showGoalCalc) {
-        AttendanceGoalCalcDialog(
-            overall = overall,
-            thresholdPercent = threshold,
-            onDismiss = { showGoalCalc = false }
-        )
-    }
 }
 
 @Composable

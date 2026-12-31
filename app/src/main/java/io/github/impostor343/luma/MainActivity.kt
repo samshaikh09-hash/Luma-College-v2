@@ -181,14 +181,8 @@ class MainActivity : FragmentActivity() {
             null
         }
 
-        val galleryMediaUris = if (incomingSharePayload == null) sharedUris else emptyList()
-        if (galleryMediaUris.isNotEmpty()) {
-            // Queue immediately in ViewModel so temporary content URI permissions are consumed before expiry
-            viewModel.importSharedMediaUris(galleryMediaUris.mapNotNull { runCatching { Uri.parse(it) }.getOrNull() })
-        }
-
         intent.getStringExtra(EXTRA_REVIEW_EVENT_ID)?.let { viewModel.openReviewForEvent(it) }
-        val tab = intent.getStringExtra(EXTRA_OPEN_TAB) ?: if (galleryMediaUris.isNotEmpty()) "gallery" else null
+        val tab = intent.getStringExtra(EXTRA_OPEN_TAB)
         val dateIso = intent.getStringExtra(EXTRA_OPEN_DATE_ISO)
         val addEvent = intent.getBooleanExtra(EXTRA_OPEN_ADD_EVENT, false)
         val eventId = intent.getStringExtra(EXTRA_OPEN_EVENT_ID)
@@ -198,7 +192,7 @@ class MainActivity : FragmentActivity() {
         val subjectId = intent.getStringExtra(EXTRA_OPEN_SUBJECT_ID)
         val freestyleCheckIn = intent.getBooleanExtra(EXTRA_FREESTYLE_CHECKIN, false)
 
-        if (tab != null || dateIso != null || addEvent || eventId != null || flashId != null || lecId != null || subjectId != null || freestyleCheckIn || galleryMediaUris.isNotEmpty() || incomingSharePayload != null) {
+        if (tab != null || dateIso != null || addEvent || eventId != null || flashId != null || lecId != null || subjectId != null || freestyleCheckIn || incomingSharePayload != null) {
             pendingDeepLink.value = LaunchDeepLink(
                 openTab = tab,
                 openDateIso = dateIso,
@@ -209,7 +203,7 @@ class MainActivity : FragmentActivity() {
                 openLectureDateIso = lecDate,
                 openSubjectId = subjectId,
                 openFreestyleCheckIn = freestyleCheckIn,
-                sharedMediaUris = galleryMediaUris,
+                sharedMediaUris = emptyList(),
                 incomingShare = incomingSharePayload
             )
         }

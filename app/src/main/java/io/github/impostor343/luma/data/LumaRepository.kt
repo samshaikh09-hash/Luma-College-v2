@@ -28,12 +28,6 @@ import io.github.impostor343.luma.domain.TimeInterval
 import io.github.impostor343.luma.domain.FlashInterruptionEngine
 import io.github.impostor343.luma.domain.FreestyleAppCodec
 import io.github.impostor343.luma.domain.FreestyleAppTrackingPolicy
-import io.github.impostor343.luma.domain.GalleryBitmapEditor
-import io.github.impostor343.luma.domain.GalleryDomain
-import io.github.impostor343.luma.domain.GalleryEditSpec
-import io.github.impostor343.luma.domain.GalleryMediaType
-import io.github.impostor343.luma.domain.GalleryStorage
-import io.github.impostor343.luma.domain.ImportedAudioMetadata
 import io.github.impostor343.luma.domain.ImportedSemesterPayload
 import io.github.impostor343.luma.domain.PaperFormatType
 import io.github.impostor343.luma.domain.SemesterIsolationEngine
@@ -45,12 +39,6 @@ import io.github.impostor343.luma.sync.BytewiseCurriculumCatalog
 import io.github.impostor343.luma.sync.BytewiseCurriculumIndex
 import io.github.impostor343.luma.sync.BytewiseSyncManager
 import io.github.impostor343.luma.sync.BytewiseSyncResult
-import io.github.impostor343.luma.sync.LumaMediaConnectionStatus
-import io.github.impostor343.luma.sync.LumaMediaSyncClient
-import io.github.impostor343.luma.sync.LumaMediaSyncContract
-import io.github.impostor343.luma.sync.LumaMediaSyncEngine
-import io.github.impostor343.luma.sync.LumaMediaSyncResult
-import io.github.impostor343.luma.sync.MediaSyncMergeStats
 import io.github.impostor343.luma.widgets.LumaWidgetUpdater
 import io.github.impostor343.luma.scoring.SleepRecord
 import kotlinx.coroutines.flow.Flow
@@ -64,7 +52,6 @@ class LumaRepository(private val context: Context) {
     val syncManager: BytewiseSyncManager = BytewiseSyncManager(appContext)
     val aiImportHistoryStore: AiImportHistoryStore = AiImportHistoryStore.getInstance(appContext)
     val examPlanExtrasStore: ExamPlanExtrasStore = ExamPlanExtrasStore.getInstance(appContext)
-    val mediaSyncClient: LumaMediaSyncClient = LumaMediaSyncClient(appContext)
     val collegeSyncClient: io.github.impostor343.luma.sync.LumaCollegeSyncClient =
         io.github.impostor343.luma.sync.LumaCollegeSyncClient(appContext, db)
     val backupManager: BackupManager = BackupManager(db, java.io.File(appContext.filesDir, "covers"))
@@ -81,16 +68,8 @@ class LumaRepository(private val context: Context) {
     val attendanceHistoryFlow: Flow<List<AttendanceHistoryEntity>> = db.collegeDao().observeAttendanceHistory()
     val reviewsFlow: Flow<List<ReviewEntity>> = db.reviewDao().observeAll()
     val seriesFlow: Flow<List<SeriesEntity>> = db.seriesDao().observeAll()
-    val mediaSyncMetaFlow: Flow<List<MediaSyncMetaEntity>> = db.mediaSyncDao().observeMeta()
 
-    val galleryCategoriesFlow: Flow<List<GalleryCategoryEntity>> = db.galleryDao().observeCategories()
-    val galleryMediaFlow: Flow<List<GalleryMediaEntity>> = db.galleryDao().observeAllMedia()
-    val galleryCommentsFlow: Flow<List<GalleryCommentEntity>> = db.galleryDao().observeAllComments()
-    val galleryStoriesFlow: Flow<List<GalleryStoryEntity>> = db.galleryDao().observeAllStories()
-    val galleryHighlightsFlow: Flow<List<GalleryHighlightEntity>> = db.galleryDao().observeHighlights()
-    val galleryHighlightItemsFlow: Flow<List<GalleryHighlightItemEntity>> = db.galleryDao().observeHighlightItems()
-
-    // College-focused repository (Living Yearbook removed)
+    // College-focused repository (Gallery, Luma Media sync, Living Yearbook removed)
 
     suspend fun upsertSeries(series: SeriesEntity) {
         val now = System.currentTimeMillis()
@@ -101,8 +80,6 @@ class LumaRepository(private val context: Context) {
                 updatedAt = now
             )
         )
-        mediaSyncClient.clearTombstone(LumaMediaSyncContract.TOMBSTONE_SERIES, series.id)
-        mediaSyncClient.scheduleSilentAutoSync()
     }
 
     /** Updates ONLY the series poster image and custom initials; never affects scores, completion, or timestamps. */
@@ -144,12 +121,10 @@ class LumaRepository(private val context: Context) {
             existingKeys.add(key)
         }
         saveReviews(unique)
-        mediaSyncClient.scheduleSilentAutoSync()
     }
     suspend fun deleteSeries(id: String) {
         // Episode reviews are keyed by the permanent series ID, so remove only this series' history.
         val series = db.seriesDao().getById(id)
-        val now = System.currentTimeMillis()
         val allReviews = db.reviewDao().getAllSnapshot()
         val affectedEpisodes = allReviews.filter { rev ->
             rev.category == "SERIES" && (
@@ -160,12 +135,9 @@ class LumaRepository(private val context: Context) {
         }
         affectedEpisodes.forEach { ep ->
             db.reviewDao().deleteById(ep.id)
-            mediaSyncClient.recordTombstone(LumaMediaSyncContract.TOMBSTONE_REVIEW, ep.id, now)
         }
         db.reviewDao().deleteEpisodesForSeries("$id%", series?.title.orEmpty())
         db.seriesDao().deleteById(id)
-        mediaSyncClient.recordTombstone(LumaMediaSyncContract.TOMBSTONE_SERIES, id, now)
-        mediaSyncClient.scheduleSilentAutoSync()
     }
     val diaryEntriesFlow: Flow<List<DiaryEntryEntity>> = db.diaryDao().observeAll()
     val bytewiseCompletionsFlow: Flow<List<BytewiseCompletionEntity>> = db.bytewiseSyncDao().observeCompletions()
@@ -295,10 +267,6 @@ class LumaRepository(private val context: Context) {
             snoozeMinutes = bwLink?.snoozeMinutes ?: io.github.impostor343.luma.domain.SnoozePolicy.DEFAULT_SNOOZE_MINUTES
         )
         LumaWidgetUpdater.refreshAll(appContext)
-        if (LumaMediaSyncEngine.isSyncableMediaEventCategory(normalizedEvent.category)) {
-            mediaSyncClient.clearTombstone(LumaMediaSyncContract.TOMBSTONE_PLANNED_EVENT, normalizedEvent.id)
-            mediaSyncClient.scheduleSilentAutoSync()
-        }
     }
 
     /**
@@ -356,9 +324,6 @@ class LumaRepository(private val context: Context) {
             ReminderScheduler.scheduleForEvent(appContext, updated, rules)
         }
         LumaWidgetUpdater.refreshAll(appContext)
-        if (LumaMediaSyncEngine.isSyncableMediaEventCategory(updated.category)) {
-            mediaSyncClient.scheduleSilentAutoSync()
-        }
     }
 
     suspend fun toggleEventCompleted(event: CalendarEventEntity, completed: Boolean) {
@@ -381,9 +346,6 @@ class LumaRepository(private val context: Context) {
             ReminderScheduler.scheduleForEvent(appContext, event.copy(isCompleted = false), rules)
         }
         LumaWidgetUpdater.refreshAll(appContext)
-        if (LumaMediaSyncEngine.isSyncableMediaEventCategory(event.category)) {
-            mediaSyncClient.scheduleSilentAutoSync()
-        }
     }
 
     suspend fun completeEventWithOptions(
@@ -421,9 +383,6 @@ class LumaRepository(private val context: Context) {
         val rules = db.reminderRuleDao().getForEvent(event.id)
         ReminderScheduler.cancelForEvent(appContext, event.id, rules)
         LumaWidgetUpdater.refreshAll(appContext)
-        if (LumaMediaSyncEngine.isSyncableMediaEventCategory(event.category)) {
-            mediaSyncClient.scheduleSilentAutoSync()
-        }
     }
 
     suspend fun recordEventActualTiming(
@@ -486,10 +445,6 @@ class LumaRepository(private val context: Context) {
         }
         // Note: reviews referencing sourceEventId are intentionally NEVER deleted
         LumaWidgetUpdater.refreshAll(appContext)
-        if (existing != null && LumaMediaSyncEngine.isSyncableMediaEventCategory(existing.category)) {
-            mediaSyncClient.recordTombstone(LumaMediaSyncContract.TOMBSTONE_PLANNED_EVENT, eventId)
-            mediaSyncClient.scheduleSilentAutoSync()
-        }
     }
 
     suspend fun upsertDefaultReminderRule(rule: ReminderRuleEntity) {
@@ -776,7 +731,6 @@ class LumaRepository(private val context: Context) {
         val cleanNotes = newDescription?.trim()?.takeIf { it.isNotBlank() }
         val cleanSubject = newSubjectId?.trim()?.takeIf { it.isNotBlank() }
         val updatedEvents = mutableListOf<CalendarEventEntity>()
-        var mediaChanged = false
 
         for (id in eventIds.distinct()) {
             val existing = db.calendarEventDao().getById(id) ?: continue
@@ -818,11 +772,6 @@ class LumaRepository(private val context: Context) {
                 updatedAt = now
             )
             updatedEvents += next
-            if (LumaMediaSyncEngine.isSyncableMediaEventCategory(existing.category) ||
-                LumaMediaSyncEngine.isSyncableMediaEventCategory(next.category)
-            ) {
-                mediaChanged = true
-            }
         }
 
         if (updatedEvents.isEmpty()) return 0
@@ -841,7 +790,6 @@ class LumaRepository(private val context: Context) {
             ReminderScheduler.scheduleForEvent(appContext, evt, rulesToSchedule)
         }
         LumaWidgetUpdater.refreshAll(appContext)
-        if (mediaChanged) mediaSyncClient.scheduleSilentAutoSync()
         return updatedEvents.size
     }
 
@@ -951,10 +899,6 @@ class LumaRepository(private val context: Context) {
                 review = persisted
             )
         }
-        if (LumaMediaSyncEngine.isSyncableReviewCategory(persisted.category)) {
-            mediaSyncClient.clearTombstone(LumaMediaSyncContract.TOMBSTONE_REVIEW, persisted.id)
-            mediaSyncClient.scheduleSilentAutoSync()
-        }
     }
 
     /** Updates ONLY the review/movie poster image and custom initials; never touches rating, dates, completion, or scoring points. */
@@ -971,22 +915,12 @@ class LumaRepository(private val context: Context) {
         if (reviews.isNotEmpty()) {
             val now = System.currentTimeMillis()
             db.reviewDao().upsertAll(reviews.map { it.copy(updatedAt = now) })
-            val syncable = reviews.filter { LumaMediaSyncEngine.isSyncableReviewCategory(it.category) }
-            if (syncable.isNotEmpty()) {
-                syncable.forEach { mediaSyncClient.clearTombstone(LumaMediaSyncContract.TOMBSTONE_REVIEW, it.id) }
-                mediaSyncClient.scheduleSilentAutoSync()
-            }
         }
     }
 
     suspend fun deleteReview(id: String) {
-        val existing = db.reviewDao().getAllSnapshot().firstOrNull { it.id == id }
         db.examPaperDao().deleteQuestionsForReview(id)
         db.reviewDao().deleteById(id)
-        if (existing == null || LumaMediaSyncEngine.isSyncableReviewCategory(existing.category)) {
-            mediaSyncClient.recordTombstone(LumaMediaSyncContract.TOMBSTONE_REVIEW, id)
-            mediaSyncClient.scheduleSilentAutoSync()
-        }
     }
 
     suspend fun saveReviewWithExamQuestions(
@@ -1057,10 +991,6 @@ class LumaRepository(private val context: Context) {
                 review = persistedReview
             )
         }
-        if (LumaMediaSyncEngine.isSyncableReviewCategory(persistedReview.category)) {
-            mediaSyncClient.clearTombstone(LumaMediaSyncContract.TOMBSTONE_REVIEW, persistedReview.id)
-            mediaSyncClient.scheduleSilentAutoSync()
-        }
     }
 
     /**
@@ -1099,7 +1029,6 @@ class LumaRepository(private val context: Context) {
     suspend fun deleteDiaryEntry(entryId: String) {
         val existing = db.diaryDao().getById(entryId)
         val linkedCalId = existing?.linkedCalendarEventId ?: "diary_cal_$entryId"
-        db.galleryDao().unlinkDiaryEntry(entryId, System.currentTimeMillis())
         db.diaryDao().deleteById(entryId)
         db.calendarEventDao().deleteById(linkedCalId)
         LumaWidgetUpdater.refreshAll(appContext)
@@ -1348,32 +1277,19 @@ class LumaRepository(private val context: Context) {
 
     suspend fun savePersonalTopList(list: PersonalTopListEntity) {
         db.personalTopListDao().upsertList(list.copy(updatedAt = System.currentTimeMillis()))
-        mediaSyncClient.clearTombstone(LumaMediaSyncContract.TOMBSTONE_TOP_LIST, list.id)
-        mediaSyncClient.scheduleSilentAutoSync()
     }
 
     suspend fun deletePersonalTopList(listId: String) {
-        val now = System.currentTimeMillis()
-        val children = db.personalTopListDao().getItemsForListSnapshot(listId)
-        children.forEach { child ->
-            mediaSyncClient.recordTombstone(LumaMediaSyncContract.TOMBSTONE_TOP_LIST_ITEM, child.id, now)
-        }
         db.personalTopListDao().deleteItemsForList(listId)
         db.personalTopListDao().deleteList(listId)
-        mediaSyncClient.recordTombstone(LumaMediaSyncContract.TOMBSTONE_TOP_LIST, listId, now)
-        mediaSyncClient.scheduleSilentAutoSync()
     }
 
     suspend fun savePersonalTopListItem(item: PersonalTopListItemEntity) {
         db.personalTopListDao().upsertItem(item.copy(updatedAt = System.currentTimeMillis()))
-        mediaSyncClient.clearTombstone(LumaMediaSyncContract.TOMBSTONE_TOP_LIST_ITEM, item.id)
-        mediaSyncClient.scheduleSilentAutoSync()
     }
 
     suspend fun deletePersonalTopListItem(itemId: String) {
         db.personalTopListDao().deleteItem(itemId)
-        mediaSyncClient.recordTombstone(LumaMediaSyncContract.TOMBSTONE_TOP_LIST_ITEM, itemId)
-        mediaSyncClient.scheduleSilentAutoSync()
     }
 
     suspend fun reorderPersonalTopListItems(listId: String, orderedIds: List<String>) {
@@ -1384,26 +1300,8 @@ class LumaRepository(private val context: Context) {
         }
         if (updated.isNotEmpty()) {
             db.personalTopListDao().upsertItems(updated)
-            mediaSyncClient.scheduleSilentAutoSync()
         }
     }
-
-    // ---- Luma Media 2-Way Offline Sync ----
-
-    fun getLumaMediaConnectionStatus(): LumaMediaConnectionStatus =
-        mediaSyncClient.checkConnectionStatus()
-
-    suspend fun syncLumaMediaNow(): LumaMediaSyncResult =
-        mediaSyncClient.syncTwoWay()
-
-    fun openLumaMediaApp(): Boolean =
-        mediaSyncClient.openLumaMediaApp()
-
-    suspend fun exportLumaMediaSyncJson(): String =
-        mediaSyncClient.exportSyncBundleJson()
-
-    suspend fun importLumaMediaSyncJson(rawJson: String): Result<MediaSyncMergeStats> =
-        mediaSyncClient.importSyncBundleJson(rawJson)
 
     // ---- Exam Planner (Multi-Day Mapped Study Sessions Synced with Tasks & Calendar) ----
 
@@ -1900,458 +1798,6 @@ class LumaRepository(private val context: Context) {
     suspend fun pruneOldFlashLogs(daysToKeep: Int = 60) {
         val cutoff = System.currentTimeMillis() - daysToKeep * 86_400_000L
         db.flashInterruptionDao().pruneOlderThan(cutoff)
-    }
-
-    // --- Private Locked Gallery ---
-
-    suspend fun importGalleryUris(
-        uris: List<Uri>,
-        categoryId: String? = null,
-        showInDiary: Boolean = false
-    ): List<GalleryMediaEntity> = withContext(Dispatchers.IO) {
-        val now = System.currentTimeMillis()
-        val imported = mutableListOf<GalleryMediaEntity>()
-        uris.forEach { uri ->
-            val meta = GalleryStorage.importMediaUri(appContext, uri) ?: return@forEach
-            val entity = GalleryMediaEntity(
-                id = meta.id,
-                title = meta.suggestedTitle,
-                caption = "",
-                mediaType = meta.mediaType,
-                localFilePath = meta.localFilePath,
-                thumbnailPath = meta.thumbnailPath,
-                mimeType = meta.mimeType,
-                width = meta.width,
-                height = meta.height,
-                durationMs = meta.durationMs,
-                fileSizeBytes = meta.fileSizeBytes,
-                dateIso = meta.dateIso,
-                timeMinutes = meta.timeMinutes,
-                categoryId = categoryId,
-                showInDiary = showInDiary,
-                createdAt = now,
-                updatedAt = now
-            )
-            saveGalleryMedia(entity)
-            imported.add(db.galleryDao().getMediaById(entity.id) ?: entity)
-        }
-        imported
-    }
-
-    suspend fun importGalleryAudioUri(uri: Uri): ImportedAudioMetadata? = withContext(Dispatchers.IO) {
-        GalleryStorage.importAudioUri(appContext, uri)
-    }
-
-    suspend fun saveGalleryMedia(media: GalleryMediaEntity) {
-        val now = System.currentTimeMillis()
-        var linkedDiaryId = media.linkedDiaryEntryId
-        if (media.showInDiary) {
-            val diaryId = linkedDiaryId ?: "gallery_diary_${media.id}"
-            val existingDiary = db.diaryDao().getById(diaryId)
-            val fallbackTitle = media.title.ifBlank {
-                if (media.mediaType == GalleryMediaType.VIDEO.key) "Video memory" else "Photo memory"
-            }
-            val bodyText = media.caption.ifBlank {
-                if (media.mediaType == GalleryMediaType.VIDEO.key) "Saved video memory from Gallery."
-                else "Saved photo memory from Gallery."
-            }
-            val entry = DiaryEntryEntity(
-                id = diaryId,
-                dateIso = media.dateIso,
-                timeMinutes = media.timeMinutes,
-                title = fallbackTitle,
-                body = bodyText,
-                mood = existingDiary?.mood ?: "CALM",
-                tagsCsv = existingDiary?.tagsCsv ?: "gallery",
-                linkedCalendarEventId = existingDiary?.linkedCalendarEventId ?: "diary_cal_$diaryId",
-                createdAt = existingDiary?.createdAt ?: now,
-                updatedAt = now
-            )
-            saveDiaryEntry(entry)
-            linkedDiaryId = diaryId
-        } else if (linkedDiaryId != null && linkedDiaryId.startsWith("gallery_diary_")) {
-            val existingAuto = db.diaryDao().getById(linkedDiaryId)
-            if (existingAuto != null) {
-                val calId = existingAuto.linkedCalendarEventId ?: "diary_cal_$linkedDiaryId"
-                db.diaryDao().deleteById(linkedDiaryId)
-                db.calendarEventDao().deleteById(calId)
-                LumaWidgetUpdater.refreshAll(appContext)
-            }
-            linkedDiaryId = null
-        }
-        val persisted = media.copy(
-            linkedDiaryEntryId = linkedDiaryId,
-            createdAt = if (media.createdAt > 0L) media.createdAt else now,
-            updatedAt = now
-        )
-        db.galleryDao().upsertMedia(persisted)
-    }
-
-    suspend fun toggleGalleryFavorite(mediaId: String) {
-        val item = db.galleryDao().getMediaById(mediaId) ?: return
-        db.galleryDao().upsertMedia(item.copy(isFavorite = !item.isFavorite, updatedAt = System.currentTimeMillis()))
-    }
-
-    suspend fun deleteGalleryMedia(ids: List<String>) = withContext(Dispatchers.IO) {
-        val now = System.currentTimeMillis()
-        var touchedDiary = false
-        ids.forEach { id ->
-            val existing = db.galleryDao().getMediaById(id) ?: return@forEach
-            db.galleryDao().deleteCommentsForMedia(id)
-            db.galleryDao().clearCoverMediaId(id, now)
-            db.galleryDao().deleteMediaById(id)
-
-            // Clean up auto-linked Diary entry + Calendar placeholder so no orphaned records stay behind
-            val linkedDiaryId = existing.linkedDiaryEntryId
-            if (linkedDiaryId != null && linkedDiaryId.startsWith("gallery_diary_")) {
-                val diaryEntry = db.diaryDao().getById(linkedDiaryId)
-                if (diaryEntry != null) {
-                    val calId = diaryEntry.linkedCalendarEventId ?: "diary_cal_$linkedDiaryId"
-                    db.diaryDao().deleteById(linkedDiaryId)
-                    db.calendarEventDao().deleteById(calId)
-                    touchedDiary = true
-                }
-            }
-
-            GalleryStorage.deleteIfPrivate(appContext, existing.localFilePath)
-            if (existing.thumbnailPath != existing.localFilePath) {
-                GalleryStorage.deleteIfPrivate(appContext, existing.thumbnailPath)
-            }
-            // Reference-safe audio deletion: only delete if no other media or story uses it
-            val audioPath = existing.audioUri
-            if (!existing.audioIsBuiltIn && !audioPath.isNullOrBlank()) {
-                val refs = db.galleryDao().countMediaUsingAudio(audioPath) +
-                    db.galleryDao().countStoriesUsingAudio(audioPath)
-                if (refs == 0) {
-                    GalleryStorage.deleteIfPrivate(appContext, audioPath)
-                }
-            }
-        }
-        if (touchedDiary) {
-            LumaWidgetUpdater.refreshAll(appContext)
-        }
-    }
-
-    suspend fun assignGalleryCategoryBatch(ids: List<String>, categoryId: String?) {
-        if (ids.isEmpty()) return
-        db.galleryDao().assignCategoryBatch(ids, categoryId, System.currentTimeMillis())
-    }
-
-    suspend fun setGalleryFavoriteBatch(ids: List<String>, favorite: Boolean) {
-        if (ids.isEmpty()) return
-        db.galleryDao().setFavoriteBatch(ids, favorite, System.currentTimeMillis())
-    }
-
-    suspend fun applyPhotoEdit(
-        mediaId: String,
-        spec: GalleryEditSpec,
-        saveAsCopy: Boolean
-    ): GalleryMediaEntity? = withContext(Dispatchers.IO) {
-        val existing = db.galleryDao().getMediaById(mediaId) ?: return@withContext null
-        if (existing.mediaType != GalleryMediaType.PHOTO.key) return@withContext null
-        val result = GalleryBitmapEditor.saveEditedPhoto(appContext, existing.localFilePath, spec)
-            ?: return@withContext null
-        val now = System.currentTimeMillis()
-        if (saveAsCopy) {
-            val copy = existing.copy(
-                id = UUID.randomUUID().toString(),
-                title = if (existing.title.isNotBlank()) "${existing.title} (Edited)" else "Edited photo",
-                localFilePath = result.editedPath,
-                thumbnailPath = result.thumbnailPath,
-                mimeType = "image/jpeg",
-                width = result.width,
-                height = result.height,
-                fileSizeBytes = result.fileSizeBytes,
-                editStateJson = spec.toJson(),
-                linkedDiaryEntryId = null,
-                showInDiary = false,
-                createdAt = now,
-                updatedAt = now
-            )
-            db.galleryDao().upsertMedia(copy)
-            copy
-        } else {
-            val oldPath = existing.localFilePath
-            val oldThumb = existing.thumbnailPath
-            val updated = existing.copy(
-                localFilePath = result.editedPath,
-                thumbnailPath = result.thumbnailPath,
-                mimeType = "image/jpeg",
-                width = result.width,
-                height = result.height,
-                fileSizeBytes = result.fileSizeBytes,
-                editStateJson = spec.toJson(),
-                updatedAt = now
-            )
-            db.galleryDao().upsertMedia(updated)
-            GalleryStorage.deleteIfPrivate(appContext, oldPath)
-            if (oldThumb != oldPath) GalleryStorage.deleteIfPrivate(appContext, oldThumb)
-            updated
-        }
-    }
-
-    suspend fun saveGalleryCategory(category: GalleryCategoryEntity) {
-        val now = System.currentTimeMillis()
-        db.galleryDao().upsertCategory(
-            category.copy(
-                name = category.name.trim().ifBlank { "Untitled" },
-                createdAt = if (category.createdAt > 0L) category.createdAt else now,
-                updatedAt = now
-            )
-        )
-    }
-
-    suspend fun setGalleryCategoryCover(categoryId: String, coverMediaId: String?) {
-        db.galleryDao().setCategoryCover(categoryId, coverMediaId, System.currentTimeMillis())
-    }
-
-    suspend fun deleteGalleryCategory(categoryId: String) {
-        db.galleryDao().clearCategoryFromMedia(categoryId, System.currentTimeMillis())
-        db.galleryDao().deleteCategoryById(categoryId)
-    }
-
-    suspend fun addGalleryComment(mediaId: String, text: String) {
-        val clean = text.trim()
-        if (clean.isEmpty()) return
-        db.galleryDao().upsertComment(
-            GalleryCommentEntity(
-                id = UUID.randomUUID().toString(),
-                mediaId = mediaId,
-                text = clean,
-                createdAt = System.currentTimeMillis()
-            )
-        )
-    }
-
-    suspend fun deleteGalleryComment(commentId: String) {
-        db.galleryDao().deleteCommentById(commentId)
-    }
-
-    suspend fun importGalleryAudioArtUri(uri: Uri): String? = withContext(Dispatchers.IO) {
-        GalleryStorage.importAudioArtUri(appContext, uri)
-    }
-
-    suspend fun createGalleryStoryFromUri(
-        uri: Uri,
-        draft: GalleryStoryEntity
-    ): GalleryStoryEntity? = withContext(Dispatchers.IO) {
-        val meta = GalleryStorage.importMediaUri(appContext, uri, targetDir = GalleryStorage.storiesDir(appContext))
-            ?: return@withContext null
-        val detectedVideoMs = if (meta.mediaType == GalleryMediaType.VIDEO.key) {
-            meta.durationMs.takeIf { it > 0L } ?: GalleryStorage.probeMediaDurationMs(meta.localFilePath)
-        } else {
-            0L
-        }
-        val now = System.currentTimeMillis()
-        val story = draft.copy(
-            id = UUID.randomUUID().toString(),
-            mediaId = null,
-            mediaType = meta.mediaType,
-            localFilePath = meta.localFilePath,
-            thumbnailPath = meta.thumbnailPath.ifBlank {
-                GalleryStorage.createThumbnailForStory(appContext, meta.localFilePath, meta.mediaType)
-            },
-            caption = draft.caption.trim(),
-            videoDurationMs = detectedVideoMs,
-            musicX = GalleryDomain.clampNormalizedPos(draft.musicX),
-            musicY = GalleryDomain.clampNormalizedPos(draft.musicY),
-            musicScale = GalleryDomain.clampStickerScale(draft.musicScale),
-            captionX = GalleryDomain.clampNormalizedPos(draft.captionX),
-            captionY = GalleryDomain.clampNormalizedPos(draft.captionY),
-            captionScale = GalleryDomain.clampStickerScale(draft.captionScale),
-            createdAt = now,
-            expiresAt = now + GalleryDomain.STORY_TTL_MS
-        )
-        db.galleryDao().upsertStory(story)
-        story
-    }
-
-    suspend fun createGalleryStoryFromMedia(
-        media: GalleryMediaEntity,
-        draft: GalleryStoryEntity
-    ): GalleryStoryEntity? = withContext(Dispatchers.IO) {
-        val storyPath = GalleryStorage.copyMediaForStory(appContext, media.localFilePath) ?: return@withContext null
-        val thumbPath = GalleryStorage.createThumbnailForStory(appContext, storyPath, media.mediaType)
-        val detectedVideoMs = if (media.mediaType == GalleryMediaType.VIDEO.key) {
-            media.durationMs.takeIf { it > 0L } ?: GalleryStorage.probeMediaDurationMs(storyPath)
-        } else {
-            0L
-        }
-        val now = System.currentTimeMillis()
-        val story = draft.copy(
-            id = UUID.randomUUID().toString(),
-            mediaId = media.id,
-            mediaType = media.mediaType,
-            localFilePath = storyPath,
-            thumbnailPath = thumbPath.ifBlank {
-                if (media.mediaType != GalleryMediaType.VIDEO.key) storyPath else ""
-            },
-            caption = draft.caption.trim(),
-            videoDurationMs = detectedVideoMs,
-            musicX = GalleryDomain.clampNormalizedPos(draft.musicX),
-            musicY = GalleryDomain.clampNormalizedPos(draft.musicY),
-            musicScale = GalleryDomain.clampStickerScale(draft.musicScale),
-            captionX = GalleryDomain.clampNormalizedPos(draft.captionX),
-            captionY = GalleryDomain.clampNormalizedPos(draft.captionY),
-            captionScale = GalleryDomain.clampStickerScale(draft.captionScale),
-            createdAt = now,
-            expiresAt = now + GalleryDomain.STORY_TTL_MS
-        )
-        db.galleryDao().upsertStory(story)
-        story
-    }
-
-    suspend fun backfillStoryThumbnail(story: GalleryStoryEntity) = withContext(Dispatchers.IO) {
-        if (story.thumbnailPath.isNotBlank() && java.io.File(story.thumbnailPath).exists()) return@withContext
-        val generated = GalleryStorage.createThumbnailForStory(appContext, story.localFilePath, story.mediaType)
-        if (generated.isNotBlank()) {
-            db.galleryDao().upsertStory(story.copy(thumbnailPath = generated))
-            val highlightsUsing = db.galleryDao().getHighlightsByCoverStory(story.id)
-            val now = System.currentTimeMillis()
-            highlightsUsing.forEach { h ->
-                db.galleryDao().upsertHighlight(h.copy(coverPath = generated, updatedAt = now))
-            }
-        }
-    }
-
-    suspend fun updateGalleryStory(story: GalleryStoryEntity): GalleryStoryEntity = withContext(Dispatchers.IO) {
-        val normalized = story.copy(
-            caption = story.caption.trim(),
-            musicX = GalleryDomain.clampNormalizedPos(story.musicX),
-            musicY = GalleryDomain.clampNormalizedPos(story.musicY),
-            musicScale = GalleryDomain.clampStickerScale(story.musicScale),
-            captionX = GalleryDomain.clampNormalizedPos(story.captionX),
-            captionY = GalleryDomain.clampNormalizedPos(story.captionY),
-            captionScale = GalleryDomain.clampStickerScale(story.captionScale)
-        )
-        db.galleryDao().upsertStory(normalized)
-        normalized
-    }
-
-    suspend fun saveStoryToGallery(story: GalleryStoryEntity): GalleryMediaEntity? = withContext(Dispatchers.IO) {
-        val meta = GalleryStorage.copyStoryToGalleryMedia(appContext, story) ?: return@withContext null
-        val now = System.currentTimeMillis()
-        val entity = GalleryMediaEntity(
-            id = meta.id,
-            title = meta.suggestedTitle,
-            caption = story.caption.trim(),
-            mediaType = meta.mediaType,
-            localFilePath = meta.localFilePath,
-            thumbnailPath = meta.thumbnailPath,
-            mimeType = meta.mimeType,
-            width = meta.width,
-            height = meta.height,
-            durationMs = meta.durationMs,
-            fileSizeBytes = meta.fileSizeBytes,
-            dateIso = meta.dateIso,
-            timeMinutes = meta.timeMinutes,
-            audioUri = story.audioUri,
-            audioTitle = story.audioTitle,
-            audioIsBuiltIn = story.audioIsBuiltIn,
-            audioStartMs = story.audioStartMs,
-            audioDurationMs = story.audioDurationMs,
-            createdAt = now,
-            updatedAt = now
-        )
-        db.galleryDao().upsertMedia(entity)
-        entity
-    }
-
-    suspend fun deleteGalleryStory(storyId: String) = withContext(Dispatchers.IO) {
-        val existing = db.galleryDao().getStoryById(storyId) ?: return@withContext
-        val affectedHighlights = db.galleryDao().getHighlightsByCoverStory(storyId)
-        db.galleryDao().deleteHighlightLinksForStory(storyId)
-        db.galleryDao().deleteStoryById(storyId)
-
-        // Repair any highlight whose cover pointed to this deleted story
-        val now = System.currentTimeMillis()
-        affectedHighlights.forEach { h ->
-            repairHighlightCover(h, now)
-        }
-
-        GalleryStorage.deleteIfPrivate(appContext, existing.localFilePath)
-        if (existing.thumbnailPath.isNotBlank() && existing.thumbnailPath != existing.localFilePath) {
-            GalleryStorage.deleteIfPrivate(appContext, existing.thumbnailPath)
-        }
-        val audioPath = existing.audioUri
-        if (!existing.audioIsBuiltIn && !audioPath.isNullOrBlank()) {
-            val refs = db.galleryDao().countMediaUsingAudio(audioPath) +
-                db.galleryDao().countStoriesUsingAudio(audioPath)
-            if (refs == 0) {
-                GalleryStorage.deleteIfPrivate(appContext, audioPath)
-            }
-        }
-        if (existing.audioArtPath.isNotBlank() && db.galleryDao().countStoriesUsingAudioArt(existing.audioArtPath) == 0) {
-            GalleryStorage.deleteIfPrivate(appContext, existing.audioArtPath)
-        }
-    }
-
-    private suspend fun repairHighlightCover(highlight: GalleryHighlightEntity, now: Long) {
-        val remaining = db.galleryDao().getHighlightItemsForHighlight(highlight.id)
-        val replacement = remaining.firstNotNullOfOrNull { item ->
-            db.galleryDao().getStoryById(item.storyId)
-        }
-        db.galleryDao().upsertHighlight(
-            highlight.copy(
-                coverStoryId = replacement?.id,
-                coverPath = replacement?.thumbnailPath?.ifBlank { replacement.localFilePath }.orEmpty(),
-                updatedAt = now
-            )
-        )
-    }
-
-    suspend fun saveGalleryHighlight(title: String, coverStory: GalleryStoryEntity?, existingId: String? = null): GalleryHighlightEntity {
-        val now = System.currentTimeMillis()
-        val id = existingId ?: UUID.randomUUID().toString()
-        val existing = existingId?.let { db.galleryDao().getHighlightById(it) }
-        val resolvedCoverPath = coverStory?.thumbnailPath?.ifBlank { coverStory.localFilePath }
-            ?: existing?.coverPath.orEmpty()
-        val entity = GalleryHighlightEntity(
-            id = id,
-            title = title.trim().ifBlank { "Highlight" },
-            coverStoryId = coverStory?.id ?: existing?.coverStoryId,
-            coverPath = resolvedCoverPath,
-            createdAt = existing?.createdAt ?: now,
-            updatedAt = now
-        )
-        db.galleryDao().upsertHighlight(entity)
-        return entity
-    }
-
-    suspend fun addStoryToHighlight(highlightId: String, story: GalleryStoryEntity) {
-        val now = System.currentTimeMillis()
-        db.galleryDao().upsertHighlightItem(
-            GalleryHighlightItemEntity(
-                id = "${highlightId}_${story.id}",
-                highlightId = highlightId,
-                storyId = story.id,
-                sortOrder = (now / 1000L).toInt(),
-                addedAt = now
-            )
-        )
-        val highlight = db.galleryDao().getHighlightById(highlightId)
-        if (highlight != null && highlight.coverPath.isBlank()) {
-            db.galleryDao().upsertHighlight(
-                highlight.copy(
-                    coverStoryId = story.id,
-                    coverPath = story.thumbnailPath.ifBlank { story.localFilePath },
-                    updatedAt = now
-                )
-            )
-        }
-    }
-
-    suspend fun removeStoryFromHighlight(highlightId: String, storyId: String) {
-        db.galleryDao().removeStoryFromHighlight(highlightId, storyId)
-        val highlight = db.galleryDao().getHighlightById(highlightId)
-        if (highlight != null && highlight.coverStoryId == storyId) {
-            repairHighlightCover(highlight, System.currentTimeMillis())
-        }
-    }
-
-    suspend fun deleteGalleryHighlight(highlightId: String) {
-        db.galleryDao().deleteItemsForHighlight(highlightId)
-        db.galleryDao().deleteHighlightById(highlightId)
     }
 
 }

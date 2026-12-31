@@ -113,3 +113,58 @@ object FreestyleTimelinePlanner {
         }
     }
 }
+
+object FreestyleAppTrackingPolicy {
+    val eligibleCategories: Set<FreestyleActivityType> = setOf(
+        FreestyleActivityType.DOOMSCROLLING,
+        FreestyleActivityType.DID_NOTHING,
+        FreestyleActivityType.CUSTOM
+    )
+
+    fun supportsApps(type: FreestyleActivityType): Boolean = type in eligibleCategories
+
+    fun supportsApps(rawCategory: String): Boolean =
+        runCatching { FreestyleActivityType.valueOf(rawCategory.trim().uppercase()) }
+            .getOrNull()
+            ?.let(::supportsApps) == true
+
+    fun normalizeEligibleCategory(raw: String): FreestyleActivityType =
+        runCatching { FreestyleActivityType.valueOf(raw.trim().uppercase()) }
+            .getOrNull()
+            ?.takeIf { it in eligibleCategories }
+            ?: FreestyleActivityType.CUSTOM
+}
+
+object FreestyleAppCodec {
+    fun normalizeAppName(raw: String): String =
+        raw.trim().replace(Regex("\\s+"), " ").take(48)
+
+    fun fromUserText(raw: String, @Suppress("UNUSED_PARAMETER") totalMinutes: Int): String =
+        raw.split(',', ';', '\n')
+            .mapNotNull { token ->
+                val cleaned = token.substringBefore(':').trim()
+                normalizeAppName(cleaned).takeIf { it.isNotEmpty() }
+            }
+            .distinctBy { it.lowercase() }
+            .joinToString(", ")
+
+    fun sanitizeForCategory(
+        activityType: FreestyleActivityType,
+        appsCsv: String,
+        totalMinutes: Int
+    ): String = if (FreestyleAppTrackingPolicy.supportsApps(activityType)) {
+        fromUserText(appsCsv, totalMinutes)
+    } else {
+        ""
+    }
+
+    fun sanitizeForCategory(
+        activityType: String,
+        appsCsv: String,
+        totalMinutes: Int
+    ): String = if (FreestyleAppTrackingPolicy.supportsApps(activityType)) {
+        fromUserText(appsCsv, totalMinutes)
+    } else {
+        ""
+    }
+}

@@ -37,24 +37,11 @@ import io.github.impostor343.luma.sync.BytewiseModuleCatalog
 import io.github.impostor343.luma.sync.BytewiseSessionCatalog
 import io.github.impostor343.luma.sync.BytewiseSyncAuth
 import io.github.impostor343.luma.sync.BytewiseTopicCatalog
-import io.github.impostor343.luma.sync.LumaMediaConnectionStatus
 import io.github.impostor343.luma.widgets.LumaWidgetUpdater
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.util.UUID
-
-data class LumaMediaSyncOverviewState(
-    val connectionStatus: LumaMediaConnectionStatus = LumaMediaConnectionStatus.NOT_INSTALLED,
-    val isSyncing: Boolean = false,
-    val lastSyncAt: String = "",
-    val lastSummary: String = "",
-    val lastError: String = "",
-    val remoteAppVersion: String = "",
-    val remoteReviewCount: Int = 0,
-    val remoteSeriesCount: Int = 0,
-    val remoteTopListCount: Int = 0
-)
 
 data class BytewiseModuleProgressItem(
     val module: BytewiseModuleCatalog,
@@ -195,8 +182,6 @@ class LumaViewModel(application: Application) : AndroidViewModel(application) {
     private val _reviewPromptFreestyle = MutableStateFlow<FreestyleLogEntity?>(null)
     private val _flashEvent = MutableStateFlow<CalendarEventEntity?>(null)
     private val _integrityReport = MutableStateFlow<DataIntegrityReport?>(null)
-    private val _mediaSyncing = MutableStateFlow(false)
-    private val _mediaStatusTick = MutableStateFlow(0)
 
     // Freestyle clock: START begins or resumes, PAUSE freezes, STOP ends and records.
     private val clockPrefs = FreestyleTimerStore.prefs(application)
@@ -207,10 +192,9 @@ class LumaViewModel(application: Application) : AndroidViewModel(application) {
         _clock.value = FreestyleTimerStore.read(getApplication())
     }
 
-    // College-only app shell (Living Yearbook removed)
+    // College-only app shell (Gallery, Luma Media sync, Living Yearbook removed)
 
     init {
-        repo.mediaSyncClient.scheduleSilentAutoSync(debounceMs = 1200L)
         clockPrefs.registerOnSharedPreferenceChangeListener(clockPrefsListener)
     }
 
@@ -1820,80 +1804,6 @@ class LumaViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    // --- Luma Media 2-Way Offline Sync ---
-    val lumaMediaSyncState: StateFlow<LumaMediaSyncOverviewState> = combine(
-        repo.mediaSyncMetaFlow,
-        _mediaSyncing,
-        _mediaStatusTick
-    ) { metaList, syncing, _ ->
-        val meta = metaList.associate { it.key to it.value }
-        LumaMediaSyncOverviewState(
-            connectionStatus = repo.getLumaMediaConnectionStatus(),
-            isSyncing = syncing,
-            lastSyncAt = meta["last_sync_at"].orEmpty(),
-            lastSummary = meta["last_summary"].orEmpty(),
-            lastError = meta["last_error"].orEmpty(),
-            remoteAppVersion = meta["remote_app_version"].orEmpty(),
-            remoteReviewCount = meta["remote_review_count"]?.toIntOrNull() ?: 0,
-            remoteSeriesCount = meta["remote_series_count"]?.toIntOrNull() ?: 0,
-            remoteTopListCount = meta["remote_top_list_count"]?.toIntOrNull() ?: 0
-        )
-    }.stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5_000),
-        initialValue = LumaMediaSyncOverviewState(connectionStatus = repo.getLumaMediaConnectionStatus())
-    )
-
-    fun refreshLumaMediaStatus() {
-        _mediaStatusTick.value = _mediaStatusTick.value + 1
-    }
-
-    fun syncLumaMediaNow() {
-        if (_mediaSyncing.value) return
-        viewModelScope.launch {
-            _mediaSyncing.value = true
-            try {
-                val res = repo.syncLumaMediaNow()
-                _mediaStatusTick.value = _mediaStatusTick.value + 1
-                showMessage(res.message)
-            } finally {
-                _mediaSyncing.value = false
-            }
-        }
-    }
-
-    fun openLumaMediaApp() {
-        _mediaStatusTick.value = _mediaStatusTick.value + 1
-        if (!repo.openLumaMediaApp()) {
-            showMessage("Luma Media is not installed on this device.")
-        }
-    }
-
-    suspend fun exportLumaMediaSyncJson(): String = repo.exportLumaMediaSyncJson()
-
-    fun importLumaMediaSyncJson(rawJson: String) {
-        viewModelScope.launch {
-            _mediaSyncing.value = true
-            try {
-                repo.importLumaMediaSyncJson(rawJson)
-                    .onSuccess { stats ->
-                        _mediaStatusTick.value = _mediaStatusTick.value + 1
-                        val msg = if (stats.totalChanged == 0) {
-                            "Luma Media JSON already up to date."
-                        } else {
-                            "Imported Luma Media JSON (+${stats.added} added, ${stats.updated} updated, ${stats.deleted} deleted)."
-                        }
-                        showMessage(msg)
-                    }
-                    .onFailure { err ->
-                        showMessage("Luma Media JSON import failed: ${err.message}")
-                    }
-            } finally {
-                _mediaSyncing.value = false
-            }
-        }
-    }
-
     // --- Exam Planner (Chapters & Practice/Revision Topics Checklist) ---
     val examPlans: StateFlow<List<ExamPlanEntity>> = repo.examPlansFlow
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
@@ -2073,235 +1983,6 @@ class LumaViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             repo.deleteActualExamPaper(paperId)
             showMessage("Actual exam paper deleted (Question Bank untouched).")
-        }
-    }
-
-    // --- Private Locked Gallery ---
-    val galleryCategories: StateFlow<List<GalleryCategoryEntity>> = repo.galleryCategoriesFlow
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
-    val galleryMedia: StateFlow<List<GalleryMediaEntity>> = repo.galleryMediaFlow
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
-    val galleryComments: StateFlow<List<GalleryCommentEntity>> = repo.galleryCommentsFlow
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
-    val galleryStories: StateFlow<List<GalleryStoryEntity>> = repo.galleryStoriesFlow
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
-    val galleryHighlights: StateFlow<List<GalleryHighlightEntity>> = repo.galleryHighlightsFlow
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
-    val galleryHighlightItems: StateFlow<List<GalleryHighlightItemEntity>> = repo.galleryHighlightItemsFlow
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
-
-    private val _galleryBusy = MutableStateFlow(false)
-    val galleryBusy: StateFlow<Boolean> = _galleryBusy
-
-    fun importGalleryUris(
-        uris: List<Uri>,
-        categoryId: String? = null,
-        showInDiary: Boolean = false
-    ) {
-        if (uris.isEmpty()) return
-        viewModelScope.launch {
-            _galleryBusy.value = true
-            val imported = repo.importGalleryUris(uris, categoryId, showInDiary)
-            _galleryBusy.value = false
-            showMessage(
-                if (imported.isEmpty()) "Could not import selected media."
-                else "Added ${imported.size} item${if (imported.size == 1) "" else "s"} to private Gallery."
-            )
-        }
-    }
-
-    fun importSharedMediaUris(uris: List<Uri>) {
-        if (uris.isEmpty()) return
-        viewModelScope.launch {
-            _galleryBusy.value = true
-            val imported = repo.importGalleryUris(uris)
-            _galleryBusy.value = false
-            if (imported.isNotEmpty()) {
-                showMessage("Saved ${imported.size} shared item${if (imported.size == 1) "" else "s"} to locked Gallery.")
-            }
-        }
-    }
-
-    suspend fun importGalleryAudioUri(uri: Uri): ImportedAudioMetadata? =
-        repo.importGalleryAudioUri(uri)
-
-    suspend fun importGalleryAudioArtUri(uri: Uri): String? =
-        repo.importGalleryAudioArtUri(uri)
-
-    fun saveGalleryMedia(media: GalleryMediaEntity, onSaved: () -> Unit = {}) {
-        viewModelScope.launch {
-            repo.saveGalleryMedia(media)
-            showMessage("Saved memory.")
-            onSaved()
-        }
-    }
-
-    fun toggleGalleryFavorite(mediaId: String) {
-        viewModelScope.launch {
-            repo.toggleGalleryFavorite(mediaId)
-        }
-    }
-
-    fun deleteGalleryMedia(ids: List<String>) {
-        if (ids.isEmpty()) return
-        viewModelScope.launch {
-            repo.deleteGalleryMedia(ids)
-            showMessage("Deleted ${ids.size} item${if (ids.size == 1) "" else "s"}.")
-        }
-    }
-
-    fun assignGalleryCategoryBatch(ids: List<String>, categoryId: String?) {
-        if (ids.isEmpty()) return
-        viewModelScope.launch {
-            repo.assignGalleryCategoryBatch(ids, categoryId)
-            showMessage("Updated category for ${ids.size} item${if (ids.size == 1) "" else "s"}.")
-        }
-    }
-
-    fun setGalleryFavoriteBatch(ids: List<String>, favorite: Boolean) {
-        if (ids.isEmpty()) return
-        viewModelScope.launch {
-            repo.setGalleryFavoriteBatch(ids, favorite)
-            showMessage(if (favorite) "Added to favorites." else "Removed from favorites.")
-        }
-    }
-
-    fun applyPhotoEdit(
-        mediaId: String,
-        spec: GalleryEditSpec,
-        saveAsCopy: Boolean,
-        onDone: (GalleryMediaEntity?) -> Unit = {}
-    ) {
-        viewModelScope.launch {
-            _galleryBusy.value = true
-            val result = repo.applyPhotoEdit(mediaId, spec, saveAsCopy)
-            _galleryBusy.value = false
-            if (result != null) {
-                showMessage(if (saveAsCopy) "Saved edited copy." else "Photo updated.")
-            } else {
-                showMessage("Could not save edited photo.")
-            }
-            onDone(result)
-        }
-    }
-
-    fun saveGalleryCategory(category: GalleryCategoryEntity) {
-        viewModelScope.launch {
-            repo.saveGalleryCategory(category)
-            showMessage("Saved category \"${category.name.trim()}\".")
-        }
-    }
-
-    fun setGalleryCategoryCover(categoryId: String, coverMediaId: String?) {
-        viewModelScope.launch {
-            repo.setGalleryCategoryCover(categoryId, coverMediaId)
-            showMessage("Updated category cover.")
-        }
-    }
-
-    fun deleteGalleryCategory(categoryId: String) {
-        viewModelScope.launch {
-            repo.deleteGalleryCategory(categoryId)
-            showMessage("Category deleted (media kept).")
-        }
-    }
-
-    fun addGalleryComment(mediaId: String, text: String) {
-        viewModelScope.launch {
-            repo.addGalleryComment(mediaId, text)
-        }
-    }
-
-    fun deleteGalleryComment(commentId: String) {
-        viewModelScope.launch {
-            repo.deleteGalleryComment(commentId)
-        }
-    }
-
-    fun createGalleryStoryFromUri(
-        uri: Uri,
-        draft: GalleryStoryEntity
-    ) {
-        viewModelScope.launch {
-            _galleryBusy.value = true
-            val story = repo.createGalleryStoryFromUri(uri, draft)
-            _galleryBusy.value = false
-            showMessage(if (story != null) "Story posted for 24h." else "Could not post story.")
-        }
-    }
-
-    fun createGalleryStoryFromMedia(
-        media: GalleryMediaEntity,
-        draft: GalleryStoryEntity
-    ) {
-        viewModelScope.launch {
-            _galleryBusy.value = true
-            val story = repo.createGalleryStoryFromMedia(media, draft)
-            _galleryBusy.value = false
-            showMessage(if (story != null) "Story posted for 24h." else "Could not post story.")
-        }
-    }
-
-    fun updateGalleryStory(story: GalleryStoryEntity, onUpdated: (GalleryStoryEntity) -> Unit = {}) {
-        viewModelScope.launch {
-            val saved = repo.updateGalleryStory(story)
-            showMessage("Story updated.")
-            onUpdated(saved)
-        }
-    }
-
-    fun saveStoryToGallery(story: GalleryStoryEntity) {
-        viewModelScope.launch {
-            _galleryBusy.value = true
-            val saved = repo.saveStoryToGallery(story)
-            _galleryBusy.value = false
-            showMessage(if (saved != null) "Saved story to Gallery." else "Could not save story.")
-        }
-    }
-
-    fun deleteGalleryStory(storyId: String) {
-        viewModelScope.launch {
-            repo.deleteGalleryStory(storyId)
-            showMessage("Story deleted.")
-        }
-    }
-
-    fun backfillStoryThumbnail(story: GalleryStoryEntity) {
-        viewModelScope.launch {
-            repo.backfillStoryThumbnail(story)
-        }
-    }
-
-    fun saveGalleryHighlightWithStory(
-        title: String,
-        story: GalleryStoryEntity,
-        existingHighlightId: String? = null
-    ) {
-        viewModelScope.launch {
-            val h = repo.saveGalleryHighlight(title, story, existingHighlightId)
-            repo.addStoryToHighlight(h.id, story)
-            showMessage("Added story to highlight \"${h.title}\".")
-        }
-    }
-
-    fun saveGalleryHighlight(title: String, existingHighlightId: String? = null) {
-        viewModelScope.launch {
-            repo.saveGalleryHighlight(title, null, existingHighlightId)
-            showMessage("Highlight saved.")
-        }
-    }
-
-    fun removeStoryFromHighlight(highlightId: String, storyId: String) {
-        viewModelScope.launch {
-            repo.removeStoryFromHighlight(highlightId, storyId)
-            showMessage("Removed from highlight.")
-        }
-    }
-
-    fun deleteGalleryHighlight(highlightId: String) {
-        viewModelScope.launch {
-            repo.deleteGalleryHighlight(highlightId)
-            showMessage("Highlight deleted.")
         }
     }
 

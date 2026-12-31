@@ -1,0 +1,854 @@
+%PDF-1.4
+%����
+1 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+2 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Oblique /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Length 4815 >>
+stream
+q 0.965 0.965 0.957 rg 0.00 0.00 595.28 841.89 re f Q
+q 0.067 0.094 0.082 rg 0.00 426.89 595.28 415.00 re f Q
+q 0.098 0.141 0.122 rg 487.28 426.89 108.00 415.00 re f Q
+q 0.059 0.463 0.431 rg 485.78 426.89 1.50 415.00 re f Q
+q 0.059 0.463 0.431 rg 0.00 834.89 487.28 7.00 re f Q
+q BT /F4 8.50 Tf 0.560 0.840 0.800 rg 1 0 0 1 42.00 767.89 Tm (OFFICIAL SYSTEM MANUAL   |   VERSION 1.0.0) Tj ET Q
+q BT /F2 54.00 Tf 1.000 1.000 1.000 rg 1 0 0 1 42.00 689.89 Tm (LUMA) Tj ET Q
+q BT /F2 27.00 Tf 0.900 0.930 0.910 rg 1 0 0 1 42.00 643.89 Tm (Rules & Rulebook) Tj ET Q
+q 0.059 0.463 0.431 rg 42.00 619.89 120.00 4.00 re f Q
+q BT /F1 11.20 Tf 0.800 0.840 0.820 rg 1 0 0 1 42.00 591.89 Tm (Complete reference manual for LUMA's scoring engine, 8 daily) Tj ET Q
+q BT /F1 11.20 Tf 0.800 0.840 0.820 rg 1 0 0 1 42.00 574.39 Tm (blocks, mascot mood bands, GTU academic calculations, shareable) Tj ET Q
+q BT /F1 11.20 Tf 0.800 0.840 0.820 rg 1 0 0 1 42.00 556.89 Tm (review cards, 6 home-screen widgets, privacy locks, and offline) Tj ET Q
+q BT /F1 11.20 Tf 0.800 0.840 0.820 rg 1 0 0 1 42.00 539.39 Tm (Bytewise sync.) Tj ET Q
+q 1.000 1.000 1.000 rg 0.80 w 0.855 0.855 0.835 RG 52.00 295.89 m 280.64 295.89 l 286.16 295.89 290.64 300.37 290.64 305.89 c 290.64 369.89 l 290.64 375.41 286.16 379.89 280.64 379.89 c 52.00 379.89 l 46.48 379.89 42.00 375.41 42.00 369.89 c 42.00 305.89 l 42.00 300.37 46.48 295.89 52.00 295.89 c h B Q
+q 0.059 0.463 0.431 rg 58.00 364.89 26.00 3.00 re f Q
+q BT /F4 7.20 Tf 0.059 0.463 0.431 rg 1 0 0 1 58.00 351.89 Tm (15 CHAPTERS) Tj ET Q
+q BT /F2 13.50 Tf 0.067 0.094 0.082 rg 1 0 0 1 58.00 331.89 Tm (Full Rulebook) Tj ET Q
+q BT /F1 7.80 Tf 0.396 0.416 0.447 rg 1 0 0 1 58.00 313.89 Tm (Scoring, College, Reviews, Privacy & Widgets) Tj ET Q
+q 1.000 1.000 1.000 rg 0.80 w 0.855 0.855 0.835 RG 314.64 295.89 m 543.28 295.89 l 548.80 295.89 553.28 300.37 553.28 305.89 c 553.28 369.89 l 553.28 375.41 548.80 379.89 543.28 379.89 c 314.64 379.89 l 309.12 379.89 304.64 375.41 304.64 369.89 c 304.64 305.89 l 304.64 300.37 309.12 295.89 314.64 295.89 c h B Q
+q 0.059 0.463 0.431 rg 320.64 364.89 26.00 3.00 re f Q
+q BT /F4 7.20 Tf 0.059 0.463 0.431 rg 1 0 0 1 320.64 351.89 Tm (100% OFFLINE) Tj ET Q
+q BT /F2 13.50 Tf 0.067 0.094 0.082 rg 1 0 0 1 320.64 331.89 Tm (Local-First Engine) Tj ET Q
+q BT /F1 7.80 Tf 0.396 0.416 0.447 rg 1 0 0 1 320.64 313.89 Tm (Room SQLite + DataStore, zero cloud or ads) Tj ET Q
+q 1.000 1.000 1.000 rg 0.80 w 0.855 0.855 0.835 RG 52.00 197.89 m 280.64 197.89 l 286.16 197.89 290.64 202.37 290.64 207.89 c 290.64 271.89 l 290.64 277.41 286.16 281.89 280.64 281.89 c 52.00 281.89 l 46.48 281.89 42.00 277.41 42.00 271.89 c 42.00 207.89 l 42.00 202.37 46.48 197.89 52.00 197.89 c h B Q
+q 0.059 0.463 0.431 rg 58.00 266.89 26.00 3.00 re f Q
+q BT /F4 7.20 Tf 0.059 0.463 0.431 rg 1 0 0 1 58.00 253.89 Tm (UPDATED) Tj ET Q
+q BT /F2 13.50 Tf 0.067 0.094 0.082 rg 1 0 0 1 58.00 233.89 Tm (December 2026) Tj ET Q
+q BT /F1 7.80 Tf 0.396 0.416 0.447 rg 1 0 0 1 58.00 215.89 Tm (Share Cards, 53 Icons, 6 Widgets & Pending Grades) Tj ET Q
+q 1.000 1.000 1.000 rg 0.80 w 0.855 0.855 0.835 RG 314.64 197.89 m 543.28 197.89 l 548.80 197.89 553.28 202.37 553.28 207.89 c 553.28 271.89 l 553.28 277.41 548.80 281.89 543.28 281.89 c 314.64 281.89 l 309.12 281.89 304.64 277.41 304.64 271.89 c 304.64 207.89 l 304.64 202.37 309.12 197.89 314.64 197.89 c h B Q
+q 0.059 0.463 0.431 rg 320.64 266.89 26.00 3.00 re f Q
+q BT /F4 7.20 Tf 0.059 0.463 0.431 rg 1 0 0 1 320.64 253.89 Tm (PACKAGE ID) Tj ET Q
+q BT /F2 13.50 Tf 0.067 0.094 0.082 rg 1 0 0 1 320.64 233.89 Tm (io.github.impostor343.luma) Tj ET Q
+q BT /F1 7.80 Tf 0.396 0.416 0.447 rg 1 0 0 1 320.64 215.89 Tm (Android Jetpack Compose | Material 3) Tj ET Q
+q 0.929 0.929 0.918 rg 0.80 w 0.855 0.855 0.835 RG 52.00 81.89 m 543.28 81.89 l 548.80 81.89 553.28 86.37 553.28 91.89 c 553.28 163.89 l 553.28 169.41 548.80 173.89 543.28 173.89 c 52.00 173.89 l 46.48 173.89 42.00 169.41 42.00 163.89 c 42.00 91.89 l 42.00 86.37 46.48 81.89 52.00 81.89 c h B Q
+q BT /F4 7.60 Tf 0.059 0.463 0.431 rg 1 0 0 1 60.00 149.89 Tm (ABOUT THIS DOCUMENT) Tj ET Q
+q BT /F1 8.80 Tf 0.063 0.071 0.086 rg 1 0 0 1 60.00 132.89 Tm (Default point values shown in this manual reflect PointRules.kt and MascotRules.kt in the current app) Tj ET Q
+q BT /F1 8.80 Tf 0.063 0.071 0.086 rg 1 0 0 1 60.00 118.39 Tm (build. Inside LUMA, you can customize scoring rates, skip penalties, mascot cut-offs, semester) Tj ET Q
+q BT /F1 8.80 Tf 0.063 0.071 0.086 rg 1 0 0 1 60.00 103.89 Tm (attendance targets, and widget horizons - the live in-app Rulebook updates automatically.) Tj ET Q
+q BT /F4 7.40 Tf 0.396 0.416 0.447 rg 1 0 0 1 42.00 36.00 Tm (LUMA COMPANION  |  PERSONAL ECOSYSTEM MANUAL) Tj ET Q
+q BT /F2 7.80 Tf 0.067 0.094 0.082 rg 1 0 0 1 524.33 36.00 Tm (Page 1) Tj ET Q
+endstream
+endobj
+6 0 obj
+<< /Length 18165 >>
+stream
+q 0.965 0.965 0.957 rg 0.00 0.00 595.28 841.89 re f Q
+q 0.059 0.463 0.431 rg 0.00 837.39 150.00 4.50 re f Q
+q 0.067 0.094 0.082 rg 150.00 837.39 445.28 4.50 re f Q
+q BT /F4 8.00 Tf 0.059 0.463 0.431 rg 1 0 0 1 42.00 813.89 Tm (LUMA RULEBOOK) Tj ET Q
+q BT /F4 7.50 Tf 0.396 0.416 0.447 rg 1 0 0 1 413.31 813.89 Tm (LIVE SYSTEM MANUAL   |   v1.0.0) Tj ET Q
+q 0.60 w 0.855 0.855 0.835 RG 42.00 804.89 m 553.28 804.89 l S Q
+q 0.60 w 0.855 0.855 0.835 RG 42.00 36.00 m 553.28 36.00 l S Q
+q BT /F1 7.20 Tf 0.396 0.416 0.447 rg 1 0 0 1 42.00 22.00 Tm (LUMA  |  io.github.impostor343.luma  |  Offline-First Personal Ecosystem) Tj ET Q
+q BT /F2 7.50 Tf 0.067 0.094 0.082 rg 1 0 0 1 525.44 22.00 Tm (Page 2) Tj ET Q
+q 0.067 0.094 0.082 rg 50.00 753.89 m 545.28 753.89 l 549.70 753.89 553.28 757.47 553.28 761.89 c 553.28 783.89 l 553.28 788.31 549.70 791.89 545.28 791.89 c 50.00 791.89 l 45.58 791.89 42.00 788.31 42.00 783.89 c 42.00 761.89 l 42.00 757.47 45.58 753.89 50.00 753.89 c h f Q
+q 0.059 0.463 0.431 rg 45.00 753.89 m 45.00 753.89 l 46.66 753.89 48.00 755.23 48.00 756.89 c 48.00 788.89 l 48.00 790.55 46.66 791.89 45.00 791.89 c 45.00 791.89 l 43.34 791.89 42.00 790.55 42.00 788.89 c 42.00 756.89 l 42.00 755.23 43.34 753.89 45.00 753.89 c h f Q
+q BT /F2 12.50 Tf 1.000 1.000 1.000 rg 1 0 0 1 60.00 774.89 Tm (TABLE OF CONTENTS & QUICK RATES) Tj ET Q
+q BT /F1 8.00 Tf 0.760 0.800 0.780 rg 1 0 0 1 60.00 761.89 Tm (15 chapters plus live default scoring rates \(PointRules.kt\) and mascot bands \(MascotRules.kt\)) Tj ET Q
+q 1.000 1.000 1.000 rg 0.80 w 0.855 0.855 0.835 RG 51.00 486.89 m 544.28 486.89 l 549.25 486.89 553.28 490.92 553.28 495.89 c 553.28 733.89 l 553.28 738.86 549.25 742.89 544.28 742.89 c 51.00 742.89 l 46.03 742.89 42.00 738.86 42.00 733.89 c 42.00 495.89 l 42.00 490.92 46.03 486.89 51.00 486.89 c h B Q
+q BT /F4 7.60 Tf 0.059 0.463 0.431 rg 1 0 0 1 58.00 724.89 Tm (01) Tj ET Q
+q BT /F2 8.20 Tf 0.063 0.071 0.086 rg 1 0 0 1 80.00 724.89 Tm (Local-First & Zero-Cloud Architecture) Tj ET Q
+q BT /F4 6.60 Tf 0.396 0.416 0.447 rg 1 0 0 1 471.47 724.89 Tm (OFFLINE) Tj ET Q
+q BT /F4 7.60 Tf 0.067 0.094 0.082 rg 1 0 0 1 518.98 724.89 Tm (p. 3) Tj ET Q
+q 0.60 w 0.929 0.929 0.918 RG 56.00 720.09 m 539.28 720.09 l S Q
+q BT /F4 7.60 Tf 0.059 0.463 0.431 rg 1 0 0 1 58.00 709.29 Tm (02) Tj ET Q
+q BT /F2 8.20 Tf 0.063 0.071 0.086 rg 1 0 0 1 80.00 709.29 Tm (Eight 3-Hour Day Blocks) Tj ET Q
+q BT /F4 6.60 Tf 0.396 0.416 0.447 rg 1 0 0 1 467.49 709.29 Tm (8 BLOCKS) Tj ET Q
+q BT /F4 7.60 Tf 0.067 0.094 0.082 rg 1 0 0 1 518.98 709.29 Tm (p. 3) Tj ET Q
+q 0.60 w 0.929 0.929 0.918 RG 56.00 704.49 m 539.28 704.49 l S Q
+q BT /F4 7.60 Tf 0.059 0.463 0.431 rg 1 0 0 1 58.00 693.69 Tm (03) Tj ET Q
+q BT /F2 8.20 Tf 0.063 0.071 0.086 rg 1 0 0 1 80.00 693.69 Tm (Daily & Monthly Productivity Scoring) Tj ET Q
+q BT /F4 6.60 Tf 0.396 0.416 0.447 rg 1 0 0 1 471.47 693.69 Tm (SCORING) Tj ET Q
+q BT /F4 7.60 Tf 0.067 0.094 0.082 rg 1 0 0 1 518.98 693.69 Tm (p. 3) Tj ET Q
+q 0.60 w 0.929 0.929 0.918 RG 56.00 688.89 m 539.28 688.89 l S Q
+q BT /F4 7.60 Tf 0.059 0.463 0.431 rg 1 0 0 1 58.00 678.09 Tm (04) Tj ET Q
+q BT /F2 8.20 Tf 0.063 0.071 0.086 rg 1 0 0 1 80.00 678.09 Tm (Sleep Mode & 35% Head-Start Rule) Tj ET Q
+q BT /F4 6.60 Tf 0.396 0.416 0.447 rg 1 0 0 1 467.49 678.09 Tm (35% / 8H) Tj ET Q
+q BT /F4 7.60 Tf 0.067 0.094 0.082 rg 1 0 0 1 518.98 678.09 Tm (p. 4) Tj ET Q
+q 0.60 w 0.929 0.929 0.918 RG 56.00 673.29 m 539.28 673.29 l S Q
+q BT /F4 7.60 Tf 0.059 0.463 0.431 rg 1 0 0 1 58.00 662.49 Tm (05) Tj ET Q
+q BT /F2 8.20 Tf 0.063 0.071 0.086 rg 1 0 0 1 80.00 662.49 Tm (Freestyle Mode & Unplanned Splits) Tj ET Q
+q BT /F4 6.60 Tf 0.396 0.416 0.447 rg 1 0 0 1 463.52 662.49 Tm (FREESTYLE) Tj ET Q
+q BT /F4 7.60 Tf 0.067 0.094 0.082 rg 1 0 0 1 518.98 662.49 Tm (p. 4) Tj ET Q
+q 0.60 w 0.929 0.929 0.918 RG 56.00 657.69 m 539.28 657.69 l S Q
+q BT /F4 7.60 Tf 0.059 0.463 0.431 rg 1 0 0 1 58.00 646.89 Tm (06) Tj ET Q
+q BT /F2 8.20 Tf 0.063 0.071 0.086 rg 1 0 0 1 80.00 646.89 Tm (Mascot Mood Engine & Expressions) Tj ET Q
+q BT /F4 6.60 Tf 0.396 0.416 0.447 rg 1 0 0 1 455.57 646.89 Tm (MOOD ENGINE) Tj ET Q
+q BT /F4 7.60 Tf 0.067 0.094 0.082 rg 1 0 0 1 518.98 646.89 Tm (p. 4) Tj ET Q
+q 0.60 w 0.929 0.929 0.918 RG 56.00 642.09 m 539.28 642.09 l S Q
+q BT /F4 7.60 Tf 0.059 0.463 0.431 rg 1 0 0 1 58.00 631.29 Tm (07) Tj ET Q
+q BT /F2 8.20 Tf 0.063 0.071 0.086 rg 1 0 0 1 80.00 631.29 Tm (Calendar Views, Tabs & Navigation) Tj ET Q
+q BT /F4 6.60 Tf 0.396 0.416 0.447 rg 1 0 0 1 459.55 631.29 Tm (UI & ICONS) Tj ET Q
+q BT /F4 7.60 Tf 0.067 0.094 0.082 rg 1 0 0 1 518.98 631.29 Tm (p. 5) Tj ET Q
+q 0.60 w 0.929 0.929 0.918 RG 56.00 626.49 m 539.28 626.49 l S Q
+q BT /F4 7.60 Tf 0.059 0.463 0.431 rg 1 0 0 1 58.00 615.69 Tm (08) Tj ET Q
+q BT /F2 8.20 Tf 0.063 0.071 0.086 rg 1 0 0 1 80.00 615.69 Tm (Categories, Custom Labels & Colours) Tj ET Q
+q BT /F4 6.60 Tf 0.396 0.416 0.447 rg 1 0 0 1 463.52 615.69 Tm (CUSTOMIZE) Tj ET Q
+q BT /F4 7.60 Tf 0.067 0.094 0.082 rg 1 0 0 1 518.98 615.69 Tm (p. 5) Tj ET Q
+q 0.60 w 0.929 0.929 0.918 RG 56.00 610.89 m 539.28 610.89 l S Q
+q BT /F4 7.60 Tf 0.059 0.463 0.431 rg 1 0 0 1 58.00 600.09 Tm (09) Tj ET Q
+q BT /F2 8.20 Tf 0.063 0.071 0.086 rg 1 0 0 1 80.00 600.09 Tm (College Timetable & Attendance Rules) Tj ET Q
+q BT /F4 6.60 Tf 0.396 0.416 0.447 rg 1 0 0 1 459.55 600.09 Tm (75% TARGET) Tj ET Q
+q BT /F4 7.60 Tf 0.067 0.094 0.082 rg 1 0 0 1 518.98 600.09 Tm (p. 5) Tj ET Q
+q 0.60 w 0.929 0.929 0.918 RG 56.00 595.29 m 539.28 595.29 l S Q
+q BT /F4 7.60 Tf 0.059 0.463 0.431 rg 1 0 0 1 58.00 584.49 Tm (10) Tj ET Q
+q BT /F2 8.20 Tf 0.063 0.071 0.086 rg 1 0 0 1 80.00 584.49 Tm (Internal Marks & Per-Semester Bonus Pool) Tj ET Q
+q BT /F4 6.60 Tf 0.396 0.416 0.447 rg 1 0 0 1 463.52 584.49 Tm (INTERNALS) Tj ET Q
+q BT /F4 7.60 Tf 0.067 0.094 0.082 rg 1 0 0 1 518.98 584.49 Tm (p. 6) Tj ET Q
+q 0.60 w 0.929 0.929 0.918 RG 56.00 579.69 m 539.28 579.69 l S Q
+q BT /F4 7.60 Tf 0.059 0.463 0.431 rg 1 0 0 1 58.00 568.89 Tm (11) Tj ET Q
+q BT /F2 8.20 Tf 0.063 0.071 0.086 rg 1 0 0 1 80.00 568.89 Tm (GTU Results, Pending Grades & CGPA) Tj ET Q
+q BT /F4 6.60 Tf 0.396 0.416 0.447 rg 1 0 0 1 451.60 568.89 Tm (SPI/CPI/CGPA) Tj ET Q
+q BT /F4 7.60 Tf 0.067 0.094 0.082 rg 1 0 0 1 518.98 568.89 Tm (p. 6) Tj ET Q
+q 0.60 w 0.929 0.929 0.918 RG 56.00 564.09 m 539.28 564.09 l S Q
+q BT /F4 7.60 Tf 0.059 0.463 0.431 rg 1 0 0 1 58.00 553.29 Tm (12) Tj ET Q
+q BT /F2 8.20 Tf 0.063 0.071 0.086 rg 1 0 0 1 80.00 553.29 Tm (Alarms, Flash Screen & Quiet Hours) Tj ET Q
+q BT /F4 6.60 Tf 0.396 0.416 0.447 rg 1 0 0 1 475.44 553.29 Tm (ALERTS) Tj ET Q
+q BT /F4 7.60 Tf 0.067 0.094 0.082 rg 1 0 0 1 518.98 553.29 Tm (p. 6) Tj ET Q
+q 0.60 w 0.929 0.929 0.918 RG 56.00 548.49 m 539.28 548.49 l S Q
+q BT /F4 7.60 Tf 0.059 0.463 0.431 rg 1 0 0 1 58.00 537.69 Tm (13) Tj ET Q
+q BT /F2 8.20 Tf 0.063 0.071 0.086 rg 1 0 0 1 80.00 537.69 Tm (Diary, Moods & Two-Tier Power Lock) Tj ET Q
+q BT /F4 6.60 Tf 0.396 0.416 0.447 rg 1 0 0 1 467.49 537.69 Tm (DUAL PIN) Tj ET Q
+q BT /F4 7.60 Tf 0.067 0.094 0.082 rg 1 0 0 1 518.98 537.69 Tm (p. 7) Tj ET Q
+q 0.60 w 0.929 0.929 0.918 RG 56.00 532.89 m 539.28 532.89 l S Q
+q BT /F4 7.60 Tf 0.059 0.463 0.431 rg 1 0 0 1 58.00 522.09 Tm (14) Tj ET Q
+q BT /F2 8.20 Tf 0.063 0.071 0.086 rg 1 0 0 1 80.00 522.09 Tm (Reviews & Shareable Social Cards) Tj ET Q
+q BT /F4 6.60 Tf 0.396 0.416 0.447 rg 1 0 0 1 455.57 522.09 Tm (SHARE CARDS) Tj ET Q
+q BT /F4 7.60 Tf 0.067 0.094 0.082 rg 1 0 0 1 518.98 522.09 Tm (p. 7) Tj ET Q
+q 0.60 w 0.929 0.929 0.918 RG 56.00 517.29 m 539.28 517.29 l S Q
+q BT /F4 7.60 Tf 0.059 0.463 0.431 rg 1 0 0 1 58.00 506.49 Tm (15) Tj ET Q
+q BT /F2 8.20 Tf 0.063 0.071 0.086 rg 1 0 0 1 80.00 506.49 Tm (Home-Screen Widgets, Bytewise Sync & Backups) Tj ET Q
+q BT /F4 6.60 Tf 0.396 0.416 0.447 rg 1 0 0 1 463.52 506.49 Tm (6 WIDGETS) Tj ET Q
+q BT /F4 7.60 Tf 0.067 0.094 0.082 rg 1 0 0 1 518.98 506.49 Tm (p. 7) Tj ET Q
+q 1.000 1.000 1.000 rg 0.80 w 0.855 0.855 0.835 RG 51.00 221.69 m 544.28 221.69 l 549.25 221.69 553.28 225.72 553.28 230.69 c 553.28 467.89 l 553.28 472.86 549.25 476.89 544.28 476.89 c 51.00 476.89 l 46.03 476.89 42.00 472.86 42.00 467.89 c 42.00 230.69 l 42.00 225.72 46.03 221.69 51.00 221.69 c h B Q
+q BT /F2 9.60 Tf 0.067 0.094 0.082 rg 1 0 0 1 57.00 459.89 Tm (Default Scoring Rates \(PointRules.kt\)) Tj ET Q
+q BT /F1 7.10 Tf 0.396 0.416 0.447 rg 1 0 0 1 57.00 449.39 Tm (Pro-rated per awake minute. Editable in Settings > Customize Points & Rules \(dual-PIN guarded\).) Tj ET Q
+q 0.067 0.094 0.082 rg 58.00 422.89 m 537.28 422.89 l 539.49 422.89 541.28 424.68 541.28 426.89 c 541.28 438.89 l 541.28 441.10 539.49 442.89 537.28 442.89 c 58.00 442.89 l 55.79 442.89 54.00 441.10 54.00 438.89 c 54.00 426.89 l 54.00 424.68 55.79 422.89 58.00 422.89 c h f Q
+q BT /F4 6.80 Tf 1.000 1.000 1.000 rg 1 0 0 1 63.00 429.89 Tm (ACTIVITY / RULE) Tj ET Q
+q BT /F4 6.80 Tf 1.000 1.000 1.000 rg 1 0 0 1 279.00 429.89 Tm (MODE) Tj ET Q
+q BT /F4 6.80 Tf 1.000 1.000 1.000 rg 1 0 0 1 483.16 429.89 Tm (DEFAULT RATE) Tj ET Q
+q BT /F1 7.20 Tf 0.063 0.071 0.086 rg 1 0 0 1 63.00 413.19 Tm (Personal Task / Reading / Study) Tj ET Q
+q BT /F1 7.00 Tf 0.396 0.416 0.447 rg 1 0 0 1 279.00 413.19 Tm (Planned / Unplanned) Tj ET Q
+q BT /F4 7.10 Tf 0.059 0.463 0.431 rg 1 0 0 1 489.54 413.19 Tm (+30 pts/hr) Tj ET Q
+q 0.953 0.953 0.941 rg 54.00 395.29 487.28 13.80 re f Q
+q BT /F1 7.20 Tf 0.063 0.071 0.086 rg 1 0 0 1 63.00 399.39 Tm (Bytewise Session \(Completed\)) Tj ET Q
+q BT /F1 7.00 Tf 0.396 0.416 0.447 rg 1 0 0 1 279.00 399.39 Tm (Planned Sync) Tj ET Q
+q BT /F4 7.10 Tf 0.059 0.463 0.431 rg 1 0 0 1 489.54 399.39 Tm (+30 pts/hr) Tj ET Q
+q BT /F1 7.20 Tf 0.063 0.071 0.086 rg 1 0 0 1 63.00 385.59 Tm (Assignment / Project / Deadline) Tj ET Q
+q BT /F1 7.00 Tf 0.396 0.416 0.447 rg 1 0 0 1 279.00 385.59 Tm (Planned Task) Tj ET Q
+q BT /F4 7.10 Tf 0.059 0.463 0.431 rg 1 0 0 1 489.54 385.59 Tm (+25 pts/hr) Tj ET Q
+q 0.953 0.953 0.941 rg 54.00 367.69 487.28 13.80 re f Q
+q BT /F1 7.20 Tf 0.063 0.071 0.086 rg 1 0 0 1 63.00 371.79 Tm (Custom Event \(Planned / Unplanned\)) Tj ET Q
+q BT /F1 7.00 Tf 0.396 0.416 0.447 rg 1 0 0 1 279.00 371.79 Tm (Schedule / Free) Tj ET Q
+q BT /F4 7.10 Tf 0.059 0.463 0.431 rg 1 0 0 1 463.89 371.79 Tm (+20 / +10 pts/hr) Tj ET Q
+q BT /F1 7.20 Tf 0.063 0.071 0.086 rg 1 0 0 1 63.00 357.99 Tm (Book Reading) Tj ET Q
+q BT /F1 7.00 Tf 0.396 0.416 0.447 rg 1 0 0 1 279.00 357.99 Tm (Planned) Tj ET Q
+q BT /F4 7.10 Tf 0.059 0.463 0.431 rg 1 0 0 1 489.54 357.99 Tm (+15 pts/hr) Tj ET Q
+q 0.953 0.953 0.941 rg 54.00 340.09 487.28 13.80 re f Q
+q BT /F1 7.20 Tf 0.063 0.071 0.086 rg 1 0 0 1 63.00 344.19 Tm (College Lecture / Exam) Tj ET Q
+q BT /F1 7.00 Tf 0.396 0.416 0.447 rg 1 0 0 1 279.00 344.19 Tm (Planned) Tj ET Q
+q BT /F4 7.10 Tf 0.059 0.463 0.431 rg 1 0 0 1 489.54 344.19 Tm (+10 pts/hr) Tj ET Q
+q BT /F1 7.20 Tf 0.063 0.071 0.086 rg 1 0 0 1 63.00 330.39 Tm (Movie / Series \(Planned\)) Tj ET Q
+q BT /F1 7.00 Tf 0.396 0.416 0.447 rg 1 0 0 1 279.00 330.39 Tm (Scheduled Leisure) Tj ET Q
+q BT /F4 7.10 Tf 0.059 0.463 0.431 rg 1 0 0 1 489.54 330.39 Tm (+10 pts/hr) Tj ET Q
+q 0.953 0.953 0.941 rg 54.00 312.49 487.28 13.80 re f Q
+q BT /F1 7.20 Tf 0.063 0.071 0.086 rg 1 0 0 1 63.00 316.59 Tm (Movie / Series \(Unplanned\)) Tj ET Q
+q BT /F1 7.00 Tf 0.396 0.416 0.447 rg 1 0 0 1 279.00 316.59 Tm (Freestyle Leisure) Tj ET Q
+q BT /F4 7.10 Tf 0.725 0.165 0.165 rg 1 0 0 1 493.81 316.59 Tm (-5 pts/hr) Tj ET Q
+q BT /F1 7.20 Tf 0.063 0.071 0.086 rg 1 0 0 1 63.00 302.79 Tm (Blank Waking Hour) Tj ET Q
+q BT /F1 7.00 Tf 0.396 0.416 0.447 rg 1 0 0 1 279.00 302.79 Tm (Unrecorded) Tj ET Q
+q BT /F4 7.10 Tf 0.725 0.165 0.165 rg 1 0 0 1 493.81 302.79 Tm (-5 pts/hr) Tj ET Q
+q 0.953 0.953 0.941 rg 54.00 284.89 487.28 13.80 re f Q
+q BT /F1 7.20 Tf 0.063 0.071 0.086 rg 1 0 0 1 63.00 288.99 Tm (Oversleep \(Beyond 8 Hours\)) Tj ET Q
+q BT /F1 7.00 Tf 0.396 0.416 0.447 rg 1 0 0 1 279.00 288.99 Tm (Sleep Mode) Tj ET Q
+q BT /F4 7.10 Tf 0.725 0.165 0.165 rg 1 0 0 1 493.81 288.99 Tm (-2 pts/hr) Tj ET Q
+q BT /F1 7.20 Tf 0.063 0.071 0.086 rg 1 0 0 1 63.00 275.19 Tm (Social / Doomscroll / Did Nothing) Tj ET Q
+q BT /F1 7.00 Tf 0.396 0.416 0.447 rg 1 0 0 1 279.00 275.19 Tm (Freestyle Wasted) Tj ET Q
+q BT /F4 7.10 Tf 0.725 0.165 0.165 rg 1 0 0 1 489.54 275.19 Tm (-10 pts/hr) Tj ET Q
+q 0.953 0.953 0.941 rg 54.00 257.29 487.28 13.80 re f Q
+q BT /F1 7.20 Tf 0.063 0.071 0.086 rg 1 0 0 1 63.00 261.39 Tm (Bytewise Session \(Missed\)) Tj ET Q
+q BT /F1 7.00 Tf 0.396 0.416 0.447 rg 1 0 0 1 279.00 261.39 Tm (Flat Penalty) Tj ET Q
+q BT /F4 7.10 Tf 0.725 0.165 0.165 rg 1 0 0 1 506.63 261.39 Tm (-5 pts) Tj ET Q
+q BT /F1 7.20 Tf 0.063 0.071 0.086 rg 1 0 0 1 63.00 247.59 Tm (Reminder / Task Snooze) Tj ET Q
+q BT /F1 7.00 Tf 0.396 0.416 0.447 rg 1 0 0 1 279.00 247.59 Tm (Flat Penalty) Tj ET Q
+q BT /F4 7.10 Tf 0.725 0.165 0.165 rg 1 0 0 1 485.26 247.59 Tm (-2 pts each) Tj ET Q
+q 0.953 0.953 0.941 rg 54.00 229.69 487.28 13.80 re f Q
+q BT /F1 7.20 Tf 0.063 0.071 0.086 rg 1 0 0 1 63.00 233.79 Tm (Skipped Scheduled Task) Tj ET Q
+q BT /F1 7.00 Tf 0.396 0.416 0.447 rg 1 0 0 1 279.00 233.79 Tm (Flat Penalty) Tj ET Q
+q BT /F4 7.10 Tf 0.725 0.165 0.165 rg 1 0 0 1 502.36 233.79 Tm (-50 pts) Tj ET Q
+q 1.000 1.000 1.000 rg 0.80 w 0.855 0.855 0.835 RG 51.00 53.09 m 544.28 53.09 l 549.25 53.09 553.28 57.12 553.28 62.09 c 553.28 202.69 l 553.28 207.66 549.25 211.69 544.28 211.69 c 51.00 211.69 l 46.03 211.69 42.00 207.66 42.00 202.69 c 42.00 62.09 l 42.00 57.12 46.03 53.09 51.00 53.09 c h B Q
+q BT /F2 9.60 Tf 0.067 0.094 0.082 rg 1 0 0 1 57.00 194.69 Tm (Mascot Expression Bands \(MascotRules.kt\)) Tj ET Q
+q BT /F1 7.10 Tf 0.396 0.416 0.447 rg 1 0 0 1 57.00 184.19 Tm (Combined = round\(\(Day % + Month %\) / 2\). Sleep & Exam overrides run before percentage bands.) Tj ET Q
+q 0.067 0.094 0.082 rg 58.00 157.69 m 537.28 157.69 l 539.49 157.69 541.28 159.48 541.28 161.69 c 541.28 173.69 l 541.28 175.90 539.49 177.69 537.28 177.69 c 58.00 177.69 l 55.79 177.69 54.00 175.90 54.00 173.69 c 54.00 161.69 l 54.00 159.48 55.79 157.69 58.00 157.69 c h f Q
+q BT /F4 6.80 Tf 1.000 1.000 1.000 rg 1 0 0 1 63.00 164.69 Tm (EXPRESSION) Tj ET Q
+q BT /F4 6.80 Tf 1.000 1.000 1.000 rg 1 0 0 1 209.00 164.69 Tm (THRESHOLD) Tj ET Q
+q BT /F4 6.80 Tf 1.000 1.000 1.000 rg 1 0 0 1 329.00 164.69 Tm (TRIGGER / RULE) Tj ET Q
+q 0.882 0.953 0.945 rg 64.00 146.09 m 144.00 146.09 l 145.66 146.09 147.00 147.43 147.00 149.09 c 147.00 152.49 l 147.00 154.15 145.66 155.49 144.00 155.49 c 64.00 155.49 l 62.34 155.49 61.00 154.15 61.00 152.49 c 61.00 149.09 l 61.00 147.43 62.34 146.09 64.00 146.09 c h f Q
+q BT /F2 6.60 Tf 0.059 0.463 0.431 rg 1 0 0 1 82.96 148.29 Tm (Celebrating) Tj ET Q
+q BT /F4 7.00 Tf 0.067 0.094 0.082 rg 1 0 0 1 209.00 147.99 Tm (>= 85%) Tj ET Q
+q BT /F1 7.00 Tf 0.396 0.416 0.447 rg 1 0 0 1 329.00 147.99 Tm (Peak rhythm \(no 2+ overdue\)) Tj ET Q
+q 0.953 0.953 0.941 rg 54.00 130.09 487.28 13.80 re f Q
+q 0.882 0.953 0.945 rg 64.00 132.29 m 144.00 132.29 l 145.66 132.29 147.00 133.63 147.00 135.29 c 147.00 138.69 l 147.00 140.35 145.66 141.69 144.00 141.69 c 64.00 141.69 l 62.34 141.69 61.00 140.35 61.00 138.69 c 61.00 135.29 l 61.00 133.63 62.34 132.29 64.00 132.29 c h f Q
+q BT /F2 6.60 Tf 0.059 0.463 0.431 rg 1 0 0 1 92.93 134.49 Tm (Happy) Tj ET Q
+q BT /F4 7.00 Tf 0.067 0.094 0.082 rg 1 0 0 1 209.00 134.19 Tm (70% - 84%) Tj ET Q
+q BT /F1 7.00 Tf 0.396 0.416 0.447 rg 1 0 0 1 329.00 134.19 Tm (Strong daily + monthly pace) Tj ET Q
+q 0.918 0.922 0.980 rg 64.00 118.49 m 144.00 118.49 l 145.66 118.49 147.00 119.83 147.00 121.49 c 147.00 124.89 l 147.00 126.55 145.66 127.89 144.00 127.89 c 64.00 127.89 l 62.34 127.89 61.00 126.55 61.00 124.89 c 61.00 121.49 l 61.00 119.83 62.34 118.49 64.00 118.49 c h f Q
+q BT /F2 6.60 Tf 0.290 0.306 0.690 rg 1 0 0 1 90.57 120.69 Tm (Neutral) Tj ET Q
+q BT /F4 7.00 Tf 0.067 0.094 0.082 rg 1 0 0 1 209.00 120.39 Tm (55% - 69%) Tj ET Q
+q BT /F1 7.00 Tf 0.396 0.416 0.447 rg 1 0 0 1 329.00 120.39 Tm (Steady baseline progress) Tj ET Q
+q 0.953 0.953 0.941 rg 54.00 102.49 487.28 13.80 re f Q
+q 0.988 0.945 0.875 rg 64.00 104.69 m 144.00 104.69 l 145.66 104.69 147.00 106.03 147.00 107.69 c 147.00 111.09 l 147.00 112.75 145.66 114.09 144.00 114.09 c 64.00 114.09 l 62.34 114.09 61.00 112.75 61.00 111.09 c 61.00 107.69 l 61.00 106.03 62.34 104.69 64.00 104.69 c h f Q
+q BT /F2 6.60 Tf 0.706 0.412 0.055 rg 1 0 0 1 97.22 106.89 Tm (Sad) Tj ET Q
+q BT /F4 7.00 Tf 0.067 0.094 0.082 rg 1 0 0 1 209.00 106.59 Tm (35% - 54%) Tj ET Q
+q BT /F1 7.00 Tf 0.396 0.416 0.447 rg 1 0 0 1 329.00 106.59 Tm (Or 2+ overdue deadlines) Tj ET Q
+q 0.988 0.914 0.914 rg 64.00 90.89 m 144.00 90.89 l 145.66 90.89 147.00 92.23 147.00 93.89 c 147.00 97.29 l 147.00 98.95 145.66 100.29 144.00 100.29 c 64.00 100.29 l 62.34 100.29 61.00 98.95 61.00 97.29 c 61.00 93.89 l 61.00 92.23 62.34 90.89 64.00 90.89 c h f Q
+q BT /F2 6.60 Tf 0.725 0.165 0.165 rg 1 0 0 1 91.75 93.09 Tm (Crying) Tj ET Q
+q BT /F4 7.00 Tf 0.067 0.094 0.082 rg 1 0 0 1 209.00 92.79 Tm (< 35%) Tj ET Q
+q BT /F1 7.00 Tf 0.396 0.416 0.447 rg 1 0 0 1 329.00 92.79 Tm (Needs urgent recovery block) Tj ET Q
+q 0.953 0.953 0.941 rg 54.00 74.89 487.28 13.80 re f Q
+q 0.918 0.922 0.980 rg 64.00 77.09 m 144.00 77.09 l 145.66 77.09 147.00 78.43 147.00 80.09 c 147.00 83.49 l 147.00 85.15 145.66 86.49 144.00 86.49 c 64.00 86.49 l 62.34 86.49 61.00 85.15 61.00 83.49 c 61.00 80.09 l 61.00 78.43 62.34 77.09 64.00 77.09 c h f Q
+q BT /F2 6.60 Tf 0.290 0.306 0.690 rg 1 0 0 1 76.18 79.29 Tm (Sleepy / Angry) Tj ET Q
+q BT /F4 7.00 Tf 0.067 0.094 0.082 rg 1 0 0 1 209.00 78.99 Tm (Sleep Override) Tj ET Q
+q BT /F1 7.00 Tf 0.396 0.416 0.447 rg 1 0 0 1 329.00 78.99 Tm (< 8h Sleepy | >= 8h Angry) Tj ET Q
+q 0.988 0.914 0.914 rg 64.00 63.29 m 144.00 63.29 l 145.66 63.29 147.00 64.63 147.00 66.29 c 147.00 69.69 l 147.00 71.35 145.66 72.69 144.00 72.69 c 64.00 72.69 l 62.34 72.69 61.00 71.35 61.00 69.69 c 61.00 66.29 l 61.00 64.63 62.34 63.29 64.00 63.29 c h f Q
+q BT /F2 6.60 Tf 0.725 0.165 0.165 rg 1 0 0 1 87.46 65.49 Tm (Panicked) Tj ET Q
+q BT /F4 7.00 Tf 0.067 0.094 0.082 rg 1 0 0 1 209.00 65.19 Tm (Exam Override) Tj ET Q
+q BT /F1 7.00 Tf 0.396 0.416 0.447 rg 1 0 0 1 329.00 65.19 Tm (Exam day or <= 3d & < 60%) Tj ET Q
+endstream
+endobj
+7 0 obj
+<< /Length 11552 >>
+stream
+q 0.965 0.965 0.957 rg 0.00 0.00 595.28 841.89 re f Q
+q 0.059 0.463 0.431 rg 0.00 837.39 150.00 4.50 re f Q
+q 0.067 0.094 0.082 rg 150.00 837.39 445.28 4.50 re f Q
+q BT /F4 8.00 Tf 0.059 0.463 0.431 rg 1 0 0 1 42.00 813.89 Tm (LUMA RULEBOOK) Tj ET Q
+q BT /F4 7.50 Tf 0.396 0.416 0.447 rg 1 0 0 1 413.31 813.89 Tm (LIVE SYSTEM MANUAL   |   v1.0.0) Tj ET Q
+q 0.60 w 0.855 0.855 0.835 RG 42.00 804.89 m 553.28 804.89 l S Q
+q 0.60 w 0.855 0.855 0.835 RG 42.00 36.00 m 553.28 36.00 l S Q
+q BT /F1 7.20 Tf 0.396 0.416 0.447 rg 1 0 0 1 42.00 22.00 Tm (LUMA  |  io.github.impostor343.luma  |  Offline-First Personal Ecosystem) Tj ET Q
+q BT /F2 7.50 Tf 0.067 0.094 0.082 rg 1 0 0 1 525.44 22.00 Tm (Page 3) Tj ET Q
+q 0.067 0.094 0.082 rg 50.00 753.89 m 545.28 753.89 l 549.70 753.89 553.28 757.47 553.28 761.89 c 553.28 783.89 l 553.28 788.31 549.70 791.89 545.28 791.89 c 50.00 791.89 l 45.58 791.89 42.00 788.31 42.00 783.89 c 42.00 761.89 l 42.00 757.47 45.58 753.89 50.00 753.89 c h f Q
+q 0.059 0.463 0.431 rg 45.00 753.89 m 45.00 753.89 l 46.66 753.89 48.00 755.23 48.00 756.89 c 48.00 788.89 l 48.00 790.55 46.66 791.89 45.00 791.89 c 45.00 791.89 l 43.34 791.89 42.00 790.55 42.00 788.89 c 42.00 756.89 l 42.00 755.23 43.34 753.89 45.00 753.89 c h f Q
+q BT /F2 12.50 Tf 1.000 1.000 1.000 rg 1 0 0 1 60.00 774.89 Tm (CHAPTERS 01 - 15) Tj ET Q
+q BT /F1 8.00 Tf 0.760 0.800 0.780 rg 1 0 0 1 60.00 761.89 Tm (Complete specification of LUMA's rules, formulas, academic engines, widgets, and locks) Tj ET Q
+q 1.000 1.000 1.000 rg 0.80 w 0.855 0.855 0.835 RG 52.00 555.49 m 543.28 555.49 l 548.80 555.49 553.28 559.97 553.28 565.49 c 553.28 732.89 l 553.28 738.41 548.80 742.89 543.28 742.89 c 52.00 742.89 l 46.48 742.89 42.00 738.41 42.00 732.89 c 42.00 565.49 l 42.00 559.97 46.48 555.49 52.00 555.49 c h B Q
+q 0.882 0.953 0.945 rg 62.00 704.89 m 78.00 704.89 l 81.31 704.89 84.00 707.58 84.00 710.89 c 84.00 722.89 l 84.00 726.20 81.31 728.89 78.00 728.89 c 62.00 728.89 l 58.69 728.89 56.00 726.20 56.00 722.89 c 56.00 710.89 l 56.00 707.58 58.69 704.89 62.00 704.89 c h f Q
+q BT /F4 9.00 Tf 0.059 0.463 0.431 rg 1 0 0 1 64.58 713.39 Tm (01) Tj ET Q
+q 0.882 0.953 0.945 rg 489.28 710.89 m 535.28 710.89 l 537.49 710.89 539.28 712.68 539.28 714.89 c 539.28 722.89 l 539.28 725.10 537.49 726.89 535.28 726.89 c 489.28 726.89 l 487.07 726.89 485.28 725.10 485.28 722.89 c 485.28 714.89 l 485.28 712.68 487.07 710.89 489.28 710.89 c h f Q
+q BT /F4 6.60 Tf 0.059 0.463 0.431 rg 1 0 0 1 498.37 716.39 Tm (OFFLINE) Tj ET Q
+q BT /F2 11.00 Tf 0.067 0.094 0.082 rg 1 0 0 1 94.00 716.89 Tm (Local-First & Zero-Cloud Architecture) Tj ET Q
+q BT /F1 7.90 Tf 0.396 0.416 0.447 rg 1 0 0 1 94.00 706.39 Tm (Everything stays on your device with zero tracking, zero ads, and full offline) Tj ET Q
+q BT /F1 7.90 Tf 0.396 0.416 0.447 rg 1 0 0 1 94.00 696.59 Tm (ownership.) Tj ET Q
+q 0.929 0.929 0.918 rg 0.55 w 0.855 0.855 0.835 RG 63.00 635.69 m 532.28 635.69 l 536.15 635.69 539.28 638.82 539.28 642.69 c 539.28 675.29 l 539.28 679.16 536.15 682.29 532.28 682.29 c 63.00 682.29 l 59.13 682.29 56.00 679.16 56.00 675.29 c 56.00 642.69 l 56.00 638.82 59.13 635.69 63.00 635.69 c h B Q
+q BT /F1 7.50 Tf 0.396 0.416 0.447 rg 1 0 0 1 66.00 669.79 Tm (Database Engine) Tj ET Q
+q BT /F4 7.50 Tf 0.067 0.094 0.082 rg 1 0 0 1 425.43 669.79 Tm (Room SQLite \(On-Device\)) Tj ET Q
+q BT /F1 7.50 Tf 0.396 0.416 0.447 rg 1 0 0 1 66.00 657.59 Tm (Settings Store) Tj ET Q
+q BT /F4 7.50 Tf 0.067 0.094 0.082 rg 1 0 0 1 434.46 657.59 Tm (Preferences DataStore) Tj ET Q
+q BT /F1 7.50 Tf 0.396 0.416 0.447 rg 1 0 0 1 66.00 645.39 Tm (Cloud Telemetry / Ads) Tj ET Q
+q BT /F4 7.50 Tf 0.067 0.094 0.082 rg 1 0 0 1 429.95 645.39 Tm (0% - Strictly Disabled) Tj ET Q
+q 0.059 0.463 0.431 rg 59.00 625.99 4.40 4.40 re f Q
+q BT /F1 7.60 Tf 0.063 0.071 0.086 rg 1 0 0 1 70.00 625.19 Tm (All calendar events, timetable lectures, attendance records, diary entries, reviews, and freestyle logs live) Tj ET Q
+q BT /F1 7.60 Tf 0.063 0.071 0.086 rg 1 0 0 1 70.00 615.39 Tm (exclusively in local app storage.) Tj ET Q
+q 0.059 0.463 0.431 rg 59.00 603.59 4.40 4.40 re f Q
+q BT /F1 7.60 Tf 0.063 0.071 0.086 rg 1 0 0 1 70.00 602.79 Tm (LUMA never requires an account or internet connection. Backups export as portable JSON files controlled solely) Tj ET Q
+q BT /F1 7.60 Tf 0.063 0.071 0.086 rg 1 0 0 1 70.00 592.99 Tm (by you.) Tj ET Q
+q 0.059 0.463 0.431 rg 59.00 581.19 4.40 4.40 re f Q
+q BT /F1 7.60 Tf 0.063 0.071 0.086 rg 1 0 0 1 70.00 580.39 Tm (Widget preferences mirror synchronously into luma_widget_sync_prefs so home-screen widgets stay instant and) Tj ET Q
+q BT /F1 7.60 Tf 0.063 0.071 0.086 rg 1 0 0 1 70.00 570.59 Tm (crash-free.) Tj ET Q
+q 1.000 1.000 1.000 rg 0.80 w 0.855 0.855 0.835 RG 52.00 387.99 m 543.28 387.99 l 548.80 387.99 553.28 392.47 553.28 397.99 c 553.28 535.99 l 553.28 541.51 548.80 545.99 543.28 545.99 c 52.00 545.99 l 46.48 545.99 42.00 541.51 42.00 535.99 c 42.00 397.99 l 42.00 392.47 46.48 387.99 52.00 387.99 c h B Q
+q 0.882 0.953 0.945 rg 62.00 507.99 m 78.00 507.99 l 81.31 507.99 84.00 510.68 84.00 513.99 c 84.00 525.99 l 84.00 529.30 81.31 531.99 78.00 531.99 c 62.00 531.99 l 58.69 531.99 56.00 529.30 56.00 525.99 c 56.00 513.99 l 56.00 510.68 58.69 507.99 62.00 507.99 c h f Q
+q BT /F4 9.00 Tf 0.059 0.463 0.431 rg 1 0 0 1 64.58 516.49 Tm (02) Tj ET Q
+q 0.918 0.922 0.980 rg 489.28 513.99 m 535.28 513.99 l 537.49 513.99 539.28 515.78 539.28 517.99 c 539.28 525.99 l 539.28 528.20 537.49 529.99 535.28 529.99 c 489.28 529.99 l 487.07 529.99 485.28 528.20 485.28 525.99 c 485.28 517.99 l 485.28 515.78 487.07 513.99 489.28 513.99 c h f Q
+q BT /F4 6.60 Tf 0.290 0.306 0.690 rg 1 0 0 1 496.39 519.49 Tm (8 BLOCKS) Tj ET Q
+q BT /F2 11.00 Tf 0.067 0.094 0.082 rg 1 0 0 1 94.00 519.99 Tm (Eight 3-Hour Day Blocks) Tj ET Q
+q BT /F1 7.90 Tf 0.396 0.416 0.447 rg 1 0 0 1 94.00 509.49 Tm (How every 24-hour day is divided into eight equal 100-point scoring windows.) Tj ET Q
+q 0.929 0.929 0.918 rg 0.55 w 0.855 0.855 0.835 RG 63.00 448.59 m 532.28 448.59 l 536.15 448.59 539.28 451.72 539.28 455.59 c 539.28 488.19 l 539.28 492.06 536.15 495.19 532.28 495.19 c 63.00 495.19 l 59.13 495.19 56.00 492.06 56.00 488.19 c 56.00 455.59 l 56.00 451.72 59.13 448.59 63.00 448.59 c h B Q
+q BT /F1 7.50 Tf 0.396 0.416 0.447 rg 1 0 0 1 66.00 482.69 Tm (Block Length) Tj ET Q
+q BT /F4 7.50 Tf 0.067 0.094 0.082 rg 1 0 0 1 434.46 482.69 Tm (3 hours \(180 minutes\)) Tj ET Q
+q BT /F1 7.50 Tf 0.396 0.416 0.447 rg 1 0 0 1 66.00 470.49 Tm (Block Score Range) Tj ET Q
+q BT /F4 7.50 Tf 0.067 0.094 0.082 rg 1 0 0 1 429.95 470.49 Tm (0 to 100 pts \(clamped\)) Tj ET Q
+q BT /F1 7.50 Tf 0.396 0.416 0.447 rg 1 0 0 1 66.00 458.29 Tm (Windows) Tj ET Q
+q BT /F4 7.50 Tf 0.067 0.094 0.082 rg 1 0 0 1 411.89 458.29 Tm (12-3, 3-6, 6-9, 9-12 AM/PM) Tj ET Q
+q 0.059 0.463 0.431 rg 59.00 438.89 4.40 4.40 re f Q
+q BT /F1 7.60 Tf 0.063 0.071 0.086 rg 1 0 0 1 70.00 438.09 Tm (Every day consists of 8 consecutive 3-hour blocks covering 00:00 through 24:00.) Tj ET Q
+q 0.059 0.463 0.431 rg 59.00 426.29 4.40 4.40 re f Q
+q BT /F1 7.60 Tf 0.063 0.071 0.086 rg 1 0 0 1 70.00 425.49 Tm (For today, only blocks that have already started are evaluated, and nothing past the current minute counts yet.) Tj ET Q
+q 0.059 0.463 0.431 rg 59.00 413.69 4.40 4.40 re f Q
+q BT /F1 7.60 Tf 0.063 0.071 0.086 rg 1 0 0 1 70.00 412.89 Tm (Each block's score is clamped to 0..100 points, so a great afternoon cannot mask a blank morning and one bad) Tj ET Q
+q BT /F1 7.60 Tf 0.063 0.071 0.086 rg 1 0 0 1 70.00 403.09 Tm (block never pulls another below 0.) Tj ET Q
+q 1.000 1.000 1.000 rg 0.80 w 0.855 0.855 0.835 RG 52.00 154.09 m 543.28 154.09 l 548.80 154.09 553.28 158.57 553.28 164.09 c 553.28 368.49 l 553.28 374.01 548.80 378.49 543.28 378.49 c 52.00 378.49 l 46.48 378.49 42.00 374.01 42.00 368.49 c 42.00 164.09 l 42.00 158.57 46.48 154.09 52.00 154.09 c h B Q
+q 0.882 0.953 0.945 rg 62.00 340.49 m 78.00 340.49 l 81.31 340.49 84.00 343.18 84.00 346.49 c 84.00 358.49 l 84.00 361.80 81.31 364.49 78.00 364.49 c 62.00 364.49 l 58.69 364.49 56.00 361.80 56.00 358.49 c 56.00 346.49 l 56.00 343.18 58.69 340.49 62.00 340.49 c h f Q
+q BT /F4 9.00 Tf 0.059 0.463 0.431 rg 1 0 0 1 64.58 348.99 Tm (03) Tj ET Q
+q 0.882 0.953 0.945 rg 489.28 346.49 m 535.28 346.49 l 537.49 346.49 539.28 348.28 539.28 350.49 c 539.28 358.49 l 539.28 360.70 537.49 362.49 535.28 362.49 c 489.28 362.49 l 487.07 362.49 485.28 360.70 485.28 358.49 c 485.28 350.49 l 485.28 348.28 487.07 346.49 489.28 346.49 c h f Q
+q BT /F4 6.60 Tf 0.059 0.463 0.431 rg 1 0 0 1 498.37 351.99 Tm (SCORING) Tj ET Q
+q BT /F2 11.00 Tf 0.067 0.094 0.082 rg 1 0 0 1 94.00 352.49 Tm (Daily & Monthly Productivity Scoring) Tj ET Q
+q BT /F1 7.90 Tf 0.396 0.416 0.447 rg 1 0 0 1 94.00 341.99 Tm (Live default per-hour rates for planned events, early finishes, and penalties.) Tj ET Q
+q 0.929 0.929 0.918 rg 0.55 w 0.855 0.855 0.835 RG 63.00 256.69 m 532.28 256.69 l 536.15 256.69 539.28 259.82 539.28 263.69 c 539.28 320.69 l 539.28 324.56 536.15 327.69 532.28 327.69 c 63.00 327.69 l 59.13 327.69 56.00 324.56 56.00 320.69 c 56.00 263.69 l 56.00 259.82 59.13 256.69 63.00 256.69 c h B Q
+q BT /F1 7.50 Tf 0.396 0.416 0.447 rg 1 0 0 1 66.00 315.19 Tm (Personal Task / Reading / Bytewise) Tj ET Q
+q BT /F4 7.50 Tf 0.067 0.094 0.082 rg 1 0 0 1 438.98 315.19 Tm (+30 pts/hr \(default\)) Tj ET Q
+q BT /F1 7.50 Tf 0.396 0.416 0.447 rg 1 0 0 1 66.00 302.99 Tm (Assignment / Project / Deadline) Tj ET Q
+q BT /F4 7.50 Tf 0.067 0.094 0.082 rg 1 0 0 1 438.98 302.99 Tm (+25 pts/hr \(default\)) Tj ET Q
+q BT /F1 7.50 Tf 0.396 0.416 0.447 rg 1 0 0 1 66.00 290.79 Tm (Lecture / Exam / Movie / Series) Tj ET Q
+q BT /F4 7.50 Tf 0.067 0.094 0.082 rg 1 0 0 1 438.98 290.79 Tm (+10 pts/hr \(default\)) Tj ET Q
+q BT /F1 7.50 Tf 0.396 0.416 0.447 rg 1 0 0 1 66.00 278.59 Tm (Blank Hour / Oversleep / Snooze) Tj ET Q
+q BT /F4 7.50 Tf 0.067 0.094 0.082 rg 1 0 0 1 425.43 278.59 Tm (-5/hr | -2/hr | -2 flat) Tj ET Q
+q BT /F1 7.50 Tf 0.396 0.416 0.447 rg 1 0 0 1 66.00 266.39 Tm (Skipped Task / Missed Bytewise) Tj ET Q
+q BT /F4 7.50 Tf 0.067 0.094 0.082 rg 1 0 0 1 448.01 266.39 Tm (-50 flat | -5 flat) Tj ET Q
+q 0.059 0.463 0.431 rg 59.00 246.99 4.40 4.40 re f Q
+q BT /F1 7.60 Tf 0.063 0.071 0.086 rg 1 0 0 1 70.00 246.19 Tm (Points are pro-rated per minute while awake: 30 minutes of a +30 pts/hr activity earns +15 points inside the) Tj ET Q
+q BT /F1 7.60 Tf 0.063 0.071 0.086 rg 1 0 0 1 70.00 236.39 Tm (block\(s\) it spans.) Tj ET Q
+q 0.059 0.463 0.431 rg 59.00 224.59 4.40 4.40 re f Q
+q BT /F1 7.60 Tf 0.063 0.071 0.086 rg 1 0 0 1 70.00 223.79 Tm (Tasks record actual start time, completion time, and duration separately from the scheduled slot while preserving) Tj ET Q
+q BT /F1 7.60 Tf 0.063 0.071 0.086 rg 1 0 0 1 70.00 213.99 Tm (the planned schedule.) Tj ET Q
+q 0.059 0.463 0.431 rg 59.00 202.19 4.40 4.40 re f Q
+q BT /F1 7.60 Tf 0.063 0.071 0.086 rg 1 0 0 1 70.00 201.39 Tm (Finished early offers two choices: Fully Completed awards 100% of available points; Stopped Early awards Max) Tj ET Q
+q BT /F1 7.60 Tf 0.063 0.071 0.086 rg 1 0 0 1 70.00 191.59 Tm (Points x \(Actual / Scheduled\).) Tj ET Q
+q 0.059 0.463 0.431 rg 59.00 179.79 4.40 4.40 re f Q
+q BT /F1 7.60 Tf 0.063 0.071 0.086 rg 1 0 0 1 70.00 178.99 Tm (Day % equals the average of started blocks. Month % equals the average of tracked days from your first tracked) Tj ET Q
+q BT /F1 7.60 Tf 0.063 0.071 0.086 rg 1 0 0 1 70.00 169.19 Tm (date onward. All rates are editable under Settings > Customize Points & Rules.) Tj ET Q
+endstream
+endobj
+8 0 obj
+<< /Length 11128 >>
+stream
+q 0.965 0.965 0.957 rg 0.00 0.00 595.28 841.89 re f Q
+q 0.059 0.463 0.431 rg 0.00 837.39 150.00 4.50 re f Q
+q 0.067 0.094 0.082 rg 150.00 837.39 445.28 4.50 re f Q
+q BT /F4 8.00 Tf 0.059 0.463 0.431 rg 1 0 0 1 42.00 813.89 Tm (LUMA RULEBOOK) Tj ET Q
+q BT /F4 7.50 Tf 0.396 0.416 0.447 rg 1 0 0 1 413.31 813.89 Tm (LIVE SYSTEM MANUAL   |   v1.0.0) Tj ET Q
+q 0.60 w 0.855 0.855 0.835 RG 42.00 804.89 m 553.28 804.89 l S Q
+q 0.60 w 0.855 0.855 0.835 RG 42.00 36.00 m 553.28 36.00 l S Q
+q BT /F1 7.20 Tf 0.396 0.416 0.447 rg 1 0 0 1 42.00 22.00 Tm (LUMA  |  io.github.impostor343.luma  |  Offline-First Personal Ecosystem) Tj ET Q
+q BT /F2 7.50 Tf 0.067 0.094 0.082 rg 1 0 0 1 525.44 22.00 Tm (Page 4) Tj ET Q
+q 0.067 0.094 0.082 rg 50.00 753.89 m 545.28 753.89 l 549.70 753.89 553.28 757.47 553.28 761.89 c 553.28 783.89 l 553.28 788.31 549.70 791.89 545.28 791.89 c 50.00 791.89 l 45.58 791.89 42.00 788.31 42.00 783.89 c 42.00 761.89 l 42.00 757.47 45.58 753.89 50.00 753.89 c h f Q
+q 0.059 0.463 0.431 rg 45.00 753.89 m 45.00 753.89 l 46.66 753.89 48.00 755.23 48.00 756.89 c 48.00 788.89 l 48.00 790.55 46.66 791.89 45.00 791.89 c 45.00 791.89 l 43.34 791.89 42.00 790.55 42.00 788.89 c 42.00 756.89 l 42.00 755.23 43.34 753.89 45.00 753.89 c h f Q
+q BT /F2 12.50 Tf 1.000 1.000 1.000 rg 1 0 0 1 60.00 774.89 Tm (CHAPTERS 04 - 06) Tj ET Q
+q BT /F1 8.00 Tf 0.760 0.800 0.780 rg 1 0 0 1 60.00 761.89 Tm (LUMA Rules & Rulebook  |  Continued) Tj ET Q
+q 1.000 1.000 1.000 rg 0.80 w 0.855 0.855 0.835 RG 52.00 565.29 m 543.28 565.29 l 548.80 565.29 553.28 569.77 553.28 575.29 c 553.28 732.89 l 553.28 738.41 548.80 742.89 543.28 742.89 c 52.00 742.89 l 46.48 742.89 42.00 738.41 42.00 732.89 c 42.00 575.29 l 42.00 569.77 46.48 565.29 52.00 565.29 c h B Q
+q 0.882 0.953 0.945 rg 62.00 704.89 m 78.00 704.89 l 81.31 704.89 84.00 707.58 84.00 710.89 c 84.00 722.89 l 84.00 726.20 81.31 728.89 78.00 728.89 c 62.00 728.89 l 58.69 728.89 56.00 726.20 56.00 722.89 c 56.00 710.89 l 56.00 707.58 58.69 704.89 62.00 704.89 c h f Q
+q BT /F4 9.00 Tf 0.059 0.463 0.431 rg 1 0 0 1 64.58 713.39 Tm (04) Tj ET Q
+q 0.918 0.922 0.980 rg 489.28 710.89 m 535.28 710.89 l 537.49 710.89 539.28 712.68 539.28 714.89 c 539.28 722.89 l 539.28 725.10 537.49 726.89 535.28 726.89 c 489.28 726.89 l 487.07 726.89 485.28 725.10 485.28 722.89 c 485.28 714.89 l 485.28 712.68 487.07 710.89 489.28 710.89 c h f Q
+q BT /F4 6.60 Tf 0.290 0.306 0.690 rg 1 0 0 1 496.39 716.39 Tm (35% / 8H) Tj ET Q
+q BT /F2 11.00 Tf 0.067 0.094 0.082 rg 1 0 0 1 94.00 716.89 Tm (Sleep Mode & 35% Head-Start Rule) Tj ET Q
+q BT /F1 7.90 Tf 0.396 0.416 0.447 rg 1 0 0 1 94.00 706.39 Tm (Protecting healthy rest without gaming productivity scores.) Tj ET Q
+q 0.929 0.929 0.918 rg 0.55 w 0.855 0.855 0.835 RG 63.00 645.49 m 532.28 645.49 l 536.15 645.49 539.28 648.62 539.28 652.49 c 539.28 685.09 l 539.28 688.96 536.15 692.09 532.28 692.09 c 63.00 692.09 l 59.13 692.09 56.00 688.96 56.00 685.09 c 56.00 652.49 l 56.00 648.62 59.13 645.49 63.00 645.49 c h B Q
+q BT /F1 7.50 Tf 0.396 0.416 0.447 rg 1 0 0 1 66.00 679.59 Tm (Block Head-Start) Tj ET Q
+q BT /F4 7.50 Tf 0.067 0.094 0.082 rg 1 0 0 1 420.92 679.59 Tm (35% of slept block share) Tj ET Q
+q BT /F1 7.50 Tf 0.396 0.416 0.447 rg 1 0 0 1 66.00 667.39 Tm (Healthy Sleep Limit) Tj ET Q
+q BT /F4 7.50 Tf 0.067 0.094 0.082 rg 1 0 0 1 434.46 667.39 Tm (8 hours \(480 minutes\)) Tj ET Q
+q BT /F1 7.50 Tf 0.396 0.416 0.447 rg 1 0 0 1 66.00 655.19 Tm (Oversleep Penalty \(> 8h\)) Tj ET Q
+q BT /F4 7.50 Tf 0.067 0.094 0.082 rg 1 0 0 1 443.50 655.19 Tm (-2 pts/hr \(default\)) Tj ET Q
+q 0.059 0.463 0.431 rg 59.00 635.79 4.40 4.40 re f Q
+q BT /F1 7.60 Tf 0.063 0.071 0.086 rg 1 0 0 1 70.00 634.99 Tm (While Sleep Mode is active, the theme switches to Dark, blank-hour waking penalties pause, and the mascot shows) Tj ET Q
+q BT /F1 7.60 Tf 0.063 0.071 0.086 rg 1 0 0 1 70.00 625.19 Tm (Sleepy.) Tj ET Q
+q 0.059 0.463 0.431 rg 59.00 613.39 4.40 4.40 re f Q
+q BT /F1 7.60 Tf 0.063 0.071 0.086 rg 1 0 0 1 70.00 612.59 Tm (Each hour of sleep inside a 3-hour block grants a proportional 35% head-start \(sleeping the full 3 hours grants) Tj ET Q
+q BT /F1 7.60 Tf 0.063 0.071 0.086 rg 1 0 0 1 70.00 602.79 Tm (35 pts for that block\).) Tj ET Q
+q 0.059 0.463 0.431 rg 59.00 590.99 4.40 4.40 re f Q
+q BT /F1 7.60 Tf 0.063 0.071 0.086 rg 1 0 0 1 70.00 590.19 Tm (Sleep Mode can only be ended using the Wake Up button on Home. Sleeping past 8 hours turns the mascot Angry) Tj ET Q
+q BT /F1 7.60 Tf 0.063 0.071 0.086 rg 1 0 0 1 70.00 580.39 Tm (and deducts the oversleep rate per extra hour.) Tj ET Q
+q 1.000 1.000 1.000 rg 0.80 w 0.855 0.855 0.835 RG 52.00 365.99 m 543.28 365.99 l 548.80 365.99 553.28 370.47 553.28 375.99 c 553.28 545.79 l 553.28 551.31 548.80 555.79 543.28 555.79 c 52.00 555.79 l 46.48 555.79 42.00 551.31 42.00 545.79 c 42.00 375.99 l 42.00 370.47 46.48 365.99 52.00 365.99 c h B Q
+q 0.882 0.953 0.945 rg 62.00 517.79 m 78.00 517.79 l 81.31 517.79 84.00 520.48 84.00 523.79 c 84.00 535.79 l 84.00 539.10 81.31 541.79 78.00 541.79 c 62.00 541.79 l 58.69 541.79 56.00 539.10 56.00 535.79 c 56.00 523.79 l 56.00 520.48 58.69 517.79 62.00 517.79 c h f Q
+q BT /F4 9.00 Tf 0.059 0.463 0.431 rg 1 0 0 1 64.58 526.29 Tm (05) Tj ET Q
+q 0.988 0.945 0.875 rg 489.28 523.79 m 535.28 523.79 l 537.49 523.79 539.28 525.58 539.28 527.79 c 539.28 535.79 l 539.28 538.00 537.49 539.79 535.28 539.79 c 489.28 539.79 l 487.07 539.79 485.28 538.00 485.28 535.79 c 485.28 527.79 l 485.28 525.58 487.07 523.79 489.28 523.79 c h f Q
+q BT /F4 6.60 Tf 0.706 0.412 0.055 rg 1 0 0 1 494.40 529.29 Tm (FREESTYLE) Tj ET Q
+q BT /F2 11.00 Tf 0.067 0.094 0.082 rg 1 0 0 1 94.00 529.79 Tm (Freestyle Mode & Unplanned Splits) Tj ET Q
+q BT /F1 7.90 Tf 0.396 0.416 0.447 rg 1 0 0 1 94.00 519.29 Tm (Tracking spontaneous study, personal work, or wasted time without pre-scheduling.) Tj ET Q
+q 0.929 0.929 0.918 rg 0.55 w 0.855 0.855 0.835 RG 63.00 446.19 m 532.28 446.19 l 536.15 446.19 539.28 449.32 539.28 453.19 c 539.28 497.99 l 539.28 501.86 536.15 504.99 532.28 504.99 c 63.00 504.99 l 59.13 504.99 56.00 501.86 56.00 497.99 c 56.00 453.19 l 56.00 449.32 59.13 446.19 63.00 446.19 c h B Q
+q BT /F1 7.50 Tf 0.396 0.416 0.447 rg 1 0 0 1 66.00 492.49 Tm (Learning / Reading / Personal) Tj ET Q
+q BT /F4 7.50 Tf 0.067 0.094 0.082 rg 1 0 0 1 484.13 492.49 Tm (+30 pts/hr) Tj ET Q
+q BT /F1 7.50 Tf 0.396 0.416 0.447 rg 1 0 0 1 66.00 480.29 Tm (Custom \(Unplanned\)) Tj ET Q
+q BT /F4 7.50 Tf 0.067 0.094 0.082 rg 1 0 0 1 484.13 480.29 Tm (+10 pts/hr) Tj ET Q
+q BT /F1 7.50 Tf 0.396 0.416 0.447 rg 1 0 0 1 66.00 468.09 Tm (Movies / Series \(Unplanned\)) Tj ET Q
+q BT /F4 7.50 Tf 0.067 0.094 0.082 rg 1 0 0 1 488.64 468.09 Tm (-5 pts/hr) Tj ET Q
+q BT /F1 7.50 Tf 0.396 0.416 0.447 rg 1 0 0 1 66.00 455.89 Tm (Social / Doomscroll / Idle) Tj ET Q
+q BT /F4 7.50 Tf 0.067 0.094 0.082 rg 1 0 0 1 484.13 455.89 Tm (-10 pts/hr) Tj ET Q
+q 0.059 0.463 0.431 rg 59.00 436.49 4.40 4.40 re f Q
+q BT /F1 7.60 Tf 0.063 0.071 0.086 rg 1 0 0 1 70.00 435.69 Tm (Start the Freestyle stopwatch on Home when working off-schedule. Pause freezes elapsed time and suspends) Tj ET Q
+q BT /F1 7.60 Tf 0.063 0.071 0.086 rg 1 0 0 1 70.00 425.89 Tm (hourly check-ins.) Tj ET Q
+q 0.059 0.463 0.431 rg 59.00 414.09 4.40 4.40 re f Q
+q BT /F1 7.60 Tf 0.063 0.071 0.086 rg 1 0 0 1 70.00 413.29 Tm (Stopping Freestyle lets you split the session across multiple categories \(e.g., 40m Learning + 20m Social Media\)) Tj ET Q
+q BT /F1 7.60 Tf 0.063 0.071 0.086 rg 1 0 0 1 70.00 403.49 Tm (recorded sequentially from session start.) Tj ET Q
+q 0.059 0.463 0.431 rg 59.00 391.69 4.40 4.40 re f Q
+q BT /F1 7.60 Tf 0.063 0.071 0.086 rg 1 0 0 1 70.00 390.89 Tm (Planned movies/series earn +10 pts/hr \(intentional leisure\), whereas unplanned freestyle movies/series default) Tj ET Q
+q BT /F1 7.60 Tf 0.063 0.071 0.086 rg 1 0 0 1 70.00 381.09 Tm (to -5 pts/hr to discourage procrastination.) Tj ET Q
+q 1.000 1.000 1.000 rg 0.80 w 0.855 0.855 0.835 RG 52.00 169.09 m 543.28 169.09 l 548.80 169.09 553.28 173.57 553.28 179.09 c 553.28 346.49 l 553.28 352.01 548.80 356.49 543.28 356.49 c 52.00 356.49 l 46.48 356.49 42.00 352.01 42.00 346.49 c 42.00 179.09 l 42.00 173.57 46.48 169.09 52.00 169.09 c h B Q
+q 0.882 0.953 0.945 rg 62.00 318.49 m 78.00 318.49 l 81.31 318.49 84.00 321.18 84.00 324.49 c 84.00 336.49 l 84.00 339.80 81.31 342.49 78.00 342.49 c 62.00 342.49 l 58.69 342.49 56.00 339.80 56.00 336.49 c 56.00 324.49 l 56.00 321.18 58.69 318.49 62.00 318.49 c h f Q
+q BT /F4 9.00 Tf 0.059 0.463 0.431 rg 1 0 0 1 64.58 326.99 Tm (06) Tj ET Q
+q 0.882 0.953 0.945 rg 489.28 324.49 m 535.28 324.49 l 537.49 324.49 539.28 326.28 539.28 328.49 c 539.28 336.49 l 539.28 338.70 537.49 340.49 535.28 340.49 c 489.28 340.49 l 487.07 340.49 485.28 338.70 485.28 336.49 c 485.28 328.49 l 485.28 326.28 487.07 324.49 489.28 324.49 c h f Q
+q BT /F4 6.60 Tf 0.059 0.463 0.431 rg 1 0 0 1 504.33 329.99 Tm (MOOD) Tj ET Q
+q BT /F2 11.00 Tf 0.067 0.094 0.082 rg 1 0 0 1 94.00 330.49 Tm (Mascot Mood Engine & Expressions) Tj ET Q
+q BT /F1 7.90 Tf 0.396 0.416 0.447 rg 1 0 0 1 94.00 319.99 Tm (How LUMA selects your companion's face from live productivity, sleep, exams, and) Tj ET Q
+q BT /F1 7.90 Tf 0.396 0.416 0.447 rg 1 0 0 1 94.00 310.19 Tm (deadlines.) Tj ET Q
+q 0.929 0.929 0.918 rg 0.55 w 0.855 0.855 0.835 RG 63.00 249.29 m 532.28 249.29 l 536.15 249.29 539.28 252.42 539.28 256.29 c 539.28 288.89 l 539.28 292.76 536.15 295.89 532.28 295.89 c 63.00 295.89 l 59.13 295.89 56.00 292.76 56.00 288.89 c 56.00 256.29 l 56.00 252.42 59.13 249.29 63.00 249.29 c h B Q
+q BT /F1 7.50 Tf 0.396 0.416 0.447 rg 1 0 0 1 66.00 283.39 Tm (Celebrating / Happy) Tj ET Q
+q BT /F4 7.50 Tf 0.067 0.094 0.082 rg 1 0 0 1 461.55 283.39 Tm (>= 85% / >= 70%) Tj ET Q
+q BT /F1 7.50 Tf 0.396 0.416 0.447 rg 1 0 0 1 66.00 271.19 Tm (Neutral / Sad / Crying) Tj ET Q
+q BT /F4 7.50 Tf 0.067 0.094 0.082 rg 1 0 0 1 425.43 271.19 Tm (>= 55% / >= 35% / < 35%) Tj ET Q
+q BT /F1 7.50 Tf 0.396 0.416 0.447 rg 1 0 0 1 66.00 258.99 Tm (Exam Panic Rule) Tj ET Q
+q BT /F4 7.50 Tf 0.067 0.094 0.082 rg 1 0 0 1 452.52 258.99 Tm (<= 3 days & < 60%) Tj ET Q
+q 0.059 0.463 0.431 rg 59.00 239.59 4.40 4.40 re f Q
+q BT /F1 7.60 Tf 0.063 0.071 0.086 rg 1 0 0 1 70.00 238.79 Tm (When Auto Expression is ON, LUMA combines Day % and Month % equally: combined = round\(\(day% + month%\) /) Tj ET Q
+q BT /F1 7.60 Tf 0.063 0.071 0.086 rg 1 0 0 1 70.00 228.99 Tm (2\).) Tj ET Q
+q 0.059 0.463 0.431 rg 59.00 217.19 4.40 4.40 re f Q
+q BT /F1 7.60 Tf 0.063 0.071 0.086 rg 1 0 0 1 70.00 216.39 Tm (Priority overrides run before percentage bands: Active Sleep \(< 8h Sleepy, >= 8h Angry\), then Exam Day Active) Tj ET Q
+q BT /F1 7.60 Tf 0.063 0.071 0.086 rg 1 0 0 1 70.00 206.59 Tm (\(Panicked until the exam ends\).) Tj ET Q
+q 0.059 0.463 0.431 rg 59.00 194.79 4.40 4.40 re f Q
+q BT /F1 7.60 Tf 0.063 0.071 0.086 rg 1 0 0 1 70.00 193.99 Tm (If 2 or more deadlines are overdue, Celebrate/Happy/Neutral drops to Sad. If an exam is within 3 days and) Tj ET Q
+q BT /F1 7.60 Tf 0.063 0.071 0.086 rg 1 0 0 1 70.00 184.19 Tm (combined score < 60%, the mascot turns Panicked.) Tj ET Q
+endstream
+endobj
+9 0 obj
+<< /Length 10967 >>
+stream
+q 0.965 0.965 0.957 rg 0.00 0.00 595.28 841.89 re f Q
+q 0.059 0.463 0.431 rg 0.00 837.39 150.00 4.50 re f Q
+q 0.067 0.094 0.082 rg 150.00 837.39 445.28 4.50 re f Q
+q BT /F4 8.00 Tf 0.059 0.463 0.431 rg 1 0 0 1 42.00 813.89 Tm (LUMA RULEBOOK) Tj ET Q
+q BT /F4 7.50 Tf 0.396 0.416 0.447 rg 1 0 0 1 413.31 813.89 Tm (LIVE SYSTEM MANUAL   |   v1.0.0) Tj ET Q
+q 0.60 w 0.855 0.855 0.835 RG 42.00 804.89 m 553.28 804.89 l S Q
+q 0.60 w 0.855 0.855 0.835 RG 42.00 36.00 m 553.28 36.00 l S Q
+q BT /F1 7.20 Tf 0.396 0.416 0.447 rg 1 0 0 1 42.00 22.00 Tm (LUMA  |  io.github.impostor343.luma  |  Offline-First Personal Ecosystem) Tj ET Q
+q BT /F2 7.50 Tf 0.067 0.094 0.082 rg 1 0 0 1 525.44 22.00 Tm (Page 5) Tj ET Q
+q 0.067 0.094 0.082 rg 50.00 753.89 m 545.28 753.89 l 549.70 753.89 553.28 757.47 553.28 761.89 c 553.28 783.89 l 553.28 788.31 549.70 791.89 545.28 791.89 c 50.00 791.89 l 45.58 791.89 42.00 788.31 42.00 783.89 c 42.00 761.89 l 42.00 757.47 45.58 753.89 50.00 753.89 c h f Q
+q 0.059 0.463 0.431 rg 45.00 753.89 m 45.00 753.89 l 46.66 753.89 48.00 755.23 48.00 756.89 c 48.00 788.89 l 48.00 790.55 46.66 791.89 45.00 791.89 c 45.00 791.89 l 43.34 791.89 42.00 790.55 42.00 788.89 c 42.00 756.89 l 42.00 755.23 43.34 753.89 45.00 753.89 c h f Q
+q BT /F2 12.50 Tf 1.000 1.000 1.000 rg 1 0 0 1 60.00 774.89 Tm (CHAPTERS 07 - 09) Tj ET Q
+q BT /F1 8.00 Tf 0.760 0.800 0.780 rg 1 0 0 1 60.00 761.89 Tm (LUMA Rules & Rulebook  |  Continued) Tj ET Q
+q 1.000 1.000 1.000 rg 0.80 w 0.855 0.855 0.835 RG 52.00 565.29 m 543.28 565.29 l 548.80 565.29 553.28 569.77 553.28 575.29 c 553.28 732.89 l 553.28 738.41 548.80 742.89 543.28 742.89 c 52.00 742.89 l 46.48 742.89 42.00 738.41 42.00 732.89 c 42.00 575.29 l 42.00 569.77 46.48 565.29 52.00 565.29 c h B Q
+q 0.882 0.953 0.945 rg 62.00 704.89 m 78.00 704.89 l 81.31 704.89 84.00 707.58 84.00 710.89 c 84.00 722.89 l 84.00 726.20 81.31 728.89 78.00 728.89 c 62.00 728.89 l 58.69 728.89 56.00 726.20 56.00 722.89 c 56.00 710.89 l 56.00 707.58 58.69 704.89 62.00 704.89 c h f Q
+q BT /F4 9.00 Tf 0.059 0.463 0.431 rg 1 0 0 1 64.58 713.39 Tm (07) Tj ET Q
+q 0.918 0.922 0.980 rg 489.28 710.89 m 535.28 710.89 l 537.49 710.89 539.28 712.68 539.28 714.89 c 539.28 722.89 l 539.28 725.10 537.49 726.89 535.28 726.89 c 489.28 726.89 l 487.07 726.89 485.28 725.10 485.28 722.89 c 485.28 714.89 l 485.28 712.68 487.07 710.89 489.28 710.89 c h f Q
+q BT /F4 6.60 Tf 0.290 0.306 0.690 rg 1 0 0 1 494.40 716.39 Tm (UI & TABS) Tj ET Q
+q BT /F2 11.00 Tf 0.067 0.094 0.082 rg 1 0 0 1 94.00 716.89 Tm (Calendar Views, Tabs & Navigation) Tj ET Q
+q BT /F1 7.90 Tf 0.396 0.416 0.447 rg 1 0 0 1 94.00 706.39 Tm (Month grid, weekly columns, drag-to-schedule day timeline, and color-coded) Tj ET Q
+q BT /F1 7.90 Tf 0.396 0.416 0.447 rg 1 0 0 1 94.00 696.59 Tm (navigation.) Tj ET Q
+q 0.929 0.929 0.918 rg 0.55 w 0.855 0.855 0.835 RG 63.00 635.69 m 532.28 635.69 l 536.15 635.69 539.28 638.82 539.28 642.69 c 539.28 675.29 l 539.28 679.16 536.15 682.29 532.28 682.29 c 63.00 682.29 l 59.13 682.29 56.00 679.16 56.00 675.29 c 56.00 642.69 l 56.00 638.82 59.13 635.69 63.00 635.69 c h B Q
+q BT /F1 7.50 Tf 0.396 0.416 0.447 rg 1 0 0 1 66.00 669.79 Tm (Clock Formats) Tj ET Q
+q BT /F4 7.50 Tf 0.067 0.094 0.082 rg 1 0 0 1 448.01 669.79 Tm (12-hour or 24-hour) Tj ET Q
+q BT /F1 7.50 Tf 0.396 0.416 0.447 rg 1 0 0 1 66.00 657.59 Tm (Week Start Option) Tj ET Q
+q BT /F4 7.50 Tf 0.067 0.094 0.082 rg 1 0 0 1 457.04 657.59 Tm (Monday or Sunday) Tj ET Q
+q BT /F1 7.50 Tf 0.396 0.416 0.447 rg 1 0 0 1 66.00 645.39 Tm (Subject Icon Library) Tj ET Q
+q BT /F4 7.50 Tf 0.067 0.094 0.082 rg 1 0 0 1 411.89 645.39 Tm (53 unique Material vectors) Tj ET Q
+q 0.059 0.463 0.431 rg 59.00 625.99 4.40 4.40 re f Q
+q BT /F1 7.60 Tf 0.063 0.071 0.086 rg 1 0 0 1 70.00 625.19 Tm (Every bottom navigation tab features a dedicated accent colour and task-specific icon for rapid visual orientation) Tj ET Q
+q BT /F1 7.60 Tf 0.063 0.071 0.086 rg 1 0 0 1 70.00 615.39 Tm (across Home, Calendar, College, Reviews, Gallery, and Settings.) Tj ET Q
+q 0.059 0.463 0.431 rg 59.00 603.59 4.40 4.40 re f Q
+q BT /F1 7.60 Tf 0.063 0.071 0.086 rg 1 0 0 1 70.00 602.79 Tm (Every diary entry automatically links to its calendar date when Diary Calendar Markers are enabled.) Tj ET Q
+q 0.059 0.463 0.431 rg 59.00 590.99 4.40 4.40 re f Q
+q BT /F1 7.60 Tf 0.063 0.071 0.086 rg 1 0 0 1 70.00 590.19 Tm (Completed items show strikethrough styling on both the in-app calendar and Android home-screen widgets.) Tj ET Q
+q BT /F1 7.60 Tf 0.063 0.071 0.086 rg 1 0 0 1 70.00 580.39 Tm (Monthly Wraps archive score and mood history.) Tj ET Q
+q 1.000 1.000 1.000 rg 0.80 w 0.855 0.855 0.835 RG 52.00 368.39 m 543.28 368.39 l 548.80 368.39 553.28 372.87 553.28 378.39 c 553.28 545.79 l 553.28 551.31 548.80 555.79 543.28 555.79 c 52.00 555.79 l 46.48 555.79 42.00 551.31 42.00 545.79 c 42.00 378.39 l 42.00 372.87 46.48 368.39 52.00 368.39 c h B Q
+q 0.882 0.953 0.945 rg 62.00 517.79 m 78.00 517.79 l 81.31 517.79 84.00 520.48 84.00 523.79 c 84.00 535.79 l 84.00 539.10 81.31 541.79 78.00 541.79 c 62.00 541.79 l 58.69 541.79 56.00 539.10 56.00 535.79 c 56.00 523.79 l 56.00 520.48 58.69 517.79 62.00 517.79 c h f Q
+q BT /F4 9.00 Tf 0.059 0.463 0.431 rg 1 0 0 1 64.58 526.29 Tm (08) Tj ET Q
+q 0.882 0.953 0.945 rg 489.28 523.79 m 535.28 523.79 l 537.49 523.79 539.28 525.58 539.28 527.79 c 539.28 535.79 l 539.28 538.00 537.49 539.79 535.28 539.79 c 489.28 539.79 l 487.07 539.79 485.28 538.00 485.28 535.79 c 485.28 527.79 l 485.28 525.58 487.07 523.79 489.28 523.79 c h f Q
+q BT /F4 6.60 Tf 0.059 0.463 0.431 rg 1 0 0 1 494.40 529.29 Tm (CUSTOMIZE) Tj ET Q
+q BT /F2 11.00 Tf 0.067 0.094 0.082 rg 1 0 0 1 94.00 529.79 Tm (Categories, Custom Labels & Colours) Tj ET Q
+q BT /F1 7.90 Tf 0.396 0.416 0.447 rg 1 0 0 1 94.00 519.29 Tm (Organizing tasks across Main Categories, custom display names, quotes, and colour) Tj ET Q
+q BT /F1 7.90 Tf 0.396 0.416 0.447 rg 1 0 0 1 94.00 509.49 Tm (palettes.) Tj ET Q
+q 0.929 0.929 0.918 rg 0.55 w 0.855 0.855 0.835 RG 63.00 448.59 m 532.28 448.59 l 536.15 448.59 539.28 451.72 539.28 455.59 c 539.28 488.19 l 539.28 492.06 536.15 495.19 532.28 495.19 c 63.00 495.19 l 59.13 495.19 56.00 492.06 56.00 488.19 c 56.00 455.59 l 56.00 451.72 59.13 448.59 63.00 448.59 c h B Q
+q BT /F1 7.50 Tf 0.396 0.416 0.447 rg 1 0 0 1 66.00 482.69 Tm (Default Event Categories) Tj ET Q
+q BT /F4 7.50 Tf 0.067 0.094 0.082 rg 1 0 0 1 452.52 482.69 Tm (12 built-in types) Tj ET Q
+q BT /F1 7.50 Tf 0.396 0.416 0.447 rg 1 0 0 1 66.00 470.49 Tm (Theme Accent Presets) Tj ET Q
+q BT /F4 7.50 Tf 0.067 0.094 0.082 rg 1 0 0 1 448.01 470.49 Tm (8 curated palettes) Tj ET Q
+q BT /F1 7.50 Tf 0.396 0.416 0.447 rg 1 0 0 1 66.00 458.29 Tm (Appearance Modes) Tj ET Q
+q BT /F4 7.50 Tf 0.067 0.094 0.082 rg 1 0 0 1 407.38 458.29 Tm (Porcelain Light / OLED Dark) Tj ET Q
+q 0.059 0.463 0.431 rg 59.00 438.89 4.40 4.40 re f Q
+q BT /F1 7.60 Tf 0.063 0.071 0.086 rg 1 0 0 1 70.00 438.09 Tm (Events belong to College Lecture, Exam, Assignment, Personal Task, Project, Deadline, Book, Reading, Movie,) Tj ET Q
+q BT /F1 7.60 Tf 0.063 0.071 0.086 rg 1 0 0 1 70.00 428.29 Tm (Series, Diary, or Custom.) Tj ET Q
+q 0.059 0.463 0.431 rg 59.00 416.49 4.40 4.40 re f Q
+q BT /F1 7.60 Tf 0.063 0.071 0.086 rg 1 0 0 1 70.00 415.69 Tm (Custom category colours apply immediately across Calendar chips, Event cards, and all Android home-screen) Tj ET Q
+q BT /F1 7.60 Tf 0.063 0.071 0.086 rg 1 0 0 1 70.00 405.89 Tm (widgets.) Tj ET Q
+q 0.059 0.463 0.431 rg 59.00 394.09 4.40 4.40 re f Q
+q BT /F1 7.60 Tf 0.063 0.071 0.086 rg 1 0 0 1 70.00 393.29 Tm (Category display names can be renamed inside Settings > Customize \(protected by Luma PIN + Power PIN\)) Tj ET Q
+q BT /F1 7.60 Tf 0.063 0.071 0.086 rg 1 0 0 1 70.00 383.49 Tm (without altering underlying database keys.) Tj ET Q
+q 1.000 1.000 1.000 rg 0.80 w 0.855 0.855 0.835 RG 52.00 181.29 m 543.28 181.29 l 548.80 181.29 553.28 185.77 553.28 191.29 c 553.28 348.89 l 553.28 354.41 548.80 358.89 543.28 358.89 c 52.00 358.89 l 46.48 358.89 42.00 354.41 42.00 348.89 c 42.00 191.29 l 42.00 185.77 46.48 181.29 52.00 181.29 c h B Q
+q 0.882 0.953 0.945 rg 62.00 320.89 m 78.00 320.89 l 81.31 320.89 84.00 323.58 84.00 326.89 c 84.00 338.89 l 84.00 342.20 81.31 344.89 78.00 344.89 c 62.00 344.89 l 58.69 344.89 56.00 342.20 56.00 338.89 c 56.00 326.89 l 56.00 323.58 58.69 320.89 62.00 320.89 c h f Q
+q BT /F4 9.00 Tf 0.059 0.463 0.431 rg 1 0 0 1 64.58 329.39 Tm (09) Tj ET Q
+q 0.882 0.953 0.945 rg 487.55 326.89 m 535.28 326.89 l 537.49 326.89 539.28 328.68 539.28 330.89 c 539.28 338.89 l 539.28 341.10 537.49 342.89 535.28 342.89 c 487.55 342.89 l 485.34 342.89 483.55 341.10 483.55 338.89 c 483.55 330.89 l 483.55 328.68 485.34 326.89 487.55 326.89 c h f Q
+q BT /F4 6.60 Tf 0.059 0.463 0.431 rg 1 0 0 1 491.55 332.39 Tm (ATTENDANCE) Tj ET Q
+q BT /F2 11.00 Tf 0.067 0.094 0.082 rg 1 0 0 1 94.00 332.89 Tm (College Timetable & Attendance Rules) Tj ET Q
+q BT /F1 7.90 Tf 0.396 0.416 0.447 rg 1 0 0 1 94.00 322.39 Tm (Subject-wise attendance percentage, safe skip count, and recovery lecture formulas.) Tj ET Q
+q 0.929 0.929 0.918 rg 0.55 w 0.855 0.855 0.835 RG 63.00 261.49 m 532.28 261.49 l 536.15 261.49 539.28 264.62 539.28 268.49 c 539.28 301.09 l 539.28 304.96 536.15 308.09 532.28 308.09 c 63.00 308.09 l 59.13 308.09 56.00 304.96 56.00 301.09 c 56.00 268.49 l 56.00 264.62 59.13 261.49 63.00 261.49 c h B Q
+q BT /F1 7.50 Tf 0.396 0.416 0.447 rg 1 0 0 1 66.00 295.59 Tm (Default Target) Tj ET Q
+q BT /F4 7.50 Tf 0.067 0.094 0.082 rg 1 0 0 1 407.38 295.59 Tm (75% \(editable per semester\)) Tj ET Q
+q BT /F1 7.50 Tf 0.396 0.416 0.447 rg 1 0 0 1 66.00 283.39 Tm (Counted Statuses) Tj ET Q
+q BT /F4 7.50 Tf 0.067 0.094 0.082 rg 1 0 0 1 429.95 283.39 Tm (ATTENDED & ABSENT only) Tj ET Q
+q BT /F1 7.50 Tf 0.396 0.416 0.447 rg 1 0 0 1 66.00 271.19 Tm (Excluded Statuses) Tj ET Q
+q BT /F4 7.50 Tf 0.067 0.094 0.082 rg 1 0 0 1 443.50 271.19 Tm (CANCELLED & HOLIDAY) Tj ET Q
+q 0.059 0.463 0.431 rg 59.00 251.79 4.40 4.40 re f Q
+q BT /F1 7.60 Tf 0.063 0.071 0.086 rg 1 0 0 1 70.00 250.99 Tm (Conducted lectures count only ATTENDED and ABSENT entries; CANCELLED and HOLIDAY classes are excluded) Tj ET Q
+q BT /F1 7.60 Tf 0.063 0.071 0.086 rg 1 0 0 1 70.00 241.19 Tm (from the denominator.) Tj ET Q
+q 0.059 0.463 0.431 rg 59.00 229.39 4.40 4.40 re f Q
+q BT /F1 7.60 Tf 0.063 0.071 0.086 rg 1 0 0 1 70.00 228.59 Tm (At or above target %, LUMA calculates the maximum consecutive lectures you can safely skip without dropping) Tj ET Q
+q BT /F1 7.60 Tf 0.063 0.071 0.086 rg 1 0 0 1 70.00 218.79 Tm (below target.) Tj ET Q
+q 0.059 0.463 0.431 rg 59.00 206.99 4.40 4.40 re f Q
+q BT /F1 7.60 Tf 0.063 0.071 0.086 rg 1 0 0 1 70.00 206.19 Tm (Below target %, LUMA calculates the exact consecutive lectures needed to recover back to target. The Next Up) Tj ET Q
+q BT /F1 7.60 Tf 0.063 0.071 0.086 rg 1 0 0 1 70.00 196.39 Tm (widget displays attendance for lectures only - never exams.) Tj ET Q
+endstream
+endobj
+10 0 obj
+<< /Length 11065 >>
+stream
+q 0.965 0.965 0.957 rg 0.00 0.00 595.28 841.89 re f Q
+q 0.059 0.463 0.431 rg 0.00 837.39 150.00 4.50 re f Q
+q 0.067 0.094 0.082 rg 150.00 837.39 445.28 4.50 re f Q
+q BT /F4 8.00 Tf 0.059 0.463 0.431 rg 1 0 0 1 42.00 813.89 Tm (LUMA RULEBOOK) Tj ET Q
+q BT /F4 7.50 Tf 0.396 0.416 0.447 rg 1 0 0 1 413.31 813.89 Tm (LIVE SYSTEM MANUAL   |   v1.0.0) Tj ET Q
+q 0.60 w 0.855 0.855 0.835 RG 42.00 804.89 m 553.28 804.89 l S Q
+q 0.60 w 0.855 0.855 0.835 RG 42.00 36.00 m 553.28 36.00 l S Q
+q BT /F1 7.20 Tf 0.396 0.416 0.447 rg 1 0 0 1 42.00 22.00 Tm (LUMA  |  io.github.impostor343.luma  |  Offline-First Personal Ecosystem) Tj ET Q
+q BT /F2 7.50 Tf 0.067 0.094 0.082 rg 1 0 0 1 525.44 22.00 Tm (Page 6) Tj ET Q
+q 0.067 0.094 0.082 rg 50.00 753.89 m 545.28 753.89 l 549.70 753.89 553.28 757.47 553.28 761.89 c 553.28 783.89 l 553.28 788.31 549.70 791.89 545.28 791.89 c 50.00 791.89 l 45.58 791.89 42.00 788.31 42.00 783.89 c 42.00 761.89 l 42.00 757.47 45.58 753.89 50.00 753.89 c h f Q
+q 0.059 0.463 0.431 rg 45.00 753.89 m 45.00 753.89 l 46.66 753.89 48.00 755.23 48.00 756.89 c 48.00 788.89 l 48.00 790.55 46.66 791.89 45.00 791.89 c 45.00 791.89 l 43.34 791.89 42.00 790.55 42.00 788.89 c 42.00 756.89 l 42.00 755.23 43.34 753.89 45.00 753.89 c h f Q
+q BT /F2 12.50 Tf 1.000 1.000 1.000 rg 1 0 0 1 60.00 774.89 Tm (CHAPTERS 10 - 12) Tj ET Q
+q BT /F1 8.00 Tf 0.760 0.800 0.780 rg 1 0 0 1 60.00 761.89 Tm (LUMA Rules & Rulebook  |  Continued) Tj ET Q
+q 1.000 1.000 1.000 rg 0.80 w 0.855 0.855 0.835 RG 52.00 575.09 m 543.28 575.09 l 548.80 575.09 553.28 579.57 553.28 585.09 c 553.28 732.89 l 553.28 738.41 548.80 742.89 543.28 742.89 c 52.00 742.89 l 46.48 742.89 42.00 738.41 42.00 732.89 c 42.00 585.09 l 42.00 579.57 46.48 575.09 52.00 575.09 c h B Q
+q 0.882 0.953 0.945 rg 62.00 704.89 m 78.00 704.89 l 81.31 704.89 84.00 707.58 84.00 710.89 c 84.00 722.89 l 84.00 726.20 81.31 728.89 78.00 728.89 c 62.00 728.89 l 58.69 728.89 56.00 726.20 56.00 722.89 c 56.00 710.89 l 56.00 707.58 58.69 704.89 62.00 704.89 c h f Q
+q BT /F4 9.00 Tf 0.059 0.463 0.431 rg 1 0 0 1 64.58 713.39 Tm (10) Tj ET Q
+q 0.918 0.922 0.980 rg 489.28 710.89 m 535.28 710.89 l 537.49 710.89 539.28 712.68 539.28 714.89 c 539.28 722.89 l 539.28 725.10 537.49 726.89 535.28 726.89 c 489.28 726.89 l 487.07 726.89 485.28 725.10 485.28 722.89 c 485.28 714.89 l 485.28 712.68 487.07 710.89 489.28 710.89 c h f Q
+q BT /F4 6.60 Tf 0.290 0.306 0.690 rg 1 0 0 1 494.40 716.39 Tm (INTERNALS) Tj ET Q
+q BT /F2 11.00 Tf 0.067 0.094 0.082 rg 1 0 0 1 94.00 716.89 Tm (Internal Marks & Per-Semester Bonus Pool) Tj ET Q
+q BT /F1 7.90 Tf 0.396 0.416 0.447 rg 1 0 0 1 94.00 706.39 Tm (Independent per-semester bonus pools \(attendance + first 4 days + extra bonus\).) Tj ET Q
+q 0.929 0.929 0.918 rg 0.55 w 0.855 0.855 0.835 RG 63.00 645.49 m 532.28 645.49 l 536.15 645.49 539.28 648.62 539.28 652.49 c 539.28 685.09 l 539.28 688.96 536.15 692.09 532.28 692.09 c 63.00 692.09 l 59.13 692.09 56.00 688.96 56.00 685.09 c 56.00 652.49 l 56.00 648.62 59.13 645.49 63.00 645.49 c h B Q
+q BT /F1 7.50 Tf 0.396 0.416 0.447 rg 1 0 0 1 66.00 679.59 Tm (Internal Scale) Tj ET Q
+q BT /F4 7.50 Tf 0.067 0.094 0.082 rg 1 0 0 1 402.86 679.59 Tm (30 marks \(Mid 1 + Mid 2 / 4\)) Tj ET Q
+q BT /F1 7.50 Tf 0.396 0.416 0.447 rg 1 0 0 1 66.00 667.39 Tm (Attendance Bonus Pool) Tj ET Q
+q BT /F4 7.50 Tf 0.067 0.094 0.082 rg 1 0 0 1 470.58 667.39 Tm (0 to 15 marks) Tj ET Q
+q BT /F1 7.50 Tf 0.396 0.416 0.447 rg 1 0 0 1 66.00 655.19 Tm (First 4 Days / Extra) Tj ET Q
+q BT /F4 7.50 Tf 0.067 0.094 0.082 rg 1 0 0 1 425.43 655.19 Tm (+4 marks + manual Extra) Tj ET Q
+q 0.059 0.463 0.431 rg 59.00 635.79 4.40 4.40 re f Q
+q BT /F1 7.60 Tf 0.063 0.071 0.086 rg 1 0 0 1 70.00 634.99 Tm (Each semester keeps its own completely independent bonus pool: Attendance \(0-15\) + First 4 class days \(+4\) +) Tj ET Q
+q BT /F1 7.60 Tf 0.063 0.071 0.086 rg 1 0 0 1 70.00 625.19 Tm (direct Extra bonus marks.) Tj ET Q
+q 0.059 0.463 0.431 rg 59.00 613.39 4.40 4.40 re f Q
+q BT /F1 7.60 Tf 0.063 0.071 0.086 rg 1 0 0 1 70.00 612.59 Tm (Bonus allocation raises subjects below 26 toward 26 first \(proportionally if short\), then distributes leftovers to) Tj ET Q
+q BT /F1 7.60 Tf 0.063 0.071 0.086 rg 1 0 0 1 70.00 602.79 Tm (subjects originally above 26 \(lowest first\) up to the hard 30-mark cap.) Tj ET Q
+q 0.059 0.463 0.431 rg 59.00 590.99 4.40 4.40 re f Q
+q BT /F1 7.60 Tf 0.063 0.071 0.086 rg 1 0 0 1 70.00 590.19 Tm (Changing bonus values or subjects in one semester never affects another semester's calculations or totals.) Tj ET Q
+q 1.000 1.000 1.000 rg 0.80 w 0.855 0.855 0.835 RG 52.00 378.19 m 543.28 378.19 l 548.80 378.19 553.28 382.67 553.28 388.19 c 553.28 555.59 l 553.28 561.11 548.80 565.59 543.28 565.59 c 52.00 565.59 l 46.48 565.59 42.00 561.11 42.00 555.59 c 42.00 388.19 l 42.00 382.67 46.48 378.19 52.00 378.19 c h B Q
+q 0.882 0.953 0.945 rg 62.00 527.59 m 78.00 527.59 l 81.31 527.59 84.00 530.28 84.00 533.59 c 84.00 545.59 l 84.00 548.90 81.31 551.59 78.00 551.59 c 62.00 551.59 l 58.69 551.59 56.00 548.90 56.00 545.59 c 56.00 533.59 l 56.00 530.28 58.69 527.59 62.00 527.59 c h f Q
+q BT /F4 9.00 Tf 0.059 0.463 0.431 rg 1 0 0 1 64.58 536.09 Tm (11) Tj ET Q
+q 0.988 0.945 0.875 rg 489.28 533.59 m 535.28 533.59 l 537.49 533.59 539.28 535.38 539.28 537.59 c 539.28 545.59 l 539.28 547.80 537.49 549.59 535.28 549.59 c 489.28 549.59 l 487.07 549.59 485.28 547.80 485.28 545.59 c 485.28 537.59 l 485.28 535.38 487.07 533.59 489.28 533.59 c h f Q
+q BT /F4 6.60 Tf 0.706 0.412 0.055 rg 1 0 0 1 494.40 539.09 Tm (GTU / GPA) Tj ET Q
+q BT /F2 11.00 Tf 0.067 0.094 0.082 rg 1 0 0 1 94.00 539.59 Tm (GTU Results, Pending Grades & CGPA) Tj ET Q
+q BT /F1 7.90 Tf 0.396 0.416 0.447 rg 1 0 0 1 94.00 529.09 Tm (Semester-wise SPI, CPI, degree CGPA \(Sem 5-8\), and live current-semester grade) Tj ET Q
+q BT /F1 7.90 Tf 0.396 0.416 0.447 rg 1 0 0 1 94.00 519.29 Tm (entry.) Tj ET Q
+q 0.929 0.929 0.918 rg 0.55 w 0.855 0.855 0.835 RG 63.00 458.39 m 532.28 458.39 l 536.15 458.39 539.28 461.52 539.28 465.39 c 539.28 497.99 l 539.28 501.86 536.15 504.99 532.28 504.99 c 63.00 504.99 l 59.13 504.99 56.00 501.86 56.00 497.99 c 56.00 465.39 l 56.00 461.52 59.13 458.39 63.00 458.39 c h B Q
+q BT /F1 7.50 Tf 0.396 0.416 0.447 rg 1 0 0 1 66.00 492.49 Tm (Semester SPI) Tj ET Q
+q BT /F4 7.50 Tf 0.067 0.094 0.082 rg 1 0 0 1 393.83 492.49 Tm (Sum\(Credits x GP\) / SumCredits) Tj ET Q
+q BT /F1 7.50 Tf 0.396 0.416 0.447 rg 1 0 0 1 66.00 480.29 Tm (Degree CGPA Scope) Tj ET Q
+q BT /F4 7.50 Tf 0.067 0.094 0.082 rg 1 0 0 1 416.40 480.29 Tm (Semesters 5 to 8 weighted) Tj ET Q
+q BT /F1 7.50 Tf 0.396 0.416 0.447 rg 1 0 0 1 66.00 468.09 Tm (GTU Percentage) Tj ET Q
+q BT /F4 7.50 Tf 0.067 0.094 0.082 rg 1 0 0 1 452.52 468.09 Tm (\(CGPA - 0.5\) x 10) Tj ET Q
+q 0.059 0.463 0.431 rg 59.00 448.69 4.40 4.40 re f Q
+q BT /F1 7.60 Tf 0.063 0.071 0.086 rg 1 0 0 1 70.00 447.89 Tm (Current-semester results automatically fetch active enrolled subjects with empty pending grades so you can) Tj ET Q
+q BT /F1 7.60 Tf 0.063 0.071 0.086 rg 1 0 0 1 70.00 438.09 Tm (enter marks cleanly after official results publish.) Tj ET Q
+q 0.059 0.463 0.431 rg 59.00 426.29 4.40 4.40 re f Q
+q BT /F1 7.60 Tf 0.063 0.071 0.086 rg 1 0 0 1 70.00 425.49 Tm (Pending empty-grade subjects are safely excluded from SPI, CPI, CGPA, and backlog counts. When only pending) Tj ET Q
+q BT /F1 7.60 Tf 0.063 0.071 0.086 rg 1 0 0 1 70.00 415.69 Tm (rows exist, CGPA reads N/A; once graded and pending coexist, it marks Provisional.) Tj ET Q
+q 0.059 0.463 0.431 rg 59.00 403.89 4.40 4.40 re f Q
+q BT /F1 7.60 Tf 0.063 0.071 0.086 rg 1 0 0 1 70.00 403.09 Tm (Supports grade scale AA through FF, backlog tracking, year-wise summaries, result PDF attachment, and batch) Tj ET Q
+q BT /F1 7.60 Tf 0.063 0.071 0.086 rg 1 0 0 1 70.00 393.29 Tm (grade entry.) Tj ET Q
+q 1.000 1.000 1.000 rg 0.80 w 0.855 0.855 0.835 RG 52.00 181.29 m 543.28 181.29 l 548.80 181.29 553.28 185.77 553.28 191.29 c 553.28 358.69 l 553.28 364.21 548.80 368.69 543.28 368.69 c 52.00 368.69 l 46.48 368.69 42.00 364.21 42.00 358.69 c 42.00 191.29 l 42.00 185.77 46.48 181.29 52.00 181.29 c h B Q
+q 0.882 0.953 0.945 rg 62.00 330.69 m 78.00 330.69 l 81.31 330.69 84.00 333.38 84.00 336.69 c 84.00 348.69 l 84.00 352.00 81.31 354.69 78.00 354.69 c 62.00 354.69 l 58.69 354.69 56.00 352.00 56.00 348.69 c 56.00 336.69 l 56.00 333.38 58.69 330.69 62.00 330.69 c h f Q
+q BT /F4 9.00 Tf 0.059 0.463 0.431 rg 1 0 0 1 64.58 339.19 Tm (12) Tj ET Q
+q 0.988 0.914 0.914 rg 489.28 336.69 m 535.28 336.69 l 537.49 336.69 539.28 338.48 539.28 340.69 c 539.28 348.69 l 539.28 350.90 537.49 352.69 535.28 352.69 c 489.28 352.69 l 487.07 352.69 485.28 350.90 485.28 348.69 c 485.28 340.69 l 485.28 338.48 487.07 336.69 489.28 336.69 c h f Q
+q BT /F4 6.60 Tf 0.725 0.165 0.165 rg 1 0 0 1 500.36 342.19 Tm (ALERTS) Tj ET Q
+q BT /F2 11.00 Tf 0.067 0.094 0.082 rg 1 0 0 1 94.00 342.69 Tm (Alarms, Flash Screen & Quiet Hours) Tj ET Q
+q BT /F1 7.90 Tf 0.396 0.416 0.447 rg 1 0 0 1 94.00 332.19 Tm (Multi-reminder scheduling, full-screen flash overlays, screen-off respect, and daily) Tj ET Q
+q BT /F1 7.90 Tf 0.396 0.416 0.447 rg 1 0 0 1 94.00 322.39 Tm (digest.) Tj ET Q
+q 0.929 0.929 0.918 rg 0.55 w 0.855 0.855 0.835 RG 63.00 261.49 m 532.28 261.49 l 536.15 261.49 539.28 264.62 539.28 268.49 c 539.28 301.09 l 539.28 304.96 536.15 308.09 532.28 308.09 c 63.00 308.09 l 59.13 308.09 56.00 304.96 56.00 301.09 c 56.00 268.49 l 56.00 264.62 59.13 261.49 63.00 261.49 c h B Q
+q BT /F1 7.50 Tf 0.396 0.416 0.447 rg 1 0 0 1 66.00 295.59 Tm (Reminder Modes) Tj ET Q
+q BT /F4 7.50 Tf 0.067 0.094 0.082 rg 1 0 0 1 389.31 295.59 Tm (Tone / Read-Aloud TTS / Vibrate) Tj ET Q
+q BT /F1 7.50 Tf 0.396 0.416 0.447 rg 1 0 0 1 66.00 283.39 Tm (Overlay Support) Tj ET Q
+q BT /F4 7.50 Tf 0.067 0.094 0.082 rg 1 0 0 1 389.31 283.39 Tm (Full-screen Flash interruptions) Tj ET Q
+q BT /F1 7.50 Tf 0.396 0.416 0.447 rg 1 0 0 1 66.00 271.19 Tm (Quiet Hours) Tj ET Q
+q BT /F4 7.50 Tf 0.067 0.094 0.082 rg 1 0 0 1 420.92 271.19 Tm (Suppresses flash & sound) Tj ET Q
+q 0.059 0.463 0.431 rg 59.00 251.79 4.40 4.40 re f Q
+q BT /F1 7.60 Tf 0.063 0.071 0.086 rg 1 0 0 1 70.00 250.99 Tm (Every event supports multiple custom reminders \(before, at start, or after start\) with Tone, Read-Aloud TTS, or) Tj ET Q
+q BT /F1 7.60 Tf 0.063 0.071 0.086 rg 1 0 0 1 70.00 241.19 Tm (Vibrate-Only alarm modes.) Tj ET Q
+q 0.059 0.463 0.431 rg 59.00 229.39 4.40 4.40 re f Q
+q BT /F1 7.60 Tf 0.063 0.071 0.086 rg 1 0 0 1 70.00 228.59 Tm (Category Default Reminders automatically attach to new events in that category without modifying previously) Tj ET Q
+q BT /F1 7.60 Tf 0.063 0.071 0.086 rg 1 0 0 1 70.00 218.79 Tm (created events.) Tj ET Q
+q 0.059 0.463 0.431 rg 59.00 206.99 4.40 4.40 re f Q
+q BT /F1 7.60 Tf 0.063 0.071 0.086 rg 1 0 0 1 70.00 206.19 Tm (During Quiet Hours, intrusive flash interruptions and reminder sounds are suppressed automatically. Screen-off) Tj ET Q
+q BT /F1 7.60 Tf 0.063 0.071 0.086 rg 1 0 0 1 70.00 196.39 Tm (respect prevents unintended wake-ups.) Tj ET Q
+endstream
+endobj
+11 0 obj
+<< /Length 11811 >>
+stream
+q 0.965 0.965 0.957 rg 0.00 0.00 595.28 841.89 re f Q
+q 0.059 0.463 0.431 rg 0.00 837.39 150.00 4.50 re f Q
+q 0.067 0.094 0.082 rg 150.00 837.39 445.28 4.50 re f Q
+q BT /F4 8.00 Tf 0.059 0.463 0.431 rg 1 0 0 1 42.00 813.89 Tm (LUMA RULEBOOK) Tj ET Q
+q BT /F4 7.50 Tf 0.396 0.416 0.447 rg 1 0 0 1 413.31 813.89 Tm (LIVE SYSTEM MANUAL   |   v1.0.0) Tj ET Q
+q 0.60 w 0.855 0.855 0.835 RG 42.00 804.89 m 553.28 804.89 l S Q
+q 0.60 w 0.855 0.855 0.835 RG 42.00 36.00 m 553.28 36.00 l S Q
+q BT /F1 7.20 Tf 0.396 0.416 0.447 rg 1 0 0 1 42.00 22.00 Tm (LUMA  |  io.github.impostor343.luma  |  Offline-First Personal Ecosystem) Tj ET Q
+q BT /F2 7.50 Tf 0.067 0.094 0.082 rg 1 0 0 1 525.44 22.00 Tm (Page 7) Tj ET Q
+q 0.067 0.094 0.082 rg 50.00 753.89 m 545.28 753.89 l 549.70 753.89 553.28 757.47 553.28 761.89 c 553.28 783.89 l 553.28 788.31 549.70 791.89 545.28 791.89 c 50.00 791.89 l 45.58 791.89 42.00 788.31 42.00 783.89 c 42.00 761.89 l 42.00 757.47 45.58 753.89 50.00 753.89 c h f Q
+q 0.059 0.463 0.431 rg 45.00 753.89 m 45.00 753.89 l 46.66 753.89 48.00 755.23 48.00 756.89 c 48.00 788.89 l 48.00 790.55 46.66 791.89 45.00 791.89 c 45.00 791.89 l 43.34 791.89 42.00 790.55 42.00 788.89 c 42.00 756.89 l 42.00 755.23 43.34 753.89 45.00 753.89 c h f Q
+q BT /F2 12.50 Tf 1.000 1.000 1.000 rg 1 0 0 1 60.00 774.89 Tm (CHAPTERS 13 - 15) Tj ET Q
+q BT /F1 8.00 Tf 0.760 0.800 0.780 rg 1 0 0 1 60.00 761.89 Tm (LUMA Rules & Rulebook  |  Continued) Tj ET Q
+q 1.000 1.000 1.000 rg 0.80 w 0.855 0.855 0.835 RG 52.00 555.49 m 543.28 555.49 l 548.80 555.49 553.28 559.97 553.28 565.49 c 553.28 732.89 l 553.28 738.41 548.80 742.89 543.28 742.89 c 52.00 742.89 l 46.48 742.89 42.00 738.41 42.00 732.89 c 42.00 565.49 l 42.00 559.97 46.48 555.49 52.00 555.49 c h B Q
+q 0.882 0.953 0.945 rg 62.00 704.89 m 78.00 704.89 l 81.31 704.89 84.00 707.58 84.00 710.89 c 84.00 722.89 l 84.00 726.20 81.31 728.89 78.00 728.89 c 62.00 728.89 l 58.69 728.89 56.00 726.20 56.00 722.89 c 56.00 710.89 l 56.00 707.58 58.69 704.89 62.00 704.89 c h f Q
+q BT /F4 9.00 Tf 0.059 0.463 0.431 rg 1 0 0 1 64.58 713.39 Tm (13) Tj ET Q
+q 0.988 0.914 0.914 rg 489.28 710.89 m 535.28 710.89 l 537.49 710.89 539.28 712.68 539.28 714.89 c 539.28 722.89 l 539.28 725.10 537.49 726.89 535.28 726.89 c 489.28 726.89 l 487.07 726.89 485.28 725.10 485.28 722.89 c 485.28 714.89 l 485.28 712.68 487.07 710.89 489.28 710.89 c h f Q
+q BT /F4 6.60 Tf 0.725 0.165 0.165 rg 1 0 0 1 496.39 716.39 Tm (DUAL PIN) Tj ET Q
+q BT /F2 11.00 Tf 0.067 0.094 0.082 rg 1 0 0 1 94.00 716.89 Tm (Diary, Moods & Two-Tier Power Lock) Tj ET Q
+q BT /F1 7.90 Tf 0.396 0.416 0.447 rg 1 0 0 1 94.00 706.39 Tm (Independent Luma PIN for Diary/Reviews plus typed Power PIN for hidden entries &) Tj ET Q
+q BT /F1 7.90 Tf 0.396 0.416 0.447 rg 1 0 0 1 94.00 696.59 Tm (Customize.) Tj ET Q
+q 0.929 0.929 0.918 rg 0.55 w 0.855 0.855 0.835 RG 63.00 635.69 m 532.28 635.69 l 536.15 635.69 539.28 638.82 539.28 642.69 c 539.28 675.29 l 539.28 679.16 536.15 682.29 532.28 682.29 c 63.00 682.29 l 59.13 682.29 56.00 679.16 56.00 675.29 c 56.00 642.69 l 56.00 638.82 59.13 635.69 63.00 635.69 c h B Q
+q BT /F1 7.50 Tf 0.396 0.416 0.447 rg 1 0 0 1 66.00 669.79 Tm (Tier 1: Luma PIN) Tj ET Q
+q BT /F4 7.50 Tf 0.067 0.094 0.082 rg 1 0 0 1 393.83 669.79 Tm (Diary & Reviews \(+ Biometrics\)) Tj ET Q
+q BT /F1 7.50 Tf 0.396 0.416 0.447 rg 1 0 0 1 66.00 657.59 Tm (Tier 2: Power PIN) Tj ET Q
+q BT /F4 7.50 Tf 0.067 0.094 0.082 rg 1 0 0 1 402.86 657.59 Tm (Typed-only hidden vault lock) Tj ET Q
+q BT /F1 7.50 Tf 0.396 0.416 0.447 rg 1 0 0 1 66.00 645.39 Tm (Auto Re-Lock) Tj ET Q
+q BT /F4 7.50 Tf 0.067 0.094 0.082 rg 1 0 0 1 416.40 645.39 Tm (Engages on app background) Tj ET Q
+q 0.059 0.463 0.431 rg 59.00 625.99 4.40 4.40 re f Q
+q BT /F1 7.60 Tf 0.063 0.071 0.086 rg 1 0 0 1 70.00 625.19 Tm (Luma PIN protects the Diary and Reviews tabs \(supports device biometrics if enabled\) and automatically re-locks) Tj ET Q
+q BT /F1 7.60 Tf 0.063 0.071 0.086 rg 1 0 0 1 70.00 615.39 Tm (when the app backgrounds.) Tj ET Q
+q 0.059 0.463 0.431 rg 59.00 603.59 4.40 4.40 re f Q
+q BT /F1 7.60 Tf 0.063 0.071 0.086 rg 1 0 0 1 70.00 602.79 Tm (Power PIN is a separate typed-only PIN that hides POWER-category diary entries behind a subtle bottom unlock) Tj ET Q
+q BT /F1 7.60 Tf 0.063 0.071 0.086 rg 1 0 0 1 70.00 592.99 Tm (banner.) Tj ET Q
+q 0.059 0.463 0.431 rg 59.00 581.19 4.40 4.40 re f Q
+q BT /F1 7.60 Tf 0.063 0.071 0.086 rg 1 0 0 1 70.00 580.39 Tm (Opening Settings > Customize Points & Rules requires BOTH Luma PIN and Power PIN so you cannot impulsively) Tj ET Q
+q BT /F1 7.60 Tf 0.063 0.071 0.086 rg 1 0 0 1 70.00 570.59 Tm (alter scoring rules.) Tj ET Q
+q 1.000 1.000 1.000 rg 0.80 w 0.855 0.855 0.835 RG 52.00 346.39 m 543.28 346.39 l 548.80 346.39 553.28 350.87 553.28 356.39 c 553.28 535.99 l 553.28 541.51 548.80 545.99 543.28 545.99 c 52.00 545.99 l 46.48 545.99 42.00 541.51 42.00 535.99 c 42.00 356.39 l 42.00 350.87 46.48 346.39 52.00 346.39 c h B Q
+q 0.882 0.953 0.945 rg 62.00 507.99 m 78.00 507.99 l 81.31 507.99 84.00 510.68 84.00 513.99 c 84.00 525.99 l 84.00 529.30 81.31 531.99 78.00 531.99 c 62.00 531.99 l 58.69 531.99 56.00 529.30 56.00 525.99 c 56.00 513.99 l 56.00 510.68 58.69 507.99 62.00 507.99 c h f Q
+q BT /F4 9.00 Tf 0.059 0.463 0.431 rg 1 0 0 1 64.58 516.49 Tm (14) Tj ET Q
+q 0.918 0.922 0.980 rg 489.28 513.99 m 535.28 513.99 l 537.49 513.99 539.28 515.78 539.28 517.99 c 539.28 525.99 l 539.28 528.20 537.49 529.99 535.28 529.99 c 489.28 529.99 l 487.07 529.99 485.28 528.20 485.28 525.99 c 485.28 517.99 l 485.28 515.78 487.07 513.99 489.28 513.99 c h f Q
+q BT /F4 6.60 Tf 0.290 0.306 0.690 rg 1 0 0 1 498.37 519.49 Tm (REVIEWS) Tj ET Q
+q BT /F2 11.00 Tf 0.067 0.094 0.082 rg 1 0 0 1 94.00 519.99 Tm (Reviews & Shareable Social Cards) Tj ET Q
+q BT /F1 7.90 Tf 0.396 0.416 0.447 rg 1 0 0 1 94.00 509.49 Tm (Dual rating precision \(0-10 media / 1-5 academic\) and official high-res PNG review) Tj ET Q
+q BT /F1 7.90 Tf 0.396 0.416 0.447 rg 1 0 0 1 94.00 499.69 Tm (cards.) Tj ET Q
+q 0.929 0.929 0.918 rg 0.55 w 0.855 0.855 0.835 RG 63.00 426.59 m 532.28 426.59 l 536.15 426.59 539.28 429.72 539.28 433.59 c 539.28 478.39 l 539.28 482.26 536.15 485.39 532.28 485.39 c 63.00 485.39 l 59.13 485.39 56.00 482.26 56.00 478.39 c 56.00 433.59 l 56.00 429.72 59.13 426.59 63.00 426.59 c h B Q
+q BT /F1 7.50 Tf 0.396 0.416 0.447 rg 1 0 0 1 66.00 472.89 Tm (Movies & Series Scale) Tj ET Q
+q BT /F4 7.50 Tf 0.067 0.094 0.082 rg 1 0 0 1 429.95 472.89 Tm (0.0 to 10.0 \(10-point\)) Tj ET Q
+q BT /F1 7.50 Tf 0.396 0.416 0.447 rg 1 0 0 1 66.00 460.69 Tm (Exams / Books / Lectures) Tj ET Q
+q BT /F4 7.50 Tf 0.067 0.094 0.082 rg 1 0 0 1 475.10 460.69 Tm (1 to 5 stars) Tj ET Q
+q BT /F1 7.50 Tf 0.396 0.416 0.447 rg 1 0 0 1 66.00 448.49 Tm (Shareable Templates) Tj ET Q
+q BT /F4 7.50 Tf 0.067 0.094 0.082 rg 1 0 0 1 407.38 448.49 Tm (6 official editorial styles) Tj ET Q
+q BT /F1 7.50 Tf 0.396 0.416 0.447 rg 1 0 0 1 66.00 436.29 Tm (Export Formats) Tj ET Q
+q BT /F4 7.50 Tf 0.067 0.094 0.082 rg 1 0 0 1 407.38 436.29 Tm (4:5 | 9:16 | 1:1 | 16:9 PNG) Tj ET Q
+q 0.059 0.463 0.431 rg 59.00 416.89 4.40 4.40 re f Q
+q BT /F1 7.60 Tf 0.063 0.071 0.086 rg 1 0 0 1 70.00 416.09 Tm (Movies, Series, and individual episodes use a 10-point scale; academic and personal reviews \(Exams, Lectures,) Tj ET Q
+q BT /F1 7.60 Tf 0.063 0.071 0.086 rg 1 0 0 1 70.00 406.29 Tm (Books, Projects\) use 1-5 stars.) Tj ET Q
+q 0.059 0.463 0.431 rg 59.00 394.49 4.40 4.40 re f Q
+q BT /F1 7.60 Tf 0.063 0.071 0.086 rg 1 0 0 1 70.00 393.69 Tm (Build official shareable cards right from any review with field checkboxes \(rating, written review, pros/cons,) Tj ET Q
+q BT /F1 7.60 Tf 0.063 0.071 0.086 rg 1 0 0 1 70.00 383.89 Tm (tags, poster, date, verdict, brand mark\).) Tj ET Q
+q 0.059 0.463 0.431 rg 59.00 372.09 4.40 4.40 re f Q
+q BT /F1 7.60 Tf 0.063 0.071 0.086 rg 1 0 0 1 70.00 371.29 Tm (Export crisp PNGs directly to social apps via FileProvider or save to Pictures/LUMA Reviews, plus one-tap) Tj ET Q
+q BT /F1 7.60 Tf 0.063 0.071 0.086 rg 1 0 0 1 70.00 361.49 Tm (formatted caption copy. Deleting an event never deletes its linked review.) Tj ET Q
+q 1.000 1.000 1.000 rg 0.80 w 0.855 0.855 0.835 RG 52.00 127.09 m 543.28 127.09 l 548.80 127.09 553.28 131.57 553.28 137.09 c 553.28 326.89 l 553.28 332.41 548.80 336.89 543.28 336.89 c 52.00 336.89 l 46.48 336.89 42.00 332.41 42.00 326.89 c 42.00 137.09 l 42.00 131.57 46.48 127.09 52.00 127.09 c h B Q
+q 0.882 0.953 0.945 rg 62.00 298.89 m 78.00 298.89 l 81.31 298.89 84.00 301.58 84.00 304.89 c 84.00 316.89 l 84.00 320.20 81.31 322.89 78.00 322.89 c 62.00 322.89 l 58.69 322.89 56.00 320.20 56.00 316.89 c 56.00 304.89 l 56.00 301.58 58.69 298.89 62.00 298.89 c h f Q
+q BT /F4 9.00 Tf 0.059 0.463 0.431 rg 1 0 0 1 64.58 307.39 Tm (15) Tj ET Q
+q 0.882 0.953 0.945 rg 489.28 304.89 m 535.28 304.89 l 537.49 304.89 539.28 306.68 539.28 308.89 c 539.28 316.89 l 539.28 319.10 537.49 320.89 535.28 320.89 c 489.28 320.89 l 487.07 320.89 485.28 319.10 485.28 316.89 c 485.28 308.89 l 485.28 306.68 487.07 304.89 489.28 304.89 c h f Q
+q BT /F4 6.60 Tf 0.059 0.463 0.431 rg 1 0 0 1 494.40 310.39 Tm (6 WIDGETS) Tj ET Q
+q BT /F2 11.00 Tf 0.067 0.094 0.082 rg 1 0 0 1 94.00 310.89 Tm (Home-Screen Widgets, Bytewise Sync & Backups) Tj ET Q
+q BT /F1 7.90 Tf 0.396 0.416 0.447 rg 1 0 0 1 94.00 300.39 Tm (Six native Android widgets, signature-verified Bytewise IPC, and lossless JSON) Tj ET Q
+q BT /F1 7.90 Tf 0.396 0.416 0.447 rg 1 0 0 1 94.00 290.59 Tm (snapshots.) Tj ET Q
+q 0.929 0.929 0.918 rg 0.55 w 0.855 0.855 0.835 RG 63.00 229.69 m 532.28 229.69 l 536.15 229.69 539.28 232.82 539.28 236.69 c 539.28 269.29 l 539.28 273.16 536.15 276.29 532.28 276.29 c 63.00 276.29 l 59.13 276.29 56.00 273.16 56.00 269.29 c 56.00 236.69 l 56.00 232.82 59.13 229.69 63.00 229.69 c h B Q
+q BT /F1 7.50 Tf 0.396 0.416 0.447 rg 1 0 0 1 66.00 263.79 Tm (Native Widgets) Tj ET Q
+q BT /F4 7.50 Tf 0.067 0.094 0.082 rg 1 0 0 1 411.89 263.79 Tm (6 live home-screen widgets) Tj ET Q
+q BT /F1 7.50 Tf 0.396 0.416 0.447 rg 1 0 0 1 66.00 251.59 Tm (Agenda Exam Window) Tj ET Q
+q BT /F4 7.50 Tf 0.067 0.094 0.082 rg 1 0 0 1 402.86 251.59 Tm (30d default \(1-90d editable\)) Tj ET Q
+q BT /F1 7.50 Tf 0.396 0.416 0.447 rg 1 0 0 1 66.00 239.39 Tm (Bytewise Sync) Tj ET Q
+q BT /F4 7.50 Tf 0.067 0.094 0.082 rg 1 0 0 1 402.86 239.39 Tm (100% offline ContentProvider) Tj ET Q
+q 0.059 0.463 0.431 rg 59.00 219.99 4.40 4.40 re f Q
+q BT /F1 7.60 Tf 0.063 0.071 0.086 rg 1 0 0 1 70.00 219.19 Tm (Includes 6 widgets: Mascot, Monthly Calendar, Dual-Tab College/Personal Agenda, Next Up \(lecture-only) Tj ET Q
+q BT /F1 7.60 Tf 0.063 0.071 0.086 rg 1 0 0 1 70.00 209.39 Tm (attendance\), Subject Notes Grid \(12 tiles, exact app vectors\), and Quotes.) Tj ET Q
+q 0.059 0.463 0.431 rg 59.00 197.59 4.40 4.40 re f Q
+q BT /F1 7.60 Tf 0.063 0.071 0.086 rg 1 0 0 1 70.00 196.79 Tm (Agenda strictly routes all college categories, subject/semester-linked items, and exam/viva/lab tags to the) Tj ET Q
+q BT /F1 7.60 Tf 0.063 0.071 0.086 rg 1 0 0 1 70.00 186.99 Tm (College tab with due countdown badges.) Tj ET Q
+q 0.059 0.463 0.431 rg 59.00 175.19 4.40 4.40 re f Q
+q BT /F1 7.60 Tf 0.063 0.071 0.086 rg 1 0 0 1 70.00 174.39 Tm (Bytewise sync uses signature-verified two-way offline IPC supporting session timing, Flash end checks, scoring) Tj ET Q
+q BT /F1 7.60 Tf 0.063 0.071 0.086 rg 1 0 0 1 70.00 164.59 Tm (\(+30/hr or -5 missed\), and reviews.) Tj ET Q
+q 0.059 0.463 0.431 rg 59.00 152.79 4.40 4.40 re f Q
+q BT /F1 7.60 Tf 0.063 0.071 0.086 rg 1 0 0 1 70.00 151.99 Tm (Export Backup writes a complete JSON snapshot of events, reminders, semesters, subjects, lectures, attendance,) Tj ET Q
+q BT /F1 7.60 Tf 0.063 0.071 0.086 rg 1 0 0 1 70.00 142.19 Tm (reviews, series, Bytewise plans, and diary entries.) Tj ET Q
+endstream
+endobj
+12 0 obj
+<< /Length 9876 >>
+stream
+q 0.965 0.965 0.957 rg 0.00 0.00 595.28 841.89 re f Q
+q 0.059 0.463 0.431 rg 0.00 837.39 150.00 4.50 re f Q
+q 0.067 0.094 0.082 rg 150.00 837.39 445.28 4.50 re f Q
+q BT /F4 8.00 Tf 0.059 0.463 0.431 rg 1 0 0 1 42.00 813.89 Tm (LUMA RULEBOOK) Tj ET Q
+q BT /F4 7.50 Tf 0.396 0.416 0.447 rg 1 0 0 1 413.31 813.89 Tm (LIVE SYSTEM MANUAL   |   v1.0.0) Tj ET Q
+q 0.60 w 0.855 0.855 0.835 RG 42.00 804.89 m 553.28 804.89 l S Q
+q 0.60 w 0.855 0.855 0.835 RG 42.00 36.00 m 553.28 36.00 l S Q
+q BT /F1 7.20 Tf 0.396 0.416 0.447 rg 1 0 0 1 42.00 22.00 Tm (LUMA  |  io.github.impostor343.luma  |  Offline-First Personal Ecosystem) Tj ET Q
+q BT /F2 7.50 Tf 0.067 0.094 0.082 rg 1 0 0 1 525.44 22.00 Tm (Page 8) Tj ET Q
+q 0.067 0.094 0.082 rg 50.00 753.89 m 545.28 753.89 l 549.70 753.89 553.28 757.47 553.28 761.89 c 553.28 783.89 l 553.28 788.31 549.70 791.89 545.28 791.89 c 50.00 791.89 l 45.58 791.89 42.00 788.31 42.00 783.89 c 42.00 761.89 l 42.00 757.47 45.58 753.89 50.00 753.89 c h f Q
+q 0.059 0.463 0.431 rg 45.00 753.89 m 45.00 753.89 l 46.66 753.89 48.00 755.23 48.00 756.89 c 48.00 788.89 l 48.00 790.55 46.66 791.89 45.00 791.89 c 45.00 791.89 l 43.34 791.89 42.00 790.55 42.00 788.89 c 42.00 756.89 l 42.00 755.23 43.34 753.89 45.00 753.89 c h f Q
+q BT /F2 12.50 Tf 1.000 1.000 1.000 rg 1 0 0 1 60.00 774.89 Tm (APPENDIX: FORMULAS & SHARE CARD TEMPLATES) Tj ET Q
+q BT /F1 8.00 Tf 0.760 0.800 0.780 rg 1 0 0 1 60.00 761.89 Tm (At-a-glance math reference and official social-media card specifications) Tj ET Q
+q 1.000 1.000 1.000 rg 0.80 w 0.855 0.855 0.835 RG 52.00 536.89 m 543.28 536.89 l 548.80 536.89 553.28 541.37 553.28 546.89 c 553.28 732.89 l 553.28 738.41 548.80 742.89 543.28 742.89 c 52.00 742.89 l 46.48 742.89 42.00 738.41 42.00 732.89 c 42.00 546.89 l 42.00 541.37 46.48 536.89 52.00 536.89 c h B Q
+q BT /F2 11.00 Tf 0.067 0.094 0.082 rg 1 0 0 1 58.00 720.89 Tm (Core Formulas Reference) Tj ET Q
+q BT /F1 7.80 Tf 0.396 0.416 0.447 rg 1 0 0 1 58.00 708.39 Tm (Exact deterministic calculations executed offline inside LUMA's domain engines.) Tj ET Q
+q 0.067 0.094 0.082 rg 58.00 676.89 m 537.28 676.89 l 539.49 676.89 541.28 678.68 541.28 680.89 c 541.28 694.89 l 541.28 697.10 539.49 698.89 537.28 698.89 c 58.00 698.89 l 55.79 698.89 54.00 697.10 54.00 694.89 c 54.00 680.89 l 54.00 678.68 55.79 676.89 58.00 676.89 c h f Q
+q BT /F4 7.00 Tf 1.000 1.000 1.000 rg 1 0 0 1 64.00 684.89 Tm (CALCULATION) Tj ET Q
+q BT /F4 7.00 Tf 1.000 1.000 1.000 rg 1 0 0 1 199.00 684.89 Tm (FORMULA) Tj ET Q
+q BT /F4 7.00 Tf 1.000 1.000 1.000 rg 1 0 0 1 412.00 684.89 Tm (NOTES) Tj ET Q
+q BT /F2 7.80 Tf 0.063 0.071 0.086 rg 1 0 0 1 64.00 662.89 Tm (Stopped Early Pts) Tj ET Q
+q BT /F1 7.70 Tf 0.063 0.071 0.086 rg 1 0 0 1 199.00 662.89 Tm (MaxPts x \(Actual / Scheduled\)) Tj ET Q
+q BT /F4 7.20 Tf 0.067 0.094 0.082 rg 1 0 0 1 412.00 662.89 Tm (Proportional) Tj ET Q
+q 0.953 0.953 0.941 rg 54.00 638.89 487.28 18.00 re f Q
+q BT /F2 7.80 Tf 0.063 0.071 0.086 rg 1 0 0 1 64.00 644.89 Tm (Sleep Head-Start) Tj ET Q
+q BT /F1 7.70 Tf 0.063 0.071 0.086 rg 1 0 0 1 199.00 644.89 Tm (35% of slept block share) Tj ET Q
+q BT /F4 7.20 Tf 0.067 0.094 0.082 rg 1 0 0 1 412.00 644.89 Tm (3h sleep = +35 pts) Tj ET Q
+q BT /F2 7.80 Tf 0.063 0.071 0.086 rg 1 0 0 1 64.00 626.89 Tm (Combined Mascot %) Tj ET Q
+q BT /F1 7.70 Tf 0.063 0.071 0.086 rg 1 0 0 1 199.00 626.89 Tm (round\(\(Day% + Month%\) / 2\)) Tj ET Q
+q BT /F4 7.20 Tf 0.067 0.094 0.082 rg 1 0 0 1 412.00 626.89 Tm (Blended score) Tj ET Q
+q 0.953 0.953 0.941 rg 54.00 602.89 487.28 18.00 re f Q
+q BT /F2 7.80 Tf 0.063 0.071 0.086 rg 1 0 0 1 64.00 608.89 Tm (Attendance %) Tj ET Q
+q BT /F1 7.70 Tf 0.063 0.071 0.086 rg 1 0 0 1 199.00 608.89 Tm (Attended / \(Attended + Absent\)) Tj ET Q
+q BT /F4 7.20 Tf 0.067 0.094 0.082 rg 1 0 0 1 412.00 608.89 Tm (Excl. cancelled) Tj ET Q
+q BT /F2 7.80 Tf 0.063 0.071 0.086 rg 1 0 0 1 64.00 590.89 Tm (GTU Semester SPI) Tj ET Q
+q BT /F1 7.70 Tf 0.063 0.071 0.086 rg 1 0 0 1 199.00 590.89 Tm (Sum\(Credits x GP\) / Sum\(Credits\)) Tj ET Q
+q BT /F4 7.20 Tf 0.067 0.094 0.082 rg 1 0 0 1 412.00 590.89 Tm (Skips pending) Tj ET Q
+q 0.953 0.953 0.941 rg 54.00 566.89 487.28 18.00 re f Q
+q BT /F2 7.80 Tf 0.063 0.071 0.086 rg 1 0 0 1 64.00 572.89 Tm (GTU Degree CGPA) Tj ET Q
+q BT /F1 7.70 Tf 0.063 0.071 0.086 rg 1 0 0 1 199.00 572.89 Tm (Weighted Sem 5 to 8 only) Tj ET Q
+q BT /F4 7.20 Tf 0.067 0.094 0.082 rg 1 0 0 1 412.00 572.89 Tm (Excl. Sem 1-4) Tj ET Q
+q BT /F2 7.80 Tf 0.063 0.071 0.086 rg 1 0 0 1 64.00 554.89 Tm (GTU Percentage) Tj ET Q
+q BT /F1 7.70 Tf 0.063 0.071 0.086 rg 1 0 0 1 199.00 554.89 Tm (\(CGPA - 0.5\) x 10) Tj ET Q
+q BT /F4 7.20 Tf 0.067 0.094 0.082 rg 1 0 0 1 412.00 554.89 Tm (Official formula) Tj ET Q
+q 1.000 1.000 1.000 rg 0.80 w 0.855 0.855 0.835 RG 52.00 352.89 m 543.28 352.89 l 548.80 352.89 553.28 357.37 553.28 362.89 c 553.28 512.89 l 553.28 518.41 548.80 522.89 543.28 522.89 c 52.00 522.89 l 46.48 522.89 42.00 518.41 42.00 512.89 c 42.00 362.89 l 42.00 357.37 46.48 352.89 52.00 352.89 c h B Q
+q BT /F2 11.00 Tf 0.067 0.094 0.082 rg 1 0 0 1 58.00 500.89 Tm (Official Shareable Review Card Templates & Formats) Tj ET Q
+q BT /F1 7.80 Tf 0.396 0.416 0.447 rg 1 0 0 1 58.00 488.39 Tm (Accessible from Reviews feed, Movie cards, and Review Editor header \(PNG export + caption copy\).) Tj ET Q
+q 0.067 0.094 0.082 rg 58.00 456.89 m 537.28 456.89 l 539.49 456.89 541.28 458.68 541.28 460.89 c 541.28 474.89 l 541.28 477.10 539.49 478.89 537.28 478.89 c 58.00 478.89 l 55.79 478.89 54.00 477.10 54.00 474.89 c 54.00 460.89 l 54.00 458.68 55.79 456.89 58.00 456.89 c h f Q
+q BT /F4 7.00 Tf 1.000 1.000 1.000 rg 1 0 0 1 64.00 464.89 Tm (TEMPLATE / FORMAT) Tj ET Q
+q BT /F4 7.00 Tf 1.000 1.000 1.000 rg 1 0 0 1 219.00 464.89 Tm (BEST FOR) Tj ET Q
+q BT /F4 7.00 Tf 1.000 1.000 1.000 rg 1 0 0 1 386.00 464.89 Tm (SPECIFICATION) Tj ET Q
+q BT /F2 7.80 Tf 0.063 0.071 0.086 rg 1 0 0 1 64.00 442.89 Tm (Editorial / Warm Clay) Tj ET Q
+q BT /F1 7.70 Tf 0.063 0.071 0.086 rg 1 0 0 1 219.00 442.89 Tm (Books & Personal Reflections) Tj ET Q
+q BT /F4 7.20 Tf 0.067 0.094 0.082 rg 1 0 0 1 386.00 442.89 Tm (Serif ivory / warm clay) Tj ET Q
+q 0.953 0.953 0.941 rg 54.00 418.89 487.28 18.00 re f Q
+q BT /F2 7.80 Tf 0.063 0.071 0.086 rg 1 0 0 1 64.00 424.89 Tm (Cinema / Magazine) Tj ET Q
+q BT /F1 7.70 Tf 0.063 0.071 0.086 rg 1 0 0 1 219.00 424.89 Tm (Movies & Series \(0-10 scale\)) Tj ET Q
+q BT /F4 7.20 Tf 0.067 0.094 0.082 rg 1 0 0 1 386.00 424.89 Tm (Dark / poster art) Tj ET Q
+q BT /F2 7.80 Tf 0.063 0.071 0.086 rg 1 0 0 1 64.00 406.89 Tm (Academic / Minimal) Tj ET Q
+q BT /F1 7.70 Tf 0.063 0.071 0.086 rg 1 0 0 1 219.00 406.89 Tm (Exams, Lectures & Bytewise) Tj ET Q
+q BT /F4 7.20 Tf 0.067 0.094 0.082 rg 1 0 0 1 386.00 406.89 Tm (Clean Swiss grid) Tj ET Q
+q 0.953 0.953 0.941 rg 54.00 382.89 487.28 18.00 re f Q
+q BT /F2 7.80 Tf 0.063 0.071 0.086 rg 1 0 0 1 64.00 388.89 Tm (Feed 4:5 / Story 9:16) Tj ET Q
+q BT /F1 7.70 Tf 0.063 0.071 0.086 rg 1 0 0 1 219.00 388.89 Tm (Instagram, WhatsApp Status) Tj ET Q
+q BT /F4 7.20 Tf 0.067 0.094 0.082 rg 1 0 0 1 386.00 388.89 Tm (1080x1350 / 1080x1920) Tj ET Q
+q BT /F2 7.80 Tf 0.063 0.071 0.086 rg 1 0 0 1 64.00 370.89 Tm (Square 1:1 / Wide 16:9) Tj ET Q
+q BT /F1 7.70 Tf 0.063 0.071 0.086 rg 1 0 0 1 219.00 370.89 Tm (Universal Post / X Banner) Tj ET Q
+q BT /F4 7.20 Tf 0.067 0.094 0.082 rg 1 0 0 1 386.00 370.89 Tm (1080x1080 / 1280x720) Tj ET Q
+q 1.000 1.000 1.000 rg 0.80 w 0.855 0.855 0.835 RG 52.00 156.89 m 543.28 156.89 l 548.80 156.89 553.28 161.37 553.28 166.89 c 553.28 328.89 l 553.28 334.41 548.80 338.89 543.28 338.89 c 52.00 338.89 l 46.48 338.89 42.00 334.41 42.00 328.89 c 42.00 166.89 l 42.00 161.37 46.48 156.89 52.00 156.89 c h B Q
+q BT /F2 11.00 Tf 0.067 0.094 0.082 rg 1 0 0 1 58.00 316.89 Tm (Android Home-Screen Widgets \(6 Native Providers\)) Tj ET Q
+q BT /F1 7.80 Tf 0.396 0.416 0.447 rg 1 0 0 1 58.00 304.39 Tm (Synchronously mirrored via luma_widget_sync_prefs for zero-lag home-screen refreshes.) Tj ET Q
+q 0.067 0.094 0.082 rg 58.00 272.89 m 537.28 272.89 l 539.49 272.89 541.28 274.68 541.28 276.89 c 541.28 290.89 l 541.28 293.10 539.49 294.89 537.28 294.89 c 58.00 294.89 l 55.79 294.89 54.00 293.10 54.00 290.89 c 54.00 276.89 l 54.00 274.68 55.79 272.89 58.00 272.89 c h f Q
+q BT /F4 7.00 Tf 1.000 1.000 1.000 rg 1 0 0 1 64.00 280.89 Tm (WIDGET) Tj ET Q
+q BT /F4 7.00 Tf 1.000 1.000 1.000 rg 1 0 0 1 219.00 280.89 Tm (BEHAVIOUR & CUSTOMIZATION) Tj ET Q
+q BT /F2 7.70 Tf 0.063 0.071 0.086 rg 1 0 0 1 64.00 259.49 Tm (Transparent Mascot) Tj ET Q
+q BT /F1 7.50 Tf 0.396 0.416 0.447 rg 1 0 0 1 219.00 259.49 Tm (Mood face, live Day/Month %, upcoming deadlines) Tj ET Q
+q 0.953 0.953 0.941 rg 54.00 236.89 487.28 17.00 re f Q
+q BT /F2 7.70 Tf 0.063 0.071 0.086 rg 1 0 0 1 64.00 242.49 Tm (Monthly Calendar Grid) Tj ET Q
+q BT /F1 7.50 Tf 0.396 0.416 0.447 rg 1 0 0 1 219.00 242.49 Tm (Compact month overview with event & diary markers) Tj ET Q
+q BT /F2 7.70 Tf 0.063 0.071 0.086 rg 1 0 0 1 64.00 225.49 Tm (Dual-Tab Agenda) Tj ET Q
+q BT /F1 7.50 Tf 0.396 0.416 0.447 rg 1 0 0 1 219.00 225.49 Tm (College \(30d exams, countdowns, all coursework\) / Personal) Tj ET Q
+q 0.953 0.953 0.941 rg 54.00 202.89 487.28 17.00 re f Q
+q BT /F2 7.70 Tf 0.063 0.071 0.086 rg 1 0 0 1 64.00 208.49 Tm (Next Up) Tj ET Q
+q BT /F1 7.50 Tf 0.396 0.416 0.447 rg 1 0 0 1 219.00 208.49 Tm (Next class/exam; lecture-only attendance; customizable) Tj ET Q
+q BT /F2 7.70 Tf 0.063 0.071 0.086 rg 1 0 0 1 64.00 191.49 Tm (Subject Notes Grid) Tj ET Q
+q BT /F1 7.50 Tf 0.396 0.416 0.447 rg 1 0 0 1 219.00 191.49 Tm (Up to 12 tiles using exact 53 in-app vector symbols) Tj ET Q
+q 0.953 0.953 0.941 rg 54.00 168.89 487.28 17.00 re f Q
+q BT /F2 7.70 Tf 0.063 0.071 0.086 rg 1 0 0 1 64.00 174.49 Tm (Daily Quotes) Tj ET Q
+q BT /F1 7.50 Tf 0.396 0.416 0.447 rg 1 0 0 1 219.00 174.49 Tm (Curated or custom motivational quotes on home screen) Tj ET Q
+endstream
+endobj
+13 0 obj
+<< /Type /Page /Parent 21 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 1 0 R /F2 2 0 R /F3 3 0 R /F4 4 0 R >> >> /Contents 5 0 R >>
+endobj
+14 0 obj
+<< /Type /Page /Parent 21 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 1 0 R /F2 2 0 R /F3 3 0 R /F4 4 0 R >> >> /Contents 6 0 R >>
+endobj
+15 0 obj
+<< /Type /Page /Parent 21 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 1 0 R /F2 2 0 R /F3 3 0 R /F4 4 0 R >> >> /Contents 7 0 R >>
+endobj
+16 0 obj
+<< /Type /Page /Parent 21 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 1 0 R /F2 2 0 R /F3 3 0 R /F4 4 0 R >> >> /Contents 8 0 R >>
+endobj
+17 0 obj
+<< /Type /Page /Parent 21 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 1 0 R /F2 2 0 R /F3 3 0 R /F4 4 0 R >> >> /Contents 9 0 R >>
+endobj
+18 0 obj
+<< /Type /Page /Parent 21 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 1 0 R /F2 2 0 R /F3 3 0 R /F4 4 0 R >> >> /Contents 10 0 R >>
+endobj
+19 0 obj
+<< /Type /Page /Parent 21 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 1 0 R /F2 2 0 R /F3 3 0 R /F4 4 0 R >> >> /Contents 11 0 R >>
+endobj
+20 0 obj
+<< /Type /Page /Parent 21 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 1 0 R /F2 2 0 R /F3 3 0 R /F4 4 0 R >> >> /Contents 12 0 R >>
+endobj
+21 0 obj
+<< /Type /Pages /Kids [13 0 R 14 0 R 15 0 R 16 0 R 17 0 R 18 0 R 19 0 R 20 0 R] /Count 8 >>
+endobj
+22 0 obj
+<< /Type /Catalog /Pages 21 0 R >>
+endobj
+xref
+0 23
+0000000000 65535 f 
+0000000015 00000 n 
+0000000112 00000 n 
+0000000214 00000 n 
+0000000319 00000 n 
+0000000419 00000 n 
+0000005286 00000 n 
+0000023504 00000 n 
+0000035109 00000 n 
+0000046290 00000 n 
+0000057310 00000 n 
+0000068429 00000 n 
+0000080294 00000 n 
+0000090223 00000 n 
+0000090387 00000 n 
+0000090551 00000 n 
+0000090715 00000 n 
+0000090879 00000 n 
+0000091043 00000 n 
+0000091208 00000 n 
+0000091373 00000 n 
+0000091538 00000 n 
+0000091646 00000 n 
+trailer
+<< /Size 23 /Root 22 0 R >>
+startxref
+91697
+%%EOF

@@ -1,0 +1,1015 @@
+LUMA — THE LIVING YEARBOOK MASTER IMPLEMENTATION PROMPT Birthday
+Experiences • Yearly Wrap • Time-Capsule Messages • Milestone Editions •
+Mascot Theatre • Profile & Event Memories
+
+============================================================
+INSTRUCTIONS TO THE IMPLEMENTING AI
+============================================================
+
+You are working on an EXISTING Luma Android application. This is an
+implementation task, not a concept proposal, mockup, redesign-only
+exercise, or isolated demo.
+
+Your job is to inspect the complete existing project, understand its
+architecture and current data, then implement this feature as a
+reliable, polished, integrated part of Luma. Do not assume the project
+structure, database, navigation, UI framework, mascot implementation,
+Gallery, Diary, College, Reviews, monthly wrap, or theme system. Inspect
+the actual source code first.
+
+The user has limited programming knowledge. Make the changes directly in
+the project. Do not merely explain what files should be changed. Do not
+return pseudo-code, empty screens, placeholder buttons, fake sample
+statistics, or a design that looks functional but is not connected to
+real data.
+
+CRITICAL PRESERVATION RULE: - Preserve all existing Luma features, data,
+navigation, settings, widgets, reminders, alarms, College functionality,
+Reviews, Gallery, Diary, points, productivity tracking, monthly wrap,
+and existing theme behaviour. - Do not remove, rename, migrate
+destructively, or break unrelated functionality. - Reuse existing
+records and services wherever possible. Do not create duplicate tracking
+systems for hours, tasks, exams, attendance, scores, media, projects, or
+photos when Luma already stores those records. - Make database changes
+additive and safely migratable. Existing user data must survive
+upgrades. - Do not replace the current mascot with an unrelated mascot.
+Extend the existing mascot’s visual identity and asset system. - Do not
+use cloud services, paid APIs, or external dependencies without checking
+the current architecture and explaining why they are necessary. Prefer
+local-first operation and graceful offline behaviour. - Do not claim
+that something is implemented until it is actually implemented, wired
+up, and tested.
+
+The feature must be named and presented as a cohesive Luma experience.
+Suggested internal/product name: “Luma: The Living Yearbook”. The exact
+visible title can be refined to fit Luma’s existing identity.
+
+============================================================ 1. THE
+PRODUCT VISION
+============================================================
+
+Build a deeply personal, cinematic, humorous, emotionally intelligent
+birthday and life-milestone experience inside Luma.
+
+This is NOT a professional annual report, a dashboard, a plain
+statistics page, or a generic slideshow. It should feel like a long,
+interactive, unpredictable story created by Luma about the user’s life.
+
+Imagine a high-quality, story-driven version of Spotify Wrapped, mixed
+with a personal yearbook, a tiny animated companion, a fictional Luma
+headquarters, memories from the user’s Gallery and Diary, and messages
+sent across time.
+
+The experience should: - Celebrate the user’s birthday and the year they
+have lived. - Tell a story using real Luma data, photos, memories,
+achievements, and changes. - Be funny, surprising, dramatic,
+occasionally ridiculous, calm, serious, touching, proud, or gently
+disappointed when the actual data supports that emotion. - Let the
+mascot act as a character, not a static decorative icon. - Have a wide
+variety of scenes, backgrounds, expressions, movements, transitions, and
+dialogue. - Feel different every year while maintaining a recognisable
+Luma world and consistent recurring locations. - Be reliable enough that
+the user can leave it alone all year and trust it to work automatically
+on the birthday. The user must not need to keep opening the feature or
+manually test it. - Preserve a replayable archive of past editions.
+
+The annual birthday recap and time-capsule messages are TWO DIFFERENT
+SYSTEMS: A. Yearly Wrap: automatically generated for each birthday. It
+does not require the user to write a message every year. B. Time Capsule
+Messages: optional messages written now and deliberately scheduled to be
+revealed at a chosen future age or date. There can be many messages, and
+the user chooses when each one should arrive.
+
+Never force a yearly letter. Never assume that a birthday wrap must
+contain a newly written message. A saved time-capsule message appears
+only when its own delivery condition is met.
+
+============================================================ 2. FIRST:
+INSPECT THE EXISTING LUMA PROJECT
+============================================================
+
+Before implementation, inspect: - Project structure, app entry points,
+navigation, architecture, dependency injection, state management, and
+theme system. - Database schema, migrations, repositories, local
+storage, backup/restore, and date/time handling. - Existing
+birthday/profile settings, if any. - Existing mascot component, images,
+animations, expression assets, and rendering approach. - Existing Home,
+Calendar, College, Reviews, Diary, Gallery, Media, and Settings
+features. - Existing monthly wrap and any yearly statistics or
+history. - Existing productivity/hour tracking, tasks, deadlines,
+points, streaks, sleep records, alarms, attendance, exam results,
+subject data, projects, learning progress, and entertainment reviews. -
+Existing notification, scheduling, background work, and app-launch
+behaviour. - Existing image/file permissions and photo-picker
+integration. - Current minimum/target Android SDK and device
+compatibility.
+
+Create an implementation map before changing code. Identify the correct
+source of truth for each type of data. Avoid duplicate calculations and
+inconsistent interpretations of the same metric.
+
+If the project already contains a partial implementation, repair and
+extend it instead of creating a competing feature.
+
+============================================================ 3. PROFILE
+— THE SOURCE OF PERSONAL DETAILS
+============================================================
+
+Create a proper, polished Profile area inside Settings. It should feel
+like a real personal profile, not a developer settings form.
+
+Profile fields: - Display name / preferred name. - Date of birth (full
+date, including year). - Current age, calculated automatically from date
+of birth and the current local date. Do not ask the user to manually
+maintain an age number that becomes outdated. - Birthday month/day
+derived from date of birth. - Optional profile photo/avatar, using the
+existing image picker or Android Photo Picker. - Optional pronouns or
+personal label only if the user chooses to enter them; never infer. -
+Time zone, preferably detected from the device with an explicit setting
+if the user wants to override it. - Preferred date format and 12/24-hour
+format should respect existing Luma settings. - Optional short “About
+me” / personal description. - Optional important life dates or
+milestones.
+
+Birthday and age rules: - The user must be able to enter and edit their
+date of birth. - Validate impossible dates and future birth dates. -
+Correctly handle leap-day birthdays and different month lengths. -
+Calculate age correctly on the user’s local birthday. - Never assume the
+birthday is January 1 or use the device’s installation date as a
+birthday. - If date of birth is not provided, do not invent age or
+birthday. Offer profile setup without blocking other app functions. - If
+the user changes their date of birth, do not silently rewrite historical
+snapshots or delivered capsules. Provide a clear confirmation and
+preserve original event dates and historical records. - Store date/time
+values safely, distinguish local calendar dates from UTC timestamps, and
+avoid off-by-one birthday errors across time zones.
+
+Profile should also contain: - Birthday experience preferences. - Annual
+Wrap preferences. - Time Capsule Messages. - Special milestones. - Event
+photos and personal memories. - Privacy and data inclusion settings. -
+Archive access.
+
+============================================================ 4. BIRTHDAY
+YEARLY WRAP — AUTOMATIC AND SEPARATE
+============================================================
+
+The yearly wrap is the core automatic birthday experience.
+
+Trigger: - Use the saved date of birth and current local date/time
+zone. - Automatically prepare the new birthday edition and present it on
+the user’s birthday. - If the app is closed or the device is offline at
+the birthday, show the pending birthday experience the next time Luma is
+opened. - If Luma is already open when the birthday begins, handle the
+transition gracefully. - Present once per birthday edition, not
+repeatedly on every app launch. - If interrupted, save progress and
+resume. - If dismissed, keep it available in the archive and provide a
+discreet way to replay it. - Do not make the user manually open a menu
+or remember to start the annual wrap. - Do not show the experience early
+merely because a background scheduler fired in advance. - Handle
+notification permission denial, battery optimisation, force-stop,
+reboot, app update, and offline conditions gracefully. Do not promise
+Android can launch a full-screen experience from the background when the
+OS does not allow it. Use reliable pending-state detection and show it
+at the next permitted app opening. - Use an appropriate Android
+scheduling mechanism already present in the project, or add a reliable
+one if needed. Avoid continuous background services and battery-draining
+polling.
+
+Birthday wrap content period: - Default to birthday-to-birthday: the
+previous birthday through the day before the current birthday. - Clearly
+label the exact period. - For a first-ever wrap, use the available
+history and clearly label the shorter period. - Allow the user to choose
+a calendar-year alternative if useful, but birthday-to-birthday should
+be the default. - Compare equivalent periods where possible. - Never
+compare a partial period with a full period without clearly explaining
+the difference.
+
+Annual wrap is automatic even when the user has never created a time
+capsule message.
+
+============================================================ 5. SPECIAL
+BIRTHDAY / DECADE EDITIONS
+============================================================
+
+Make certain birthdays feel more significant without making ordinary
+birthdays feel repetitive.
+
+Support special editions such as: - 16, 18, 20, 21, 25, 30, 40, 50 and
+any age the user chooses. - The user can customise which ages are
+treated as special. - The user can create their own milestone age
+list. - The user can optionally choose a longer “decade edition” or
+“major milestone edition”. - Do not assume every culture or user treats
+the same ages as milestones. Defaults are suggestions, not mandatory
+rules.
+
+Special edition should look back further than the normal annual wrap: -
+Previous birthday editions and saved snapshots. - Long-term productivity
+and consistency trends where records exist. - Academic journey and
+qualifications. - Projects and creations. - Skills and learning
+milestones. - Gallery memories and selected life events. - Old goals and
+predictions. - Earlier time-capsule messages due at this age/date. -
+Important changes across years. - The user’s own notes and memories.
+
+For an age such as 18, 20, or 25, make the experience feel like a new
+chapter, not merely a longer version of the previous birthday.
+
+Do not fabricate childhood history or information from before Luma
+existed. Clearly distinguish: - Data Luma actually recorded. -
+Memories/photos the user added. - User-written retrospective
+information. - Unknown periods for which Luma has no records.
+
+============================================================ 6. TIME
+CAPSULE MESSAGES — USER-CHOSEN DELIVERY
+============================================================
+
+This is a separate feature from the annual wrap and must be implemented
+as a first-class system.
+
+The user does NOT need to write a message every birthday.
+
+The user can write one or many messages at any time and choose when each
+message should be delivered.
+
+Examples: - Written at age 18 → deliver on the 20th birthday. - Another
+written at age 18 → deliver on the 25th birthday. - Written at age 20 →
+deliver on the 23rd birthday. - A message written today → deliver on a
+specific calendar date. - Several messages can target the same age or
+date. - Several messages can target different future ages. - A user can
+write a message without a yearly birthday letter being required.
+
+Creation entry points: - Settings → Profile / Time Capsule Messages. - A
+clear “Write to Future Me” action inside the birthday wrap. - A
+dedicated Time Capsule page accessible at any time. - Optional quick
+creation from a milestone or event page.
+
+Message composer: - Large, comfortable, distraction-free writing area. -
+Free-form text with no arbitrary short word limit. - Optional title. -
+Automatically record the creation date and age at writing time. - Choose
+delivery by future age/birthday OR a specific calendar date. Make the
+delivery target unambiguous. - Optional attach photos or a small set of
+selected memories. - Optional tags such as prediction, promise, advice,
+question, hope, warning, joke, or personal note. - Optional prompts for
+inspiration, but never force a questionnaire. - Save draft and edit
+before sealing. - Allow multiple independent messages. - Clearly show
+the chosen delivery age/date before saving. - Warn if the selected
+delivery date is in the past or is not later than the creation date. -
+Allow the user to delete or change an unsent message before delivery. -
+After delivery, preserve the delivered original as an immutable
+historical record. Do not silently edit the original after the future
+self has received it.
+
+Delivery behaviour: - On the chosen age/date, Luma should include the
+message in that day’s birthday/milestone experience. - If the device is
+offline or Luma is not opened that day, keep it pending and reveal it at
+the next suitable app opening. - Do not lose messages due to app
+reinstall if the user has a valid Luma backup/restore. Include them in
+the existing backup system where appropriate. - Show whether a message
+is Draft, Sealed, Upcoming, Due, Delivered, or Archived. - If several
+messages are due, reveal them individually or as a themed collection,
+not as a wall of text. - Identify their age when written and intended
+delivery age/date. - Preserve the exact original text. Never paraphrase
+the user’s letter when displaying it. - The mascot may react before and
+after the reveal, but must not alter the actual letter. - Make it
+possible to revisit delivered letters in the archive. - Do not expose a
+future message early in ordinary app surfaces or notifications. -
+Provide privacy controls for message previews and notifications.
+
+The reveal should feel like receiving a transmission from a past version
+of yourself: - A sealed envelope, archive file, time capsule, old
+terminal, memory vault, or another visually appropriate reveal. - A
+decoding/loading animation with restrained suspense. - The mascot
+discovers the message and reacts according to how old it is. - Example
+categories of commentary: “We found a message from your 18-year-old
+self”, “This one has been waiting for five years”, “A relatively recent
+transmission”, “You really thought this was a good idea back then?”,
+“This one sounds serious”. - These are examples only. Create a large
+variety of natural lines and do not repeat the same sentence every
+time. - After the reveal, the mascot can compare the message’s
+predictions, hopes, and promises with actual available records. Do not
+assume the user succeeded or failed. Use evidence and allow unknown
+outcomes to remain unknown. - If the letter contains a question, the
+experience can invite the current self to answer it. Save the reply
+separately from the original message.
+
+============================================================ 7. OTHER
+IMPORTANT DATES AND CUSTOM EVENT EXPERIENCES
+============================================================
+
+The user can create special events on dates other than their birthday.
+
+Examples: - Graduation day. - First day of college. - Project launch. -
+First job. - Exam result day. - A personal anniversary. - A major
+achievement. - A date the user wants to remember. - Any custom date and
+title.
+
+For each event, allow: - Event title. - Date and optional time. - Event
+type/category. - Description or personal note. - One or more event
+photos. - Optional related Gallery photos. - Optional location text if
+the user wants to add it. - Optional reminder preference. - Optional
+“make this a special Luma scene” setting. - Optional yearly
+recurrence. - Optional event-specific message or future reminder.
+
+When the user chooses a birthday-like experience for a non-birthday
+date, Luma may deliberately act confused or dramatic before revealing
+the real event.
+
+Example tone: - Luma wakes up in a space pod, thinks it is the user’s
+birthday, starts celebrating, checks the date, then says something funny
+like “Wait. It isn’t your birthday. Then why am I receiving a signal?” -
+Luma may be at headquarters, on a mountain trek, in a workshop, on a
+train, in a quiet archive, or in another story scene, then realises the
+user has arrived again. - A playful scene could include: “Oh, come on.
+You again? I was in the middle of something. Whatever. Happy
+birthday.” - Use these only as examples of tone. Generate fresh,
+context-aware dialogue.
+
+Important: - Do not mislead the user about the actual date or event. -
+The false-birthday gag is a deliberate fictional joke, not a broken date
+check. - Do not play the same gag on every custom event. - Use the
+correct event name and date. - Allow the user to turn dramatic
+misdirection on/off per event or globally. - If the user selected a
+non-birthday date, make the scene explain why Luma appeared. - The
+birthday wrap and custom event experience must remain distinct, even if
+they share the same scene engine.
+
+============================================================ 8. MASCOT —
+A FULL ANIMATED CHARACTER, NOT A STATIC IMAGE
+============================================================
+
+The mascot is the host, actor, guide, and emotional centre of the
+experience.
+
+Do not use voice or spoken audio. The mascot communicates through: -
+Animated movement. - Facial expressions. - Body language. - Poses. -
+Timing. - Scene interaction. - Dialogue text / speech bubbles /
+captions.
+
+The mascot must have a broad expressive range, including but not limited
+to: - Extremely happy, excited, proud, delighted. - Calm, peaceful,
+thoughtful, reflective. - Curious, confused, suspicious, puzzled. -
+Shocked, surprised, startled. - Dramatically offended, annoyed,
+impatient. - Playfully angry, mock-serious, sarcastic. - Embarrassed,
+shy, awkward. - Sleepy, exhausted, bored. - Nervous, worried,
+concerned. - Disappointed, quietly serious. - Emotional, touched,
+sentimental. - Laughing, giggling, smug, mischievous. - Celebratory,
+dancing, cheering. - Facepalm, eye-roll, shrug, slow clap. - “I cannot
+believe you did that” reaction. - “I am genuinely proud of you”
+reaction. - “Let’s not discuss that month” reaction. - Curious
+inspection of a chart/photo/letter. - Looking at the user, looking away,
+walking off, returning, hiding, peeking, pointing, presenting, sitting,
+floating, falling, recovering, dancing, celebrating, or interacting with
+objects.
+
+Build a reusable animation/expression system: - Reuse the existing
+mascot design and visual identity. - Use existing assets where possible,
+and create or extend assets in a consistent style. - Create reusable
+expression states, pose states, transitions, and animation clips. -
+Support layered animation where the current architecture permits it:
+face, eyes, mouth, body, arms, props, and effects. - Expressions should
+be readable at phone size. - Avoid robotic looping or one generic
+bounce. - Use natural timing, anticipation, pauses, reactions, and
+follow-through. - Add idle animations that fit the current scene. -
+Mascot should look at relevant objects or stats, not always stare at the
+user. - Reactions should be synchronised with the dialogue and reveal
+timing. - The mascot can move across the scene, enter/exit, sit, react
+to backgrounds, carry props, open files, inspect photos, and interact
+with the fictional HQ. - Include transitions between emotional states
+rather than abrupt swaps. - Provide reduced-motion accessibility
+settings and respect Android animation scale where feasible. - Do not
+make the mascot speak with audio. No voice generation or voice playback.
+
+Use emotional context, not random expression selection. A good academic
+result should not trigger a sad face. A missed goal should not
+automatically trigger anger. A serious personal memory should not be
+paired with a silly dance.
+
+============================================================ 9. LUMA’S
+WORLD — SCENES, BACKGROUNDS, AND CONTINUITY
+============================================================
+
+The experience should have rich, high-quality backgrounds and cinematic
+scenes. Do not make every slide a flat card with a mascot sticker.
+
+Create a coherent Luma world with recurring locations, for example: -
+Luma Headquarters / central control room. - The data archive / memory
+vault. - A time-capsule chamber. - A futuristic observatory. - A
+workshop or project lab. - A mountain trail / summit. - A train or
+journey scene. - A quiet night-sky scene. - A celebration hall. - A
+space pod / transmission station. - A calm garden or reflective
+location.
+
+These are a creative direction, not a requirement to use every location
+on every birthday.
+
+Consistency rules: - Establish a recognisable visual design language for
+Luma’s world. - Reuse recurring locations with consistent architecture,
+colours, signage, layout, props, and lighting. - If Headquarters appears
+in different years, it must still look like the same Headquarters, even
+if it evolves subtly. - The archive, time-capsule chamber, and other
+recurring locations must remain visually consistent. - Do not randomly
+redesign the mascot or locations each year. - Use different camera
+framing, weather, time of day, decorations, props, and scene details to
+keep each edition fresh. - Use a scene/story director to select
+backgrounds based on the chapter and dialogue. - A mountain scene should
+feel like the mascot is actually trekking there; a space pod should feel
+like a complete scene, not a static background image. - Include
+foreground, midground, background, depth, lighting, atmosphere, and
+subtle environmental motion where appropriate. - Use high-quality visual
+assets and transitions. Avoid cheap generic gradients, neon overload,
+clutter, and repetitive stock-looking visuals. - Make backgrounds
+efficient: cache assets, load lazily, avoid unnecessarily large memory
+use, and provide a graceful fallback.
+
+Scene variety: - Do not choose a different background randomly for every
+slide without narrative reason. - Use a scene sequence that makes sense.
+A chapter may begin in Headquarters, move to the archive, then return to
+the control room. - Keep continuity within a chapter. - Allow occasional
+surprise scene changes for humour or dramatic reveals. - Use the user’s
+previous editions to avoid repeating the exact same opening scene and
+sequence every year.
+
+============================================================ 10.
+FULL-APP BIRTHDAY THEME TRANSFORMATION
+============================================================
+
+On the birthday experience: - Temporarily transform the theme of the
+ENTIRE Luma app, not just the wrap screen. - Apply the birthday palette
+and visual identity consistently across Home, Calendar, College,
+Reviews, Settings, and other app areas. - Adapt buttons, backgrounds,
+navigation, cards, icons, progress indicators, widgets where supported,
+and mascot presentation. - Keep text readable and preserve
+contrast/accessibility. - Make the birthday state feel special,
+immersive, and cohesive. - Do not permanently overwrite the user’s
+normal theme preferences. - Save the original theme configuration and
+restore it safely when the birthday experience ends or the birthday mode
+is dismissed. - Handle app crashes, process death, reboot, and app
+update without leaving the entire app stuck in birthday mode. - If the
+user chooses to keep birthday styling for the full day, allow that.
+Otherwise restore at the configured time or after the experience. -
+Provide settings for birthday theme duration and intensity. - Custom
+event experiences may use a scene-specific treatment without changing
+the whole app unless the user enables that option. - Never let a theme
+transition break contrast, layout, navigation, or existing theme
+customisation.
+
+============================================================ 11. THE
+YEARLY WRAP — STORY CHAPTERS AND CONTENT
+============================================================
+
+Create a dynamically generated experience, normally around 25–40 slides
+when there is enough meaningful data. It can be shorter or longer. Do
+not force a fixed slide count. Do not add filler slides to hit a number.
+
+Use chapters such as the following, selecting and ordering them based on
+the user’s actual year:
+
+A. THE ARRIVAL - A memorable birthday opening. - A scene that changes
+each year. - Mascot introduction and a personalised line. - A clear
+“Your year, from [date] to [date]” title. - If this is a special age,
+acknowledge it naturally. - Avoid generic “Happy birthday, user”
+screens.
+
+B. THE YEAR IN ONE GLANCE - Total recorded productive hours. - Average
+productive hours per relevant day or block, using Luma’s existing
+calculation rules. - Best month / day where meaningful. - Number of
+tasks completed, deadlines met, streaks, points, and other existing
+measures. - Sleep statistics if recorded. - Other meaningful data
+already tracked by Luma. - Use animated counters and visual
+storytelling.
+
+C. HEADQUARTERS DATA DRAMA - Mascot reviews the archive. - Funny data
+correction or discovery. - Compare the previous year, multi-year
+history, and lifetime statistics only when records support it. - Do not
+pretend that a missing year is a zero year. - Use this chapter for
+humour and surprising discoveries.
+
+D. PRODUCTIVITY AND CONSISTENCY - Productive hours. - Distribution
+across days/months. - Consistency and variability. - Best sustained
+period. - Comebacks after low-activity periods. - Task completion and
+deadline reliability. - Points and block performance, using the exact
+existing Luma rules. - Do not reward a high total alone if it hides
+inconsistency or burnout signals. - Do not infer health conditions or
+diagnose the user.
+
+E. ACADEMIC JOURNEY - Semester-by-semester progress. - Subject-wise
+marks and performance. - Exam scores and improvement. - Internal
+assessments. - Attendance and attendance reliability. - Academic
+milestones. - Best performance and meaningful improvement. - Strongest
+subject and areas that may need attention, only when enough data
+exists. - Academic comeback. - Preparation/study hours only if actually
+recorded. - Semester progression and subject mastery indicators only
+when supported. - Preserve semester boundaries. Never mix exam papers,
+marks, or attendance from different semesters incorrectly. - Distinguish
+achievement/results from activity (study hours, attendance,
+preparation). - Never present pending attendance as absent or count it
+as conducted. - Do not fabricate ranks, grades, awards, or outcomes.
+
+F. PROJECTS AND THINGS BUILT - Apps, projects, creations, or other
+tracked work. - Completed, ongoing, paused, and abandoned projects must
+be labelled accurately. - Celebrate actual progress, not merely project
+creation. - Show milestones, versions, launches, and meaningful changes
+where records exist. - Do not call an unfinished project a completed
+success. - If Luma itself or another app/project is tracked, show it as
+a creation story.
+
+G. ENTERTAINMENT YEAR - Movies and main TV series, not an overwhelming
+list of every tiny item. - Watch history and ratings if available. -
+Favourite reviews and high-detail reviews. - Highlight positive or
+personally meaningful reviews. - Do not expose negative reviews as a
+joke or embarrass the user with private opinions. - Compare the user’s
+ratings with their own past ratings where meaningful. - Show unusual
+viewing patterns and memorable favourites. - Do not invent titles or
+ratings.
+
+H. GALLERY AND DIARY MEMORIES - Select meaningful photos from the user’s
+Gallery and relevant Diary entries. - Use event photos and user-curated
+highlights when available. - Build photo-led slides, timelines,
+collages, and fullscreen memory moments. - Preserve original photo
+quality and orientation. - Do not copy or duplicate original media
+unnecessarily. - Use references to existing files/records where
+possible. - Respect hidden/private folders, locked content, and user
+exclusions. - Never expose private photos or diary text in a
+notification preview. - Let the user control whether Gallery and Diary
+content is included. - Do not infer sensitive attributes from photos. -
+If no suitable photos exist, do not generate fake memories.
+
+I. PERSONALITY / BEHAVIOUR LABELS - Derive playful labels from repeated,
+meaningful behaviour patterns, for example: Night Owl, Last-Minute
+Specialist, Academic Comeback, Builder, Serial Planner, Consistency
+Machine, Entertainment Critic, Deadline Sprinter, Quiet Achiever. -
+These are humorous story labels, not clinical or fixed personality
+assessments. - Only assign a label when the data supports it. - Labels
+can change each year. - Allow multiple labels or none. - Explain the
+funny evidence behind the label.
+
+J. GOALS, EXPECTATIONS, AND REALITY - Compare goals with actual recorded
+outcomes. - Show achievements, missed targets, changed priorities, and
+unfinished goals with context. - Distinguish “not achieved” from “not
+recorded”. - Do not assume the user failed when there is no data. - Use
+gentle teasing when appropriate. - Give practical, specific
+encouragement when there is a real basis for it. - Avoid shame, insults,
+guilt, or moral judgement.
+
+K. BIGGEST WINS - Select the most meaningful achievements from the
+year. - Include both large and small wins where supported. - Explain why
+each was selected. - Avoid choosing only the largest numerical value.
+
+L. UNUSUAL DISCOVERIES - Interesting trends, unexpected comparisons,
+memorable days, unexpected improvement, or surprising facts. - Only use
+verified data. - Do not fabricate a “fun fact” just to fill a slide.
+
+M. PAST-SELF TRANSMISSIONS - Show only time-capsule messages whose
+delivery age/date is due. - Never force a new message. - Use the special
+reveal sequence described in the Time Capsule section. - Preserve the
+exact original message.
+
+N. THE FINAL SCENE - A meaningful, personal closing from the mascot. - A
+short reflection on the year. - Acknowledge what changed and what
+remains unfinished without turning the ending into a lecture. - Optional
+next-year intention or prediction, only if the user chooses. - A
+memorable final animation and a route back to Luma. - A “Replay this
+year” and “View archive” action. - Offer the option to create a future
+time-capsule message, but never force it.
+
+O. SECRET ENDING - Include a rare, unpredictable, context-aware secret
+scene or small surprise. - Do not reveal the exact secret-ending logic
+in ordinary settings or the implementation summary. - It must be safe,
+respectful, and based on genuine context. - Do not make it appear every
+year. - It may be a hidden HQ room, an unexpected mascot moment, a
+callback to an old joke, a small animation, or a meaningful memory. - Do
+not hide essential information behind the secret ending.
+
+============================================================ 12. A
+LARGE, CONDITION-AWARE DIALOGUE AND REACTION SYSTEM
+============================================================
+
+Do not use one fixed set of lines or a few generic templates.
+
+Build a broad dialogue system with: - Multiple dialogue variants for
+each scene type. - Multiple emotional tones. - Condition-aware
+dialogue. - Context-aware callbacks to earlier years. - Different
+opening styles. - Different transitions. - Different reactions to
+data. - Different lines for old and recent time-capsule messages. -
+Different lines for ordinary birthdays, milestone birthdays, and custom
+events. - Different responses when there is a lot of data, very little
+data, missing data, a major achievement, a difficult year, a comeback,
+or a surprising change. - Dialogue history to reduce repetition across
+years. - A safe fallback line if generated dialogue is unavailable.
+
+Example condition groups: 1. Strong overall year. 2. Mixed year with
+wins and setbacks. 3. Difficult or low-activity year. 4. Major comeback
+after a difficult period. 5. High productivity but poor consistency. 6.
+Low recorded hours but major academic achievements. 7. Strong academic
+improvement. 8. Academic decline or missed expectations. 9. Excellent
+attendance. 10. Attendance concerns. 11. Many completed projects. 12.
+Several unfinished projects. 13. A long-running project finally
+completed. 14. A new project started. 15. A year with many
+memories/photos. 16. A year with very few photos or records. 17. A
+highly active entertainment year. 18. A year with little tracked
+entertainment. 19. A time capsule written many years ago. 20. A recently
+written time capsule. 21. Several time capsules due at once. 22. A
+message whose prediction came true. 23. A message whose prediction did
+not come true. 24. A message whose outcome cannot be determined. 25. A
+special age/decade edition. 26. A custom event with dramatic
+misdirection enabled. 27. A custom event without misdirection. 28. A
+first birthday wrap after joining Luma. 29. A birthday wrap after
+multiple years of history. 30. A birthday missed because the app was not
+opened. 31. A birthday experience resumed after interruption. 32. A user
+who skips slides quickly. 33. A user who replays old editions. 34. A
+year where the user changed goals. 35. A year where the user exceeded
+their own expectations. 36. A year with major life events entered
+manually. 37. A year where the data is contradictory or incomplete.
+
+For each condition, create multiple variations and select based on: -
+Actual evidence. - Emotional context. - Previous dialogue history. -
+Current scene. - Mascot expression and pose. - User’s chosen
+humour/intensity settings. - Whether the current moment is celebratory,
+reflective, serious, or sensitive.
+
+The mascot should have a recognisable personality: witty, observant,
+curious, occasionally dramatic, sometimes ridiculous, loyal, and
+genuinely supportive. It should not sound like a corporate assistant or
+a generic motivational quote generator.
+
+Tone range: - Funny and absurd. - Dry humour. - Playful sarcasm. - Mock
+outrage. - Calm and thoughtful. - Proud and celebratory. - Quietly
+emotional. - Serious and respectful. - Gentle encouragement. - Honest
+disappointment when supported by facts. - Hopeful and practical.
+
+Rules: - Never be cruel, humiliating, abusive, or relentlessly
+negative. - Never use sensitive personal information as a joke. - Never
+infer mental or physical health conditions. - Do not shame the user for
+low productivity, missed tasks, grades, attendance, finances, or
+personal circumstances. - Do not call the user lazy, useless, a failure,
+or similar. - If the data is uncertain, say so naturally. - If a year
+was difficult, acknowledge it without forcing positivity. - Do not
+celebrate an outcome that did not happen. - Do not repeat the same joke,
+opening, or closing in consecutive years. - Do not make every slide a
+joke. Use emotional pacing: humour, surprise, reflection, excitement,
+quiet moments, and a satisfying ending. - Do not overuse the mascot’s
+name or catchphrases.
+
+Use AI-generated dialogue only if the current app architecture supports
+it safely and reliably. Prefer a hybrid system: - Verified local data
+calculations. - Curated dialogue patterns and condition rules. -
+Optional AI-generated variations grounded in a structured,
+privacy-filtered data summary. - Validation that generated dialogue does
+not invent facts, expose excluded data, or alter user-written
+messages. - Cached final dialogue so the same edition can be replayed
+consistently. - Offline fallback dialogue. - No repeated expensive
+generation every time a slide is opened.
+
+============================================================ 13. DATA,
+METRICS, AND HONESTY
+============================================================
+
+Reuse Luma’s existing data as the source of truth.
+
+Potential data sources: - Productivity/hour tracking. - Time blocks and
+points. - Tasks and deadlines. - Streaks and habits. - Sleep logs. -
+Calendar events. - College semesters, subjects, attendance, exams,
+marks, assessments, and reviews. - Bytewise/learning progress if that
+feature and its data still exist. - Projects and milestones. - Media
+watch history and reviews. - Gallery and Diary. - User-entered events
+and achievements. - Prior yearly wrap snapshots. - Time Capsule
+Messages.
+
+Possible derived metrics, only where supported: - Execution/completion
+rate. - Deadline reliability. - Productivity consistency. - Best
+sustained period. - Comeback/recovery after a low-activity period. -
+Academic improvement. - Attendance reliability. - Subject performance
+trend. - Learning velocity. - Project completion rate. - Goal
+achievement rate. - Sleep schedule consistency, without health
+diagnosis. - Long-term trend across recorded years.
+
+Data integrity rules: - Missing data is NOT zero. - Pending is NOT
+absent. - Future scheduled work is NOT completed work. - Do not count
+future time blocks in a completed-period average. - Respect the exact
+existing Luma rules for points, blocks, attendance, deadlines, and
+semester calculations. - Do not silently alter the meaning of an
+existing metric. - Do not merge different academic semesters. - Do not
+count duplicate media records. - Do not treat a project as complete
+merely because it exists. - Clearly label estimates and derived
+metrics. - Use comparable date ranges. - Explain unusual calculations in
+a short optional detail view. - Do not invent financial, health,
+educational, or personal details. - Do not create a false impression
+that Luma has tracked years before it was installed.
+
+Create an immutable snapshot for each completed wrap: - Edition
+identifier. - Period start/end. - User age at edition time. - Creation
+timestamp and local time zone. - Data source/version references where
+appropriate. - Calculated metrics and calculation version. - Selected
+achievements and memories. - Slide sequence. - Dialogue and scene
+selections. - Delivered capsule message references. - Completion
+status. - Theme state metadata needed for replay. - Any user edits or
+exclusions.
+
+Do not rewrite an old wrap every time current data changes. A replay
+should show the saved edition as it was delivered. If a correction
+feature is added, preserve the original snapshot and clearly record the
+correction.
+
+============================================================ 14. EVENT
+PHOTOS AND MEMORY ATTACHMENTS
+============================================================
+
+The profile and event system must allow the user to attach event photos.
+
+Support: - Profile photo. - Birthday/event cover photo. - Multiple event
+photos. - Optional selected Gallery photos. - Optional photos attached
+to a Time Capsule Message. - Optional captions and dates. - Preview,
+reorder, remove, and replace before saving. - Fullscreen viewing during
+the wrap. - Respect image orientation and aspect ratio. - Use Android
+Photo Picker or existing user-selected access. Do not request broad
+storage permissions if not needed. - Store references safely and handle
+deleted/moved files. - If an image is unavailable, show a graceful
+fallback and do not crash. - Avoid unnecessary duplicate copies of the
+same image. - Include media references in backup/restore as
+appropriate. - Respect locked folders, excluded albums, and privacy
+settings.
+
+============================================================ 15.
+INTERACTION, ANIMATION, AND PRESENTATION
+============================================================
+
+The experience must be genuinely interactive.
+
+Core controls: - Tap or swipe to continue. - Previous and next. -
+Progress indicator. - Pause/resume. - Skip current slide. - Skip
+chapter. - Chapter overview. - Replay slide or chapter where useful. -
+Replay full edition. - Expand a statistic for more detail. -
+Tap-to-reveal selected surprises. - Open photos fullscreen. - Open
+linked Luma record where appropriate. - View archive. - Exit safely and
+resume later.
+
+Visual behaviour: - Animated number counters. - Smooth chart reveals. -
+Staggered text and object entrances. - Mascot reactions timed to
+dialogue. - Background/environment animation. - Scene transitions. -
+Layered parallax where performance permits. - Photo transitions and
+memory collages. - Special reveal animations for achievements and time
+capsules. - Occasional playful interruptions and unexpected visual
+gags. - Appropriate pauses for emotional moments. - Do not make every
+slide use the same animation. - Avoid excessive motion, jank, or battery
+drain. - Support reduced motion and user preferences.
+
+Design: - Premium, polished, spacious, and coherent. - Use Luma’s
+existing visual identity as the foundation. - Strong typography and
+clear hierarchy. - Bright, modern, carefully selected colours; avoid
+cheap neon and clutter. - Avoid turning every slide into a bordered
+card. - Full-screen cinematic scenes should be used when appropriate. -
+All text must remain readable on small Android screens. - Handle system
+bars, display cut-outs, gesture navigation, and different aspect
+ratios. - No controls hidden behind navigation bars. - Respect font
+scaling and accessibility.
+
+============================================================ 16.
+SETTINGS AND USER CONTROL
+============================================================
+
+Add a clear settings area for this entire system.
+
+Profile: - Edit display name. - Date of birth. - Automatically
+calculated current age. - Profile photo. - Time zone and date
+preferences. - Personal description. - Important dates.
+
+Birthday / Yearly Wrap: - Enable/disable automatic birthday wrap. -
+Automatic presentation on birthday. - Birthday theme duration. -
+Full-app birthday theme on/off. - Birthday notification preference. -
+Humour intensity. - Emotional tone preference. - Mascot animation
+intensity. - Reduced motion. - Background music/audio should remain OFF
+unless the user explicitly enables it; mascot voice is not supported. -
+Haptics on/off. - Gallery inclusion. - Diary inclusion. - Entertainment
+inclusion. - Academic content inclusion. - Personal comparisons
+on/off. - Privacy settings. - Replay/archive.
+
+Time Capsule: - Create multiple messages. - Delivery age/date. -
+Draft/sealed/upcoming/delivered status. - Edit/delete before delivery. -
+Archive delivered messages. - Notification preview privacy. - Optional
+attachments. - Reply to delivered letters.
+
+Custom Events: - Add/edit/delete events. - Event photos. - Dramatic
+misdirection on/off. - Special scene on/off. - Recurrence. - Reminder
+preferences.
+
+Special Milestones: - Select milestone ages. - Create custom milestone
+ages. - Enable/disable decade editions. - Choose longer edition style. -
+Manage milestone events.
+
+Do not make the settings overwhelming. Use clear groups, sensible
+defaults, concise explanations, and expandable advanced controls.
+
+============================================================ 17. ARCHIVE
+AND REPLAY ============================================================
+
+Create a dedicated archive that contains: - Every yearly birthday
+wrap. - Special age/decade editions. - Achievement editions. - Custom
+event experiences. - Delivered time-capsule messages. - Past snapshots
+and their exact original dialogue. - Associated photos and selected
+memories where available.
+
+Archive features: - Timeline by year/age. - Filter by birthday,
+milestone, event, or time capsule. - Open and replay an edition. - View
+the exact period and age. - Compare editions where meaningful. - Do not
+change old content when a new year arrives. - Clearly label unavailable
+media. - Do not expose sealed future messages in the archive before
+delivery.
+
+============================================================ 18. FAILURE
+HANDLING AND RELIABILITY
+============================================================
+
+This feature is a once-a-year surprise. A failure may mean the user
+waits an entire year to experience it again. Reliability is therefore a
+primary product requirement, not a final polish item.
+
+Build robust handling for: - Birthday date calculation. - Leap years. -
+Time zone changes. - Device clock changes. - App closed on birthday. -
+App not opened for several days. - Device reboot. - App process killed
+during presentation. - App update during birthday mode. - Offline
+device. - Notification permission denied. - Battery optimisation. -
+Missing or corrupt photo. - Deleted Gallery item. - Empty database. -
+Partial data. - Large history. - Failed AI generation. - Slow device. -
+Low memory. - Interrupted animations. - User exits midway. - User
+changes birthday in Profile. - Multiple events on the same date. -
+Several time capsules due on the same date. - Duplicate trigger
+attempts. - Database migration failure.
+
+Reliability principles: - Persist a pending birthday/event state before
+trying to present it. - Use idempotent processing so the same edition is
+not created twice. - Save slide progress and allow resume. - Do not mark
+a message delivered until its reveal has been safely committed. - Do not
+lose a due message if the user exits before reading it. - Keep a clear
+state machine for scheduled, pending, presenting, paused, completed,
+dismissed, and archived. - Restore the normal app theme after crashes or
+interrupted sessions. - Use transactional database operations for
+important state changes. - Provide internal diagnostics/logging that do
+not expose private message content. - Avoid repeated background
+polling. - Do not rely on a single notification as the only trigger. -
+Make the birthday due-state discoverable when Luma opens, even if a
+background task did not run.
+
+============================================================ 19. TESTING
+— DO NOT RELY ON THE USER TO DISCOVER BUGS
+============================================================
+
+The user explicitly does not want to keep checking or testing this
+feature throughout the year. The implementation must include a serious
+test strategy before delivery.
+
+Do not claim absolute perfection or pretend tests prove every real-world
+condition. Instead, maximise reliability with automated tests,
+controlled simulation, code review, and a clear final verification
+report.
+
+Required automated tests: A. Profile and age: - Birth date entry and
+validation. - Age calculation before/on/after birthday. - Leap-day
+birthdays. - Month-end dates. - Time zone boundary behaviour. - Birthday
+changed after previous editions exist.
+
+B. Yearly wrap: - First-ever birthday. - Normal annual birthday. -
+Special age birthday. - App closed on birthday. - App opened days
+later. - App already open at birthday. - User dismisses. - User exits
+halfway. - User resumes. - Duplicate trigger attempts. - Missing data
+and partial data. - Full history and large history.
+
+C. Time capsules: - One message to a future age. - Multiple messages to
+different ages. - Multiple messages to the same age. - Specific-date
+delivery. - Draft editing. - Delete before delivery. - Immutable
+delivered message. - Due message while offline. - Due message when app
+is not opened. - Several due messages together. - User replies to an old
+message. - Ensure no future message is exposed early.
+
+D. Custom events: - Birthday and non-birthday event. - Dramatic
+misdirection enabled/disabled. - Multiple events on same day. -
+Recurring event. - Event photo missing or deleted. - Event date changed.
+
+E. Mascot and scenes: - Every expression state. - Every animation
+transition. - Dialogue-to-expression mapping. - Scene continuity. - HQ
+visual consistency across editions. - Reduced-motion mode. - No
+voice/audio playback. - No repeated identical opening/closing in
+consecutive editions where alternatives exist.
+
+F. Theme: - Full-app birthday theme across all main screens. - Normal
+theme restored after completion. - Restore after process death, crash,
+reboot, and app update. - User’s theme settings preserved. - Contrast
+and accessibility.
+
+G. Data integrity: - Existing metrics match Luma’s source
+calculations. - Missing data is never treated as zero. - Pending
+attendance is not counted as absent. - Semester data is not mixed. -
+Duplicate records are not counted twice. - Old snapshots remain
+unchanged. - Existing monthly wrap remains unchanged.
+
+H. Compatibility and performance: - Different screen sizes and aspect
+ratios. - Gesture navigation and system bars. - Android 16 compatibility
+and the project’s supported Android versions. - Slow device / low
+memory. - Offline operation. - Large photo collections. - No unnecessary
+battery use. - No crashes or ANRs during normal presentation. - No
+unbounded memory growth from animation or image loading.
+
+Create a developer-only test mode that can simulate: - Any birthday date
+and age. - Ordinary birthday. - Special milestone birthday. - A
+non-birthday event. - Old and recent time-capsule messages. - Each
+dialogue condition. - Missing data. - Theme activation and
+restoration. - Interrupted presentation and resume.
+
+The test mode must be hidden from ordinary users or clearly marked as
+developer/testing only. It must never alter the real birthday, current
+age, actual delivery schedule, or real archive.
+
+Before final delivery: - Run the project’s available build. - Run unit
+tests and integration tests. - Run static analysis/lint where
+available. - Verify database migrations from an existing-user
+database. - Verify all important controls actually work. - Verify the
+feature is connected to real Luma records. - Verify no existing feature
+has regressed. - Fix all discovered issues before reporting
+completion. - If a test cannot be run because the environment lacks a
+device/service, state that exact limitation honestly and provide the
+closest automated simulation performed. - Do not ask the user to
+manually test routine cases that can be automated or simulated. - Do not
+say “perfect” or “100% bug-free”. Report what was actually verified.
+
+============================================================ 20.
+IMPLEMENTATION QUALITY AND DELIVERY
+============================================================
+
+Implementation requirements: - Use the project’s existing architecture
+and language. - Keep responsibilities separated: profile, birthday
+scheduler/state, wrap generator, metric aggregation, scene director,
+mascot animation, dialogue engine, time capsule repository, event
+repository, archive, theme controller, and settings. - Use clear models
+and typed states. - Keep business logic out of composables/views where
+appropriate. - Make database migrations safe and backwards-compatible. -
+Avoid duplicate business logic. - Avoid hardcoded user data. - Avoid
+placeholder buttons. - Avoid dead navigation destinations. - Avoid
+TODO-only implementations. - Avoid unnecessary permissions. - Avoid
+unnecessary network access. - Avoid unnecessary battery use. - Use
+robust error handling and meaningful logs without leaking private
+content. - Ensure animations and images are cleaned up when leaving the
+experience. - Keep the normal Luma app fast when the birthday feature is
+not active.
+
+Deliverables: 1. Fully implemented feature in the existing app. 2.
+Updated database/models/repositories/migrations as required. 3. Profile
+and settings integration. 4. Birthday yearly wrap. 5. Special age/decade
+editions. 6. Time Capsule Messages with user-selected delivery age/date
+and multiple messages. 7. Custom event experiences and event photo
+support. 8. Mascot expression/movement system. 9. Consistent
+scene/background system. 10. Whole-app birthday theme with safe
+restoration. 11. Archive and replay. 12. Developer test mode. 13.
+Automated tests and test results. 14. A concise implementation report
+listing: - Files changed. - Features completed. - Database changes. -
+Tests run and results. - Any limitations that genuinely could not be
+verified. - Any manual setup the user must perform, if unavoidable.
+
+Do not stop after producing a plan. Implement the feature.
+
+============================================================ 21. FINAL
+ACCEPTANCE CHECKLIST
+============================================================
+
+The feature is not complete unless all of the following are true:
+
+[ ] User can enter date of birth in a proper Profile area. [ ] Current
+age is calculated automatically and correctly. [ ] User can add a
+profile photo. [ ] User can create events with photos. [ ] Annual
+birthday wrap is automatic and does not require a yearly letter. [ ]
+Birthday wrap uses a birthday-to-birthday period by default. [ ] Special
+age/decade editions are supported. [ ] User can create multiple Time
+Capsule Messages. [ ] Each message can target a chosen future age or
+exact date. [ ] Messages written at different ages can be delivered at
+different future ages. [ ] Messages are not revealed before their due
+date. [ ] Delivered original messages remain unchanged. [ ] Luma
+recognises old versus recent messages and reacts with varied dialogue. [
+] Custom non-birthday dates can trigger their own dramatic scene. [ ]
+Dramatic misdirection is clearly fictional and configurable. [ ]
+Backgrounds and recurring locations maintain visual continuity. [ ]
+Headquarters remains recognisably the same place across years. [ ]
+Mascot has a wide range of expressions and animated movements. [ ]
+Mascot has no voice or spoken audio. [ ] Mascot expressions match the
+emotional context. [ ] Slides have varied, polished animations. [ ] The
+experience is interactive and resumable. [ ] Gallery and Diary memories
+are included only when permitted and available. [ ] Academic
+achievements and semester data are accurate. [ ] Entertainment and
+project information are accurate. [ ] Missing data is never fabricated
+or silently treated as zero. [ ] Entire Luma theme changes during
+birthday mode. [ ] Original theme is restored safely. [ ] Archive
+supports replay of past editions. [ ] Existing monthly wrap remains
+intact and separate. [ ] Existing Luma features and user data remain
+intact. [ ] Developer simulation covers important birthday, event,
+message, theme, and failure conditions. [ ] Automated tests and build
+checks have been run. [ ] Final report states what was genuinely
+verified.
+
+FINAL DIRECTION: Make this feel like Luma has been quietly preparing a
+surprise for the user all year. When the birthday arrives, the user
+should open Luma and feel that the app has transformed into a little
+world built around their memories, growth, humour, achievements, and
+unfinished plans. The mascot should feel alive through expression and
+movement, the scenes should feel coherent and memorable, and the story
+should be personal without inventing facts.
+
+Do not turn this into a generic analytics dashboard. Do not force a
+letter every year. Do not make the user responsible for remembering to
+launch it. Build it as a reliable, polished, deeply personal part of
+Luma.

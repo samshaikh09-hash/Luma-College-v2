@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/subgrid_widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@android:color/transparent">
+
+    <ImageView
+        android:id="@+id/subgrid_bg_image"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription=""
+        android:scaleType="fitXY"
+        android:visibility="gone" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:padding="10dp">
+
+        <!-- Customisable Header (No Attendance) -->
+        <LinearLayout
+            android:id="@+id/subgrid_header_container"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="2dp"
+            android:paddingBottom="6dp">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/subgrid_eyebrow_title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:shadowColor="#CC000000"
+                    android:shadowDx="0"
+                    android:shadowDy="1"
+                    android:shadowRadius="4"
+                    android:text="NOTES &amp; MATERIALS"
+                    android:textColor="#E2E8F0"
+                    android:textSize="9.5sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/subgrid_semester_title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:shadowColor="#CC000000"
+                    android:shadowDx="0"
+                    android:shadowDy="1.5"
+                    android:shadowRadius="5"
+                    android:text="Subjects"
+                    android:textColor="#FFFFFF"
+                    android:textSize="14.5sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <!-- Hidden legacy badge ID retained for safe RemoteViews compatibility -->
+            <TextView
+                android:id="@+id/subgrid_overall_badge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <!-- Empty State -->
+        <TextView
+            android:id="@+id/subgrid_empty_view"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:padding="16dp"
+            android:shadowColor="#CC000000"
+            android:shadowDx="0"
+            android:shadowDy="1"
+            android:shadowRadius="4"
+            android:text="Add subjects in Luma College → Subjects to pin quick-access notes &amp; material icons here."
+            android:textColor="#F8FAFC"
+            android:textSize="12sp"
+            android:visibility="gone" />
+
+        <!-- Icon Grid Container (Up to 12 rounded subject icons: 4 + 4 + 4) -->
+        <LinearLayout
+            android:id="@+id/subgrid_rows_container"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <!-- Row 1 (Slots 0..3) -->
+            <LinearLayout
+                android:id="@+id/subgrid_row_1"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:orientation="horizontal">
+
+                <LinearLayout android:id="@+id/subgrid_slot_0" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:orientation="vertical" android:padding="3dp">
+                    <ImageView android:id="@+id/subgrid_icon_0" android:layout_width="56dp" android:layout_height="56dp" android:contentDescription="Subject 1" android:scaleType="fitCenter" />
+                    <TextView android:id="@+id/subgrid_meta_0" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:ellipsize="end" android:gravity="center" android:maxLines="1" android:shadowColor="#D9000000" android:shadowDx="0" android:shadowDy="1.2" android:shadowRadius="4" android:text="" android:textColor="#FFFFFF" android:textSize="10.5sp" android:textStyle="bold" />
+                </LinearLayout>
+
+                <LinearLayout android:id="@+id/subgrid_slot_1" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:orientation="vertical" android:padding="3dp">
+                    <ImageView android:id="@+id/subgrid_icon_1" android:layout_width="56dp" android:layout_height="56dp" android:contentDescription="Subject 2" android:scaleType="fitCenter" />
+                    <TextView android:id="@+id/subgrid_meta_1" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:ellipsize="end" android:gravity="center" android:maxLines="1" android:shadowColor="#D9000000" android:shadowDx="0" android:shadowDy="1.2" android:shadowRadius="4" android:text="" android:textColor="#FFFFFF" android:textSize="10.5sp" android:textStyle="bold" />
+                </LinearLayout>
+
+                <LinearLayout android:id="@+id/subgrid_slot_2" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:orientation="vertical" android:padding="3dp">
+                    <ImageView android:id="@+id/subgrid_icon_2" android:layout_width="56dp" android:layout_height="56dp" android:contentDescription="Subject 3" android:scaleType="fitCenter" />
+                    <TextView android:id="@+id/subgrid_meta_2" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:ellipsize="end" android:gravity="center" android:maxLines="1" android:shadowColor="#D9000000" android:shadowDx="0" android:shadowDy="1.2" android:shadowRadius="4" android:text="" android:textColor="#FFFFFF" android:textSize="10.5sp" android:textStyle="bold" />
+                </LinearLayout>
+
+                <LinearLayout android:id="@+id/subgrid_slot_3" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:orientation="vertical" android:padding="3dp">
+                    <ImageView android:id="@+id/subgrid_icon_3" android:layout_width="56dp" android:layout_height="56dp" android:contentDescription="Subject 4" android:scaleType="fitCenter" />
+                    <TextView android:id="@+id/subgrid_meta_3" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:ellipsize="end" android:gravity="center" android:maxLines="1" android:shadowColor="#D9000000" android:shadowDx="0" android:shadowDy="1.2" android:shadowRadius="4" android:text="" android:textColor="#FFFFFF" android:textSize="10.5sp" android:textStyle="bold" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Row 2 (Slots 4..7) -->
+            <LinearLayout
+                android:id="@+id/subgrid_row_2"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:orientation="horizontal">
+
+                <LinearLayout android:id="@+id/subgrid_slot_4" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:orientation="vertical" android:padding="3dp">
+                    <ImageView android:id="@+id/subgrid_icon_4" android:layout_width="56dp" android:layout_height="56dp" android:contentDescription="Subject 5" android:scaleType="fitCenter" />
+                    <TextView android:id="@+id/subgrid_meta_4" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:ellipsize="end" android:gravity="center" android:maxLines="1" android:shadowColor="#D9000000" android:shadowDx="0" android:shadowDy="1.2" android:shadowRadius="4" android:text="" android:textColor="#FFFFFF" android:textSize="10.5sp" android:textStyle="bold" />
+                </LinearLayout>
+
+                <LinearLayout android:id="@+id/subgrid_slot_5" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:orientation="vertical" android:padding="3dp">
+                    <ImageView android:id="@+id/subgrid_icon_5" android:layout_width="56dp" android:layout_height="56dp" android:contentDescription="Subject 6" android:scaleType="fitCenter" />
+                    <TextView android:id="@+id/subgrid_meta_5" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:ellipsize="end" android:gravity="center" android:maxLines="1" android:shadowColor="#D9000000" android:shadowDx="0" android:shadowDy="1.2" android:shadowRadius="4" android:text="" android:textColor="#FFFFFF" android:textSize="10.5sp" android:textStyle="bold" />
+                </LinearLayout>
+
+                <LinearLayout android:id="@+id/subgrid_slot_6" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:orientation="vertical" android:padding="3dp">
+                    <ImageView android:id="@+id/subgrid_icon_6" android:layout_width="56dp" android:layout_height="56dp" android:contentDescription="Subject 7" android:scaleType="fitCenter" />
+                    <TextView android:id="@+id/subgrid_meta_6" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:ellipsize="end" android:gravity="center" android:maxLines="1" android:shadowColor="#D9000000" android:shadowDx="0" android:shadowDy="1.2" android:shadowRadius="4" android:text="" android:textColor="#FFFFFF" android:textSize="10.5sp" android:textStyle="bold" />
+                </LinearLayout>
+
+                <LinearLayout android:id="@+id/subgrid_slot_7" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:orientation="vertical" android:padding="3dp">
+                    <ImageView android:id="@+id/subgrid_icon_7" android:layout_width="56dp" android:layout_height="56dp" android:contentDescription="Subject 8" android:scaleType="fitCenter" />
+                    <TextView android:id="@+id/subgrid_meta_7" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:ellipsize="end" android:gravity="center" android:maxLines="1" android:shadowColor="#D9000000" android:shadowDx="0" android:shadowDy="1.2" android:shadowRadius="4" android:text="" android:textColor="#FFFFFF" android:textSize="10.5sp" android:textStyle="bold" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Row 3 (Slots 8..11, shown when 9-12 subjects exist) -->
+            <LinearLayout
+                android:id="@+id/subgrid_row_3"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:orientation="horizontal"
+                android:visibility="gone">
+
+                <LinearLayout android:id="@+id/subgrid_slot_8" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:orientation="vertical" android:padding="3dp">
+                    <ImageView android:id="@+id/subgrid_icon_8" android:layout_width="56dp" android:layout_height="56dp" android:contentDescription="Subject 9" android:scaleType="fitCenter" />
+                    <TextView android:id="@+id/subgrid_meta_8" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:ellipsize="end" android:gravity="center" android:maxLines="1" android:shadowColor="#D9000000" android:shadowDx="0" android:shadowDy="1.2" android:shadowRadius="4" android:text="" android:textColor="#FFFFFF" android:textSize="10.5sp" android:textStyle="bold" />
+                </LinearLayout>
+
+                <LinearLayout android:id="@+id/subgrid_slot_9" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:orientation="vertical" android:padding="3dp">
+                    <ImageView android:id="@+id/subgrid_icon_9" android:layout_width="56dp" android:layout_height="56dp" android:contentDescription="Subject 10" android:scaleType="fitCenter" />
+                    <TextView android:id="@+id/subgrid_meta_9" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:ellipsize="end" android:gravity="center" android:maxLines="1" android:shadowColor="#D9000000" android:shadowDx="0" android:shadowDy="1.2" android:shadowRadius="4" android:text="" android:textColor="#FFFFFF" android:textSize="10.5sp" android:textStyle="bold" />
+                </LinearLayout>
+
+                <LinearLayout android:id="@+id/subgrid_slot_10" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:orientation="vertical" android:padding="3dp">
+                    <ImageView android:id="@+id/subgrid_icon_10" android:layout_width="56dp" android:layout_height="56dp" android:contentDescription="Subject 11" android:scaleType="fitCenter" />
+                    <TextView android:id="@+id/subgrid_meta_10" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:ellipsize="end" android:gravity="center" android:maxLines="1" android:shadowColor="#D9000000" android:shadowDx="0" android:shadowDy="1.2" android:shadowRadius="4" android:text="" android:textColor="#FFFFFF" android:textSize="10.5sp" android:textStyle="bold" />
+                </LinearLayout>
+
+                <LinearLayout android:id="@+id/subgrid_slot_11" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:orientation="vertical" android:padding="3dp">
+                    <ImageView android:id="@+id/subgrid_icon_11" android:layout_width="56dp" android:layout_height="56dp" android:contentDescription="Subject 12" android:scaleType="fitCenter" />
+                    <TextView android:id="@+id/subgrid_meta_11" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:ellipsize="end" android:gravity="center" android:maxLines="1" android:shadowColor="#D9000000" android:shadowDx="0" android:shadowDy="1.2" android:shadowRadius="4" android:text="" android:textColor="#FFFFFF" android:textSize="10.5sp" android:textStyle="bold" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

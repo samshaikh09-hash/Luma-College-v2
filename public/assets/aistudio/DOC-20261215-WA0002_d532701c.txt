@@ -1,0 +1,406 @@
+# LUMA — Upgrade Exam Paper Review & Actual Exam Paper Management
+
+Implement the following feature enhancement in LUMA's existing College → Reviews section.
+
+IMPORTANT: This is an enhancement to the existing application, NOT a redesign or replacement of the current system.
+
+Before making any changes, inspect the existing project architecture, database schema, College module, Reviews module, semester management, subject management, question bank, and existing Paper Prediction functionality.
+
+Understand how everything currently works before implementing anything.
+
+Do not make assumptions about existing data structures. Reuse existing functionality wherever possible.
+
+---
+
+## 1. TWO DISTINCT EXAM PAPER WORKFLOWS
+
+Inside the existing Reviews section, introduce two clearly separated workflows:
+
+### A. Paper Prediction
+
+This is the existing functionality.
+
+It allows students to prepare predicted examination papers using questions from their syllabus/question bank.
+
+Preserve its existing functionality, logic, interface, and semester-wise organization.
+
+STRICT SEMESTER ISOLATION:
+
+- Every predicted paper must belong to exactly one semester.
+- Questions must be selected only from subjects belonging to that semester.
+- Never merge questions, subjects, or question banks from different semesters.
+- If Semester 1 is selected, only Semester 1 subjects and questions can be accessed.
+- Semester 2 must have its own independent question bank and predicted papers.
+- Changing semesters must change the available subjects and questions accordingly.
+- Never automatically combine multiple semesters.
+- Do not modify or migrate existing predicted papers in a way that changes their semester association.
+
+Keep this functionality intact.
+
+### B. Actual Exam Paper Review
+
+This is the new functionality.
+
+I do not always need to predict an examination paper. Sometimes I have already appeared for an actual examination and want to recreate the paper I received, question by question, and review my performance.
+
+Create a dedicated Actual Exam Paper Review workflow.
+
+It must allow me to:
+
+1. Create an actual examination paper.
+2. Select the semester.
+3. Select the subject from that semester.
+4. Enter the examination details.
+5. Add the actual questions that appeared in my examination.
+6. Review each individual question.
+7. Review the entire examination paper.
+8. Save the paper permanently in my examination history.
+
+This must be completely independent of Paper Prediction.
+
+---
+
+## 2. CREATING AN ACTUAL EXAM PAPER
+
+Provide a proper paper creation interface.
+
+Fields:
+
+- Paper title / examination name.
+- Semester.
+- Subject.
+- Examination date.
+- Total marks.
+- Duration (optional).
+- Examination type (optional).
+- Additional notes (optional).
+
+Subject selection must be dynamically restricted to the selected semester.
+
+For example:
+
+Semester 1 → Subject A, Subject B, Subject C.
+
+Semester 2 → Subject D, Subject E, Subject F.
+
+Selecting Semester 1 must NEVER expose Semester 2 subjects or questions.
+
+Allow adding questions through multiple methods:
+
+Method 1: Select from existing question bank
+
+- Browse questions belonging to the selected subject and semester.
+- Search and filter questions.
+- Select individual questions.
+- Add multiple questions to the paper.
+- Preserve their original question bank data.
+- Allow changing their order within this paper without changing their original question bank order.
+
+Method 2: Manually add questions
+
+Allow manually entering questions that appeared in the actual examination but are not present in the existing question bank.
+
+Support:
+- Question text.
+- Question number.
+- Marks.
+- Question type.
+- Optional topic/unit.
+- Optional answer/reference answer.
+- Optional image attachment, if supported by the existing architecture.
+
+Do not force every actual exam question to exist in the question bank.
+
+Actual examination papers must be capable of containing completely new questions.
+
+---
+
+## 3. AI IMPORT FOR ACTUAL EXAM PAPERS
+
+Add an AI Import option specifically for Actual Exam Paper Review.
+
+I should be able to import an examination paper using:
+
+- PDF.
+- Images or photographs of question papers.
+- Scanned documents.
+- Supported document formats already available in the project.
+
+AI should extract:
+
+- Examination name, if available.
+- Subject information, where identifiable.
+- Question numbers.
+- Complete question text.
+- Subquestions and their hierarchy.
+- Marks for each question.
+- Total marks, if identifiable.
+- Instructions.
+- Optional sections and headings.
+
+For example, if a question paper contains:
+
+Q1 (10 Marks)
+A. Explain topic X (5 Marks).
+B. Explain topic Y (5 Marks).
+
+AI must preserve the original structure instead of converting everything into unrelated individual questions.
+
+AI Import Rules
+
+1. Extract the original question wording as accurately as possible.
+2. Never silently rewrite or shorten questions.
+3. Preserve numbering, subquestion relationships, sections, and marks.
+4. Do not invent missing questions or marks.
+5. If information is unclear, flag it for manual correction.
+6. Show an editable preview before importing.
+7. Let me correct, delete, reorder, or add questions before saving.
+8. Verify that the extracted marks and paper total are consistent where possible.
+9. Never automatically import an AI-generated question into the original question bank without my explicit approval.
+
+Semester and subject verification:
+
+The user must select the semester and subject before finalizing the import.
+
+AI can suggest the subject based on the paper, but must not automatically assign the paper to another semester.
+
+The imported paper must remain associated with the selected semester and subject.
+
+---
+
+## 4. INDIVIDUAL QUESTION REVIEW
+
+This is one of the most important parts.
+
+After creating or importing an actual paper, I must be able to review every question individually.
+
+Each question should have its own dedicated review interface.
+
+For each question, support:
+
+- Original question text.
+- Question number.
+- Maximum marks.
+- My attempted answer (optional).
+- Expected/reference answer (optional).
+- Marks obtained.
+- Question difficulty.
+- Whether I attempted the question.
+- Whether my answer was correct, partially correct, or incorrect.
+- What I did well.
+- What I did wrong.
+- What I should improve.
+- Personal notes.
+- Topic/unit association.
+
+I should be able to review questions independently without being forced to fill every field.
+
+Allow navigation between questions using Previous and Next controls.
+
+Display question progress, such as:
+
+Reviewed: 6/10 questions.
+
+Allow editing individual question reviews later.
+
+Marks obtained must never exceed the maximum marks assigned to that question.
+
+---
+
+## 5. COMPLETE EXAM PAPER REVIEW
+
+Apart from individual question reviews, I want a dedicated overall paper review.
+
+After reviewing the paper, provide an overall examination review interface.
+
+Include:
+
+Examination Performance
+- Total maximum marks.
+- Total marks obtained.
+- Percentage.
+- Questions attempted.
+- Questions not attempted.
+- Correct answers.
+- Partially correct answers.
+- Incorrect answers.
+
+Overall Reflection
+- Overall examination experience.
+- What went well?
+- What went wrong?
+- Topics I was confident in.
+- Topics I struggled with.
+- Time management.
+- Difficulty of the paper.
+- Mistakes I made.
+- What I should improve before the next examination.
+- Additional personal notes.
+
+Allow saving the overall review independently of individual question reviews.
+
+The paper must support partially completed reviews. I should be able to save a paper and continue reviewing it later.
+
+Do not calculate a final performance percentage using incomplete or missing marks as though they were zero. Clearly distinguish between reviewed and unreviewed questions.
+
+---
+
+## 6. ACTUAL EXAM PAPER HISTORY
+
+Create a dedicated history/listing area for Actual Exam Paper Reviews.
+
+Organize papers by:
+
+- Semester.
+- Subject.
+- Examination date.
+
+Each paper entry should show useful information before opening it:
+
+- Examination name.
+- Subject.
+- Semester.
+- Examination date.
+- Total marks.
+- Marks obtained, when available.
+- Review completion status.
+
+Opening a paper must display its complete dedicated paper detail and review page, including all questions and the overall examination review.
+
+Allow editing, continuing an incomplete review, and viewing completed reviews.
+
+Deleting a paper must require confirmation.
+
+Deleting an actual examination paper must not delete the original questions from the question bank.
+
+---
+
+## 7. STRICT DATA SEPARATION AND SEMESTER INTEGRITY
+
+This requirement is NON-NEGOTIABLE.
+
+Maintain three distinct concepts:
+
+1. Original Question Bank.
+2. Predicted Examination Papers.
+3. Actual Examination Papers.
+
+They can reference shared question bank entries where appropriate, but their records and workflows must remain separate.
+
+Every examination paper must have an explicit semester association.
+
+Every subject must be validated against its semester.
+
+Every question selected from the question bank must be validated against the paper's subject and semester.
+
+Never:
+- Merge questions from different semesters.
+- Merge subjects from different semesters.
+- Accidentally display another semester's questions.
+- Change the semester of an existing paper automatically.
+- Mix actual examination papers with predicted papers.
+- Delete original question bank entries when deleting a paper.
+- Duplicate existing questions unnecessarily.
+
+Use stable IDs and proper relational references.
+
+If questions are copied into an actual examination paper, preserve a snapshot of the original question text and marks so that subsequent question bank edits do not silently change historical examination records.
+
+---
+
+## 8. UI AND DESIGN REQUIREMENTS
+
+Follow LUMA's existing design language.
+
+Do not redesign the entire College module or the application.
+
+The new functionality must look like a natural, polished extension of the existing Reviews section.
+
+Provide clearly separated navigation for:
+
+- Paper Prediction.
+- Actual Exam Paper Reviews.
+
+Use dedicated pages for paper creation, individual question review, and complete paper review.
+
+Avoid overcrowded screens, unnecessary popups, excessive nested menus, and redundant information.
+
+Maintain:
+- Proper scrolling.
+- Correct Android navigation and back-button behaviour.
+- Keyboard-safe layouts.
+- Proper bottom navigation/system bar insets.
+- Responsive layouts.
+- Consistent typography and spacing.
+- Existing light/dark theme compatibility.
+
+Do not hide Save, Update, or other important actions behind system navigation bars.
+
+---
+
+## 9. BACKWARD COMPATIBILITY AND IMPLEMENTATION SAFETY
+
+This is critical.
+
+Before implementation, inspect all existing dependencies and data relationships.
+
+Do not break or remove:
+
+- Existing Paper Prediction.
+- Existing question bank.
+- Semester management.
+- Subject management.
+- College module.
+- Existing Reviews.
+- Existing examination data.
+- Existing CSV/JSON import functionality.
+- Any unrelated LUMA features.
+
+Database changes must use safe migrations.
+
+Preserve all existing records.
+
+Do not reset the database or recreate existing tables unnecessarily.
+
+Avoid introducing duplicate data, broken references, inconsistent marks calculations, or conflicting semester associations.
+
+Implement proper validation and error handling.
+
+Do not create decorative or nonfunctional buttons. Every new control must actually work.
+
+---
+
+## 10. FINAL TESTING REQUIREMENTS
+
+Before declaring implementation complete, test the following scenarios:
+
+1. Create an actual examination paper in Semester 1.
+2. Confirm only Semester 1 subjects are available.
+3. Add questions from the Semester 1 question bank.
+4. Manually add a question that does not exist in the question bank.
+5. Import an actual paper using AI.
+6. Verify question numbering, subquestions, marks, and structure.
+7. Review individual questions.
+8. Save and reopen an incomplete paper review.
+9. Complete the overall paper review.
+10. Verify marks and percentage calculations.
+11. Create another paper in Semester 2.
+12. Confirm that Semester 1 questions never appear in Semester 2.
+13. Edit an original question bank entry and confirm historical paper snapshots remain unchanged.
+14. Delete an actual paper and verify original question bank entries remain intact.
+15. Verify existing predicted papers still work exactly as before.
+16. Verify existing College and Reviews data remains intact.
+
+Fix any regressions introduced by this implementation.
+
+FINAL INSTRUCTION:
+
+Implement this as a complete, functional feature integrated into the existing LUMA application.
+
+Do not simply create UI mockups or placeholder screens.
+
+Do not make unrelated changes, redesign existing sections, remove features, or simplify existing functionality.
+
+Preserve the current semester-wise Paper Prediction system exactly as it is conceptually intended, and add Actual Exam Paper Review as a separate, fully functional workflow.
+
+Correctness, data integrity, semester isolation, and backward compatibility take priority over visual changes.

@@ -1,0 +1,8 @@
+{
+  "name": "Luma College",
+  "description": "Dedicated offline-first college companion with timetable, smart bunk planner, study vault, exams, results, exact stackable widgets, and 2-way Luma sync.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

@@ -29,7 +29,7 @@ fun LumaCollegeSyncCard(
     val ext = LocalLumaColors.current
     val statusColor = when (state.connectionStatus) {
         LumaCollegeConnectionStatus.LINKED -> ext.success
-        LumaCollegeConnectionStatus.PROVIDER_PENDING -> ext.warning
+        LumaCollegeConnectionStatus.PROVIDER_PENDING -> MaterialTheme.colorScheme.primary
         LumaCollegeConnectionStatus.SIGNING_MISMATCH -> ext.danger
         LumaCollegeConnectionStatus.NOT_INSTALLED -> MaterialTheme.colorScheme.onSurfaceVariant
     }
@@ -50,7 +50,7 @@ fun LumaCollegeSyncCard(
                         imageVector = if (state.connectionStatus == LumaCollegeConnectionStatus.LINKED) {
                             Icons.Rounded.CloudDone
                         } else {
-                            Icons.Rounded.Sync
+                            Icons.Rounded.Autorenew
                         },
                         contentDescription = null,
                         tint = statusColor,
@@ -60,7 +60,7 @@ fun LumaCollegeSyncCard(
             }
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
-                    text = "Luma Sync",
+                    text = "Automatic Luma Sync",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     maxLines = 1,
@@ -77,9 +77,9 @@ fun LumaCollegeSyncCard(
             }
         }
 
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(10.dp))
         Text(
-            text = "Sync semesters, subjects, timetable, attendance, Study Vault, exam plans, predicted papers, actual exam papers, and GTU results with Luma offline via signature-verified IPC or backup JSON.",
+            text = "Runs silently in the background on launch, resume, and after college updates whenever Luma's bridge is available. Backup JSON import/export also works anytime offline.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -143,18 +143,18 @@ fun LumaCollegeSyncCard(
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             LumaPrimaryButton(
-                text = if (state.isSyncing) "Syncing…" else "Sync with Luma",
+                text = if (state.isSyncing) "Syncing…" else "Sync Now",
                 icon = Icons.Rounded.Sync,
                 onClick = onSyncNow,
                 enabled = !state.isSyncing
             )
             LumaTonalButton(
-                text = "Import Luma JSON",
+                text = "Import JSON",
                 icon = Icons.Rounded.FileDownload,
                 onClick = onImportJson
             )
             LumaSecondaryButton(
-                text = "Export Sync JSON",
+                text = "Export JSON",
                 icon = Icons.Rounded.FileUpload,
                 onClick = onExportJson
             )

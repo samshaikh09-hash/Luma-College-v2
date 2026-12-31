@@ -14,7 +14,6 @@ import io.github.impostor343.luma.reminders.ReminderScheduler
 import io.github.impostor343.luma.scoring.LumaScoringInput
 import io.github.impostor343.luma.scoring.PointOverrides
 import io.github.impostor343.luma.scoring.PointRules
-import io.github.impostor343.luma.widgets.QuoteFontStyle
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -181,11 +180,7 @@ class LumaUpgradesTest {
     }
 
     @Test
-    fun quotesMoodFilterMatchesMascotMoodAndNineDistinctFontsWorkAccurately() {
-        assertTrue("Expected at least 8 distinct fonts", QuoteFontStyle.entries.size >= 8)
-        assertEquals(QuoteFontStyle.PLAYFAIR_SERIF, QuoteFontStyle.fromKey("poetic_serif"))
-        assertEquals(QuoteFontStyle.CAVEAT_SCRIPT, QuoteFontStyle.fromKey("calm_italic"))
-
+    fun quotesMoodFilterMatchesMascotMood() {
         assertEquals(MascotExpression.CELEBRATE.label, DailyQuoteProvider.resolveAutoMood(MascotExpression.CELEBRATE))
         assertEquals(MascotExpression.SLEEPY.label, DailyQuoteProvider.resolveAutoMood(MascotExpression.SLEEPY))
         assertEquals(MascotExpression.PANIC.label, DailyQuoteProvider.resolveAutoMood(MascotExpression.PANIC))

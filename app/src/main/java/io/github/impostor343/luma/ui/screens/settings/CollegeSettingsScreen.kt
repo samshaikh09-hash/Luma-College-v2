@@ -247,7 +247,7 @@ fun CollegeSettingsScreen(
                     SettingsActionRow(
                         icon = Icons.Rounded.Widgets,
                         title = "Widgets Studio",
-                        subtitle = "Configure, preview & stack all 6 exact Luma widgets",
+                        subtitle = "Configure, preview & stack all 4 College widgets",
                         accent = MaterialTheme.colorScheme.primary,
                         onClick = onOpenWidgets
                     )

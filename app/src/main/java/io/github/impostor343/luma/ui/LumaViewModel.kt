@@ -2025,11 +2025,24 @@ class LumaViewModel(application: Application) : AndroidViewModel(application) {
         )
     }
 
+    fun triggerSilentLumaCollegeSync(debounceMs: Long = 1_500L) {
+        repo.collegeSyncClient.scheduleSilentAutoSync(
+            scope = viewModelScope,
+            debounceMs = debounceMs,
+            onFinished = { res ->
+                refreshLumaCollegeStatus()
+                if (res.ok && (res.stats.added > 0 || res.stats.updated > 0)) {
+                    LumaWidgetUpdater.refreshAll(getApplication())
+                }
+            }
+        )
+    }
+
     fun syncLumaCollegeNow() {
         if (_collegeSyncState.value.isSyncing) return
         viewModelScope.launch {
             _collegeSyncState.value = _collegeSyncState.value.copy(isSyncing = true, lastError = "")
-            val res = repo.collegeSyncClient.syncNow()
+            val res = repo.collegeSyncClient.syncNow(silent = false)
             val lastMs = repo.collegeSyncClient.lastSyncTimestampMs()
             val lastAt = if (lastMs > 0L) {
                 java.time.Instant.ofEpochMilli(lastMs)

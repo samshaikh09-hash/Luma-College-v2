@@ -111,9 +111,8 @@ class MainActivity : FragmentActivity() {
 
     override fun onResume() {
         super.onResume()
-        val repo = (application as LumaApplication).repository
-        repo.syncManager.reconcileInBackground()
         viewModel.refreshLumaCollegeStatus()
+        viewModel.triggerSilentLumaCollegeSync(debounceMs = 600L)
     }
 
     private fun parseIntent(intent: Intent?) {

@@ -4,15 +4,16 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Binder
 import android.os.Build
+import android.os.Bundle
 import android.os.Process
 import java.security.MessageDigest
 import java.util.Locale
 
 enum class LumaCollegeConnectionStatus(val label: String) {
-    LINKED("Linked to Luma"),
-    PROVIDER_PENDING("Luma installed (Bridge pending)"),
-    NOT_INSTALLED("Luma not installed"),
-    SIGNING_MISMATCH("Signing Mismatch")
+    LINKED("Auto-sync connected"),
+    PROVIDER_PENDING("Auto-sync ready when Luma updates"),
+    NOT_INSTALLED("Local mode (Luma app not installed)"),
+    SIGNING_MISMATCH("Signing key differs from Luma")
 }
 
 /**
@@ -45,12 +46,31 @@ object LumaCollegeSyncAuth {
     fun isTrustedLumaProviderAvailable(context: Context): Boolean {
         if (!isLumaInstalled(context)) return false
         if (!hasMatchingSignature(context, LumaCollegeSyncContract.LUMA_PACKAGE)) return false
-        return runCatching {
-            val provider = context.packageManager.resolveContentProvider(
-                LumaCollegeSyncContract.LUMA_AUTHORITY,
-                0
-            )
+        val resolved = runCatching {
+            val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                PackageManager.ComponentInfoFlags.of(0L)
+            } else {
+                null
+            }
+            val provider = if (flags != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                context.packageManager.resolveContentProvider(LumaCollegeSyncContract.LUMA_AUTHORITY, flags)
+            } else {
+                @Suppress("DEPRECATION")
+                context.packageManager.resolveContentProvider(LumaCollegeSyncContract.LUMA_AUTHORITY, 0)
+            }
             provider != null && provider.packageName == LumaCollegeSyncContract.LUMA_PACKAGE
+        }.getOrDefault(false)
+        if (resolved) return true
+
+        // Fallback handshake probe in case package visibility cache lags after an app update
+        return runCatching {
+            val resp = context.contentResolver.call(
+                LumaCollegeSyncContract.LUMA_URI,
+                LumaCollegeSyncContract.METHOD_HANDSHAKE,
+                null,
+                Bundle().apply { putString(LumaCollegeSyncContract.KEY_CALLER_PACKAGE, context.packageName) }
+            )
+            resp != null && resp.getBoolean(LumaCollegeSyncContract.KEY_OK, false)
         }.getOrDefault(false)
     }
 

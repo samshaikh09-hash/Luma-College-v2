@@ -7,7 +7,6 @@ import android.widget.RemoteViews
 import android.widget.RemoteViewsService
 import io.github.impostor343.luma.MainActivity
 import io.github.impostor343.luma.R
-import io.github.impostor343.luma.data.db.BytewisePlannedLectureEntity
 import io.github.impostor343.luma.data.db.CalendarEventEntity
 import io.github.impostor343.luma.data.db.LumaDatabase
 import io.github.impostor343.luma.data.model.AttendanceStatus
@@ -15,16 +14,14 @@ import io.github.impostor343.luma.data.model.EventCategory
 import io.github.impostor343.luma.data.prefs.LumaPreferences
 import io.github.impostor343.luma.domain.AttendanceCalculator
 import io.github.impostor343.luma.domain.LumaTime
-import io.github.impostor343.luma.sync.BytewisePlansParser
 import kotlinx.coroutines.runBlocking
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 import java.util.Locale
 
 /**
- * Shared classification & visibility rules for the Agenda Widget so everything college-related
- * appears in the College tab (never leaking into Personal) and upcoming exams remain visible
- * even when the general agenda horizon is shorter.
+ * Shared classification & visibility rules for Luma College so only college-related events
+ * appear in Home, Agenda widget, Monthly College Calendar widget, and Quick Search.
  */
 object AgendaWidgetClassifier {
     const val PREF_EXAM_HORIZON_DAYS = "agenda_exam_horizon_days"
@@ -104,7 +101,7 @@ private sealed class AgendaRow {
         val smartBunkColor: Int
     ) : AgendaRow()
 
-    data class PersonalTask(
+    data class CollegeEventRow(
         val eventId: String,
         val fullTitle: String,
         val timeText: String,
@@ -113,8 +110,7 @@ private sealed class AgendaRow {
         val statusColor: Int,
         val dayLabel: String,
         val categoryColor: Int,
-        val completed: Boolean = false,
-        val openBytewiseTab: Boolean = false
+        val completed: Boolean = false
     ) : AgendaRow()
 }
 
@@ -124,20 +120,14 @@ private class AgendaRemoteViewsFactory(
 ) : RemoteViewsService.RemoteViewsFactory {
 
     private var rows: List<AgendaRow> = emptyList()
-
     private var use24h: Boolean = false
 
     override fun onCreate() {}
 
     override fun onDataSetChanged() {
         val prefs = LumaPreferences(context)
-        val section = prefs.getWidgetPrefString(
-            AgendaWidgetProvider.PREF_ACTIVE_SECTION,
-            AgendaWidgetProvider.SECTION_COLLEGE
-        )
         val showLectures = prefs.getWidgetPrefBoolean("agenda_show_lectures", true)
         val showCollegeEvents = prefs.getWidgetPrefBoolean("agenda_show_college_events", true)
-        val showPersonalEvents = prefs.getWidgetPrefBoolean("agenda_show_personal_events", true)
         val showCompleted = prefs.getWidgetPrefBoolean("agenda_show_completed", true)
         val horizonDays = prefs.getWidgetPrefInt("agenda_horizon_days", 7).coerceIn(1, 90)
         val examHorizonDays = prefs.getWidgetPrefInt(
@@ -151,19 +141,11 @@ private class AgendaRemoteViewsFactory(
         val db = LumaDatabase.getInstance(context)
 
         rows = runBlocking {
-            val built = if (section == AgendaWidgetProvider.SECTION_COLLEGE) {
-                buildCollegeRows(db, today, showLectures, showCollegeEvents, showCompleted, horizonDays, examHorizonDays)
-            } else {
-                buildPersonalRows(db, today, showPersonalEvents, showCompleted, horizonDays)
-            }
-            built.take(maxItems)
+            buildCollegeRows(db, today, showLectures, showCollegeEvents, showCompleted, horizonDays, examHorizonDays)
+                .take(maxItems)
         }
     }
 
-    /**
-     * College tab: today's timetable lectures first, then every college-related item
-     * within the configured horizon. Respects all user section toggles.
-     */
     private suspend fun buildCollegeRows(
         db: LumaDatabase,
         today: LocalDate,
@@ -227,10 +209,7 @@ private class AgendaRemoteViewsFactory(
                         else -> Color.parseColor("#1A7F55")
                     }
                     val locationParts = listOf(lec.room, lec.floor, lec.building).filter { it.isNotBlank() }
-                    val loc = when {
-                        locationParts.isEmpty() -> "Classroom: Not set"
-                        else -> locationParts.joinToString(" • ")
-                    }
+                    val loc = if (locationParts.isEmpty()) "Classroom: Not set" else locationParts.joinToString(" • ")
                     out.add(
                         AgendaRow.CollegeLecture(
                             lectureId = lec.id,
@@ -265,87 +244,17 @@ private class AgendaRemoteViewsFactory(
                     )
                 }
                 .sortedWith(compareBy({ it.dateIso }, { it.startTimeMinutes ?: -1 }))
-                .forEach { out.add(toTaskRow(it, todayIso)) }
+                .forEach { out.add(toCollegeEventRow(it, todayIso)) }
         }
 
         return out
     }
 
-    private suspend fun buildPersonalRows(
-        db: LumaDatabase,
-        today: LocalDate,
-        showPersonalEvents: Boolean,
-        showCompleted: Boolean,
-        horizonDays: Int
-    ): List<AgendaRow> {
-        if (!showPersonalEvents) return emptyList()
-        val todayIso = today.toString()
-        val endIso = today.plusDays(horizonDays.toLong()).toString()
-        val customColors = LumaPreferences(context).getCustomCategoryColorsSync()
-
-        data class SortableRow(val dateIso: String, val sortKey: Int, val row: AgendaRow.PersonalTask)
-
-        val combined = mutableListOf<SortableRow>()
-        val personalEvents = db.calendarEventDao().getInRange(todayIso, endIso)
-            .filter { !AgendaWidgetClassifier.isCollegeEvent(it) }
-        val existingEventIds = personalEvents.map { it.id }.toSet()
-        personalEvents
-            .filter { showCompleted || !it.isCompleted }
-            .forEach { evt ->
-                combined.add(
-                    SortableRow(
-                        dateIso = evt.dateIso,
-                        sortKey = evt.startTimeMinutes ?: -1,
-                        row = toTaskRow(evt, todayIso, customColors)
-                    )
-                )
-            }
-
-        val heldModuleIds = BytewisePlansParser.parseStatusSet(db.bytewiseSyncDao().getMetaValue("held_module_ids"))
-        val skippedModuleIds = BytewisePlansParser.parseStatusSet(db.bytewiseSyncDao().getMetaValue("skipped_module_ids"))
-        val heldTopicIds = BytewisePlansParser.parseStatusSet(db.bytewiseSyncDao().getMetaValue("held_topic_ids"))
-        val skippedTopicIds = BytewisePlansParser.parseStatusSet(db.bytewiseSyncDao().getMetaValue("skipped_topic_ids"))
-        val dismissedPlanIds = BytewisePlansParser.parseStatusSet(
-            db.bytewiseSyncDao().getMetaValue(io.github.impostor343.luma.sync.BytewiseSyncManager.META_DISMISSED_PLAN_IDS)
-        )
-        val existingLinksByDay = db.bytewiseSyncDao().getAllSessionLinksSnapshot()
-            .filter { it.day > 0 }
-            .map { it.day }
-            .toSet()
-
-        val planned = db.bytewiseSyncDao().getPlannedLecturesInRange(todayIso, endIso)
-            .filter { it.planItemId !in dismissedPlanIds }
-            .filter { !BytewisePlansParser.isPlanInactive(it, heldModuleIds, skippedModuleIds, heldTopicIds, skippedTopicIds) }
-            .filter { io.github.impostor343.luma.sync.BytewiseSyncManager.eventIdForPlan(it.planItemId) !in existingEventIds }
-            .filter { it.day <= 0 || it.day !in existingLinksByDay }
-        if (planned.isNotEmpty()) {
-            val activeCompletions = db.bytewiseSyncDao().getAllCompletionsSnapshot().filter { it.isActive }
-            val completedDays = activeCompletions.map { it.day }.toSet()
-            val completedSessionIds = activeCompletions.mapNotNull { it.sessionId.ifBlank { null } }.toSet()
-            planned.forEach { plan ->
-                val done = BytewisePlansParser.isCompleted(plan, completedDays, completedSessionIds)
-                if (showCompleted || !done) {
-                    combined.add(
-                        SortableRow(
-                            dateIso = plan.scheduledDate,
-                            sortKey = -1000 + plan.orderInDay,
-                            row = toBytewisePlanRow(plan, done, todayIso, customColors)
-                        )
-                    )
-                }
-            }
-        }
-
-        return combined
-            .sortedWith(compareBy({ it.dateIso }, { it.sortKey }))
-            .map { it.row }
-    }
-
-    private fun toTaskRow(
+    private fun toCollegeEventRow(
         evt: CalendarEventEntity,
         todayIso: String,
         customColors: Map<String, String> = LumaPreferences(context).getCustomCategoryColorsSync()
-    ): AgendaRow.PersonalTask {
+    ): AgendaRow.CollegeEventRow {
         val cat = EventCategory.fromNameOrDefault(evt.category)
         val shortDate = if (evt.dateIso.length >= 5) evt.dateIso.substring(5) else evt.dateIso
         val timeLabel = when {
@@ -368,7 +277,7 @@ private class AgendaRemoteViewsFactory(
             isExamOrDeadline && daysAway != null && daysAway > 7L -> "In ${daysAway}d" to Color.parseColor("#0B57D0")
             else -> "Open" to Color.parseColor("#0B57D0")
         }
-        return AgendaRow.PersonalTask(
+        return AgendaRow.CollegeEventRow(
             eventId = evt.id,
             fullTitle = evt.title,
             timeText = timeLabel,
@@ -378,36 +287,6 @@ private class AgendaRemoteViewsFactory(
             dayLabel = parsedDate?.let { dayBadge(it) } ?: shortDate,
             categoryColor = parseColor(evt.colorHexOverride ?: customColors[cat.name] ?: cat.defaultHex),
             completed = evt.isCompleted
-        )
-    }
-
-    private fun toBytewisePlanRow(
-        plan: BytewisePlannedLectureEntity,
-        completed: Boolean,
-        todayIso: String,
-        customColors: Map<String, String>
-    ): AgendaRow.PersonalTask {
-        val studyCat = EventCategory.READING
-        val shortDate = if (plan.scheduledDate.length >= 5) plan.scheduledDate.substring(5) else plan.scheduledDate
-        val durationPart = plan.estimatedTime.ifBlank { "Bytewise Plan" }
-        val timeLabel = if (plan.scheduledDate == todayIso) {
-            "Today • $durationPart"
-        } else {
-            "$shortDate • $durationPart"
-        }
-        val parsedDate = runCatching { LocalDate.parse(plan.scheduledDate) }.getOrNull()
-        val title = if (plan.day > 0) "Day ${plan.day}: ${plan.title}" else plan.title
-        return AgendaRow.PersonalTask(
-            eventId = plan.planItemId,
-            fullTitle = title,
-            timeText = timeLabel,
-            categoryLabel = "${studyCat.label} • Bytewise",
-            statusLabel = if (completed) "Done" else "Planned",
-            statusColor = if (completed) Color.parseColor("#1A7F55") else Color.parseColor("#0B57D0"),
-            dayLabel = parsedDate?.let { dayBadge(it) } ?: shortDate,
-            categoryColor = parseColor(customColors[studyCat.name] ?: studyCat.defaultHex),
-            completed = completed,
-            openBytewiseTab = true
         )
     }
 
@@ -440,7 +319,7 @@ private class AgendaRemoteViewsFactory(
                     setOnClickFillInIntent(R.id.agenda_college_item_root, fillIntent)
                 }
             }
-            is AgendaRow.PersonalTask -> {
+            is AgendaRow.CollegeEventRow -> {
                 RemoteViews(context.packageName, R.layout.widget_agenda_item_personal).apply {
                     setTextViewText(R.id.agenda_item_day_label, item.dayLabel)
                     setInt(R.id.personal_title_full, "setBackgroundColor", item.categoryColor)
@@ -451,11 +330,7 @@ private class AgendaRemoteViewsFactory(
                     setTextViewText(R.id.personal_status_text, item.statusLabel)
                     setTextColor(R.id.personal_status_text, item.statusColor)
                     val fillIntent = Intent().apply {
-                        if (item.openBytewiseTab) {
-                            putExtra(MainActivity.EXTRA_OPEN_TAB, "bytewise")
-                        } else {
-                            putExtra(MainActivity.EXTRA_OPEN_EVENT_ID, item.eventId)
-                        }
+                        putExtra(MainActivity.EXTRA_OPEN_EVENT_ID, item.eventId)
                     }
                     setOnClickFillInIntent(R.id.agenda_personal_item_root, fillIntent)
                 }
@@ -469,7 +344,7 @@ private class AgendaRemoteViewsFactory(
         val row = rows.getOrNull(position) ?: return position.toLong()
         val key = when (row) {
             is AgendaRow.CollegeLecture -> "lec_${row.dateIso}_${row.lectureId}"
-            is AgendaRow.PersonalTask -> "evt_${row.eventId}"
+            is AgendaRow.CollegeEventRow -> "evt_${row.eventId}"
         }
         return key.hashCode().toLong()
     }
@@ -488,7 +363,6 @@ private class AgendaRemoteViewsFactory(
         return if (luminance > 158) Color.parseColor("#0D223B") else Color.WHITE
     }
 
-    /** Formats a time range in 12h or 24h based on user settings. */
     private fun timeRange(start: Int, end: Int?): String =
         if (end == null) formatMins(start) else "${formatMins(start)} – ${formatMins(end)}"
 

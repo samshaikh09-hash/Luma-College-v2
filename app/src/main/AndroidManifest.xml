@@ -199,20 +199,7 @@
             </intent-filter>
         </receiver>
 
-        <!-- Widget A: Transparent Face-Only Mascot Widget -->
-        <receiver
-            android:name=".widgets.MascotWidgetProvider"
-            android:exported="false"
-            android:label="@string/widget_mascot_label">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/widget_mascot_info" />
-        </receiver>
-
-        <!-- Widget B: Monthly Calendar Widget -->
+        <!-- Widget A: Monthly College Calendar Widget -->
         <receiver
             android:name=".widgets.MonthlyCalendarWidgetProvider"
             android:exported="false"
@@ -228,7 +215,7 @@
                 android:resource="@xml/widget_calendar_info" />
         </receiver>
 
-        <!-- Widget C: College & Personal Agenda Widget -->
+        <!-- Widget B: College Agenda Widget -->
         <receiver
             android:name=".widgets.AgendaWidgetProvider"
             android:exported="false"
@@ -236,7 +223,6 @@
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
                 <action android:name="io.github.impostor343.luma.WIDGET_AGENDA_SELECT_COLLEGE" />
-                <action android:name="io.github.impostor343.luma.WIDGET_AGENDA_SELECT_PERSONAL" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
@@ -247,20 +233,6 @@
             android:name=".widgets.AgendaWidgetService"
             android:exported="false"
             android:permission="android.permission.BIND_REMOTEVIEWS" />
-
-        <!-- Widget D: Transparent Wallpaper Quotes Widget -->
-        <receiver
-            android:name=".widgets.QuoteWidgetProvider"
-            android:exported="false"
-            android:label="@string/widget_quote_label">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                <action android:name="io.github.impostor343.luma.WIDGET_QUOTE_SHUFFLE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/widget_quote_info" />
-        </receiver>
 
         <!-- Widget E: 4x4 Next Lecture / Exam / Submission Widget -->
         <receiver

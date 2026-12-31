@@ -1,10 +1,10 @@
 package io.github.impostor343.luma.ui.screens.settings
 
+import androidx.activity.compose.BackHandler
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.os.Build
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -21,31 +21,19 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.font.Font
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.github.impostor343.luma.data.db.SubjectEntity
 import io.github.impostor343.luma.data.model.MascotExpression
-import io.github.impostor343.luma.data.prefs.CustomStore
 import io.github.impostor343.luma.data.prefs.LumaPreferences
-import io.github.impostor343.luma.data.prefs.QUOTE_MOODS
-import io.github.impostor343.luma.data.prefs.QUOTE_MOOD_ANY
-import io.github.impostor343.luma.data.prefs.QUOTE_MOOD_AUTO
-import io.github.impostor343.luma.data.prefs.QuoteMode
 import io.github.impostor343.luma.domain.SubjectInitials
 import io.github.impostor343.luma.domain.SubjectVisuals
 import io.github.impostor343.luma.ui.LumaUiState
 import io.github.impostor343.luma.ui.components.LumaCard
 import io.github.impostor343.luma.ui.components.LumaDivider
 import io.github.impostor343.luma.ui.components.LumaFilterPill
-import io.github.impostor343.luma.ui.components.LumaMascotImage
 import io.github.impostor343.luma.ui.components.LumaPillBadge
 import io.github.impostor343.luma.ui.components.LumaPrimaryButton
 import io.github.impostor343.luma.ui.components.LumaSecondaryButton
@@ -54,21 +42,11 @@ import io.github.impostor343.luma.ui.components.LumaTonalButton
 import io.github.impostor343.luma.ui.theme.LocalLumaColors
 import io.github.impostor343.luma.ui.theme.MonoFontFamily
 import io.github.impostor343.luma.widgets.AgendaWidgetProvider
-import io.github.impostor343.luma.widgets.MascotWidgetProvider
 import io.github.impostor343.luma.widgets.MonthlyCalendarWidgetProvider
 import io.github.impostor343.luma.widgets.NextClassExamWidgetProvider
 import io.github.impostor343.luma.widgets.NextUpWidgetConfig
 import io.github.impostor343.luma.widgets.SubjectsGridWidgetConfig
 import io.github.impostor343.luma.widgets.SubjectsGridWidgetProvider
-import io.github.impostor343.luma.widgets.QuoteBackgroundStyle
-import io.github.impostor343.luma.widgets.QuoteBlendPalette
-import io.github.impostor343.luma.widgets.QuoteFontStyle
-import io.github.impostor343.luma.widgets.QuoteLayoutStyle
-import io.github.impostor343.luma.widgets.QuoteOutlineStyle
-import io.github.impostor343.luma.widgets.QuoteTextSize
-import io.github.impostor343.luma.widgets.QuoteWidgetProvider
-import io.github.impostor343.luma.widgets.QuoteWidgetRenderer
-import io.github.impostor343.luma.widgets.QuoteWidgetStyle
 
 @Composable
 fun SettingsWidgetsScreen(
@@ -111,16 +89,12 @@ fun SettingsWidgetsScreen(
         showTime: Boolean?
     ) -> Unit = { _, _, _, _, _, _, _, _, _, _, _, _, _ -> }
 ) {
+    BackHandler(onBack = onBack)
     val context = LocalContext.current
     val ext = LocalLumaColors.current
     val settings = state.settings
     val appWidgetMgr = remember { AppWidgetManager.getInstance(context) }
 
-    val mascotCount = remember(state.settings) {
-        runCatching {
-            appWidgetMgr.getAppWidgetIds(ComponentName(context, MascotWidgetProvider::class.java)).size
-        }.getOrDefault(0)
-    }
     val calCount = remember(state.settings) {
         runCatching {
             appWidgetMgr.getAppWidgetIds(ComponentName(context, MonthlyCalendarWidgetProvider::class.java)).size
@@ -129,11 +103,6 @@ fun SettingsWidgetsScreen(
     val agendaCount = remember(state.settings) {
         runCatching {
             appWidgetMgr.getAppWidgetIds(ComponentName(context, AgendaWidgetProvider::class.java)).size
-        }.getOrDefault(0)
-    }
-    val quoteCount = remember(state.settings) {
-        runCatching {
-            appWidgetMgr.getAppWidgetIds(ComponentName(context, QuoteWidgetProvider::class.java)).size
         }.getOrDefault(0)
     }
     val nextClassCount = remember(state.settings) {
@@ -146,17 +115,7 @@ fun SettingsWidgetsScreen(
             appWidgetMgr.getAppWidgetIds(ComponentName(context, SubjectsGridWidgetProvider::class.java)).size
         }.getOrDefault(0)
     }
-    val totalPinned = mascotCount + calCount + agendaCount + quoteCount + nextClassCount + subjectsGridCount
-
-    var quoteStyle by remember { mutableStateOf(QuoteWidgetRenderer.loadStyle(context)) }
-    var previewQuote by remember { mutableStateOf(QuoteWidgetProvider.resolveCurrentQuote(context)) }
-    var previewBackdrop by remember { mutableStateOf("sunset") }
-
-    fun updateQuoteStyle(next: QuoteWidgetStyle) {
-        quoteStyle = next
-        QuoteWidgetRenderer.saveStyle(context, next)
-        QuoteWidgetProvider.refreshNow(context, styleOverride = next)
-    }
+    val totalPinned = calCount + agendaCount + nextClassCount + subjectsGridCount
 
     fun pinWidget(providerClass: Class<*>, label: String) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && appWidgetMgr.isRequestPinAppWidgetSupported) {
@@ -166,10 +125,10 @@ fun SettingsWidgetsScreen(
             if (ok) {
                 onShowMessage("Follow the launcher prompt to place the $label widget.")
             } else {
-                onShowMessage("Long-press your home screen → Widgets → Luma to add $label.")
+                onShowMessage("Long-press your home screen → Widgets → Luma College to add $label.")
             }
         } else {
-            onShowMessage("Long-press your home screen → Widgets → Luma to add $label.")
+            onShowMessage("Long-press your home screen → Widgets → Luma College to add $label.")
         }
     }
 
@@ -215,378 +174,16 @@ fun SettingsWidgetsScreen(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    WidgetCountTile("Mascot", mascotCount, Modifier.weight(1f))
-                    WidgetCountTile("Cal", calCount, Modifier.weight(1f))
+                    WidgetCountTile("Calendar", calCount, Modifier.weight(1f))
                     WidgetCountTile("Agenda", agendaCount, Modifier.weight(1f))
-                    WidgetCountTile("Quotes", quoteCount, Modifier.weight(1f))
-                    WidgetCountTile("Next", nextClassCount, Modifier.weight(1f))
+                    WidgetCountTile("Next Up", nextClassCount, Modifier.weight(1f))
+                    WidgetCountTile("Subjects", subjectsGridCount, Modifier.weight(1f))
                 }
                 Spacer(Modifier.height(12.dp))
                 LumaPrimaryButton(
                     text = "Refresh All Widgets Now",
                     onClick = onRefreshWidgets,
                     icon = Icons.Rounded.Refresh,
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
-        }
-
-        // 1. Companion / Mascot Widget
-        item {
-            LumaCard {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    Box {
-                        LumaMascotImage(
-                            expression = state.mascotExpression,
-                            size = 56.dp,
-                            interactive = true
-                        )
-                        if (settings.mascotShowDeadlineNumber && state.upcomingDeadlinesCount > 0) {
-                            Box(
-                                modifier = Modifier
-                                    .align(Alignment.TopEnd)
-                                    .size(22.dp)
-                                    .clip(CircleShape)
-                                    .background(MaterialTheme.colorScheme.error),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text(
-                                    text = state.upcomingDeadlinesCount.coerceAtMost(99).toString(),
-                                    style = MaterialTheme.typography.labelSmall.copy(fontFamily = MonoFontFamily),
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.onError
-                                )
-                            }
-                        }
-                    }
-                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text("Companion Mascot Widget", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                        Text(
-                            text = "Transparent face widget with live mood & optional deadline counter.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-
-                Spacer(Modifier.height(10.dp))
-                LumaDivider()
-                Spacer(Modifier.height(4.dp))
-
-                SettingsSwitchRow(
-                    title = "Enable Mascot Widget Updates",
-                    subtitle = "Sync mascot mood changes from Home & Sleep mode",
-                    checked = settings.mascotWidgetEnabled,
-                    onCheckedChange = { onUpdateMascot(it, null, null, null) }
-                )
-                SettingsSwitchRow(
-                    title = "Show Deadline Badge",
-                    subtitle = "Displays upcoming due count in top-right corner",
-                    checked = settings.mascotShowDeadlineNumber,
-                    onCheckedChange = { onUpdateMascot(null, it, null, null) }
-                )
-                if (settings.mascotShowDeadlineNumber) {
-                    Spacer(Modifier.height(6.dp))
-                    Text("Deadline Badge Window", style = MaterialTheme.typography.labelLarge)
-                    Spacer(Modifier.height(6.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        listOf(1, 3, 7, 14).forEach { days ->
-                            LumaFilterPill(
-                                label = "${days}d",
-                                selected = settings.widgetMascotDeadlineDays == days,
-                                onClick = {
-                                    onUpdateWidgetSettings(days, null, null, null, null, null, null, null, null, null, null, null, null, null)
-                                }
-                            )
-                        }
-                    }
-                    Spacer(Modifier.height(6.dp))
-                    SettingsSwitchRow(
-                        title = "Include College Exams in Badge",
-                        subtitle = "Count upcoming exams alongside assignments & deadlines",
-                        checked = settings.widgetMascotIncludeExams,
-                        onCheckedChange = {
-                            onUpdateWidgetSettings(null, it, null, null, null, null, null, null, null, null, null, null, null, null)
-                        }
-                    )
-                }
-
-                SettingsSwitchRow(
-                    title = "Automatic Mood Expression",
-                    subtitle = "Reflects daily + monthly score, sleep & exams",
-                    checked = settings.mascotAutoExpression,
-                    onCheckedChange = { onUpdateMascot(null, null, it, null) }
-                )
-
-                if (!settings.mascotAutoExpression) {
-                    Spacer(Modifier.height(6.dp))
-                    Text("Manual Widget Expression", style = MaterialTheme.typography.labelLarge)
-                    Spacer(Modifier.height(6.dp))
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        items(MascotExpression.entries) { expr ->
-                            LumaFilterPill(
-                                label = expr.label,
-                                selected = settings.mascotManualExpression == expr,
-                                onClick = { onUpdateMascot(null, null, null, expr) }
-                            )
-                        }
-                    }
-                }
-
-                Spacer(Modifier.height(10.dp))
-                Text("Widget Tap Action", style = MaterialTheme.typography.labelLarge)
-                Spacer(Modifier.height(6.dp))
-                val tapOptions = listOf(
-                    "home" to "Home",
-                    "calendar" to "Calendar",
-                    "add_event" to "Quick Add",
-                    "freestyle" to "Freestyle"
-                )
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    items(tapOptions) { (key, label) ->
-                        LumaFilterPill(
-                            label = label,
-                            selected = settings.widgetMascotTapAction == key,
-                            onClick = {
-                                onUpdateWidgetSettings(null, null, key, null, null, null, null, null, null, null, null, null, null, null)
-                            }
-                        )
-                    }
-                }
-
-                Spacer(Modifier.height(10.dp))
-                LumaDivider()
-                Spacer(Modifier.height(6.dp))
-
-                Text("Active Task Label on Mascot", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                Text(
-                    text = "Shows your currently active task name or category directly on the Mascot widget — no separate widget needed.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                SettingsSwitchRow(
-                    title = "Show Active Task on Mascot",
-                    subtitle = "Displays active scheduled task, started task, or live Freestyle",
-                    checked = settings.mascotTaskEnabled,
-                    onCheckedChange = {
-                        onUpdateMascotTaskLabel(it, null, null, null, null, null, null, null, null, null, null, null, null)
-                    }
-                )
-                if (settings.mascotTaskEnabled) {
-                    Spacer(Modifier.height(6.dp))
-                    // Live preview
-                    val previewColor = remember(settings.mascotTaskTextColorHex, settings.mascotTaskBgEnabled) {
-                        runCatching {
-                            val raw = settings.mascotTaskTextColorHex.trim()
-                            if (raw.isNotBlank()) Color(android.graphics.Color.parseColor(if (raw.startsWith("#")) raw else "#$raw"))
-                            else if (settings.mascotTaskBgEnabled) Color(0xFF172026) else Color.White
-                        }.getOrDefault(Color(0xFF172026))
-                    }
-                    val previewText = when (settings.mascotTaskMode) {
-                        "CATEGORY" -> "Study"
-                        "BOTH" -> "Study · Deep Focus"
-                        else -> "Deep Focus"
-                    } + if (settings.mascotTaskShowTime) " · 12:15–1:15 PM" else ""
-                    val previewHAlign = when (settings.mascotTaskAlign) {
-                        "START" -> Alignment.Start
-                        "END" -> Alignment.End
-                        else -> Alignment.CenterHorizontally
-                    }
-                    Surface(
-                        shape = RoundedCornerShape(14.dp),
-                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
-                        border = BorderStroke(0.8.dp, ext.cardBorder),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(12.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(settings.mascotTaskGapDp.dp)
-                        ) {
-                            @Composable
-                            fun PreviewPill() {
-                                Box(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    contentAlignment = when (previewHAlign) {
-                                        Alignment.Start -> Alignment.CenterStart
-                                        Alignment.End -> Alignment.CenterEnd
-                                        else -> Alignment.Center
-                                    }
-                                ) {
-                                    Text(
-                                        text = previewText,
-                                        color = previewColor,
-                                        fontWeight = if (settings.mascotTaskBold) FontWeight.Bold else FontWeight.Normal,
-                                        fontSize = with(LocalDensity.current) { settings.mascotTaskTextSp.dp.toSp() },
-                                        maxLines = settings.mascotTaskMaxLines,
-                                        modifier = if (settings.mascotTaskBgEnabled) {
-                                            Modifier
-                                                .clip(RoundedCornerShape(10.dp))
-                                                .background(Color(0xEEF5F7F5))
-                                                .padding(horizontal = 10.dp, vertical = 4.dp)
-                                        } else Modifier
-                                    )
-                                }
-                            }
-                            if (settings.mascotTaskPosition == "TOP") PreviewPill()
-                            LumaMascotImage(expression = state.mascotExpression, size = 56.dp, interactive = false)
-                            if (settings.mascotTaskPosition != "TOP") PreviewPill()
-                        }
-                    }
-
-                    Spacer(Modifier.height(8.dp))
-                    Text("Label Content", style = MaterialTheme.typography.labelLarge)
-                    Spacer(Modifier.height(4.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        listOf("NAME" to "Name", "CATEGORY" to "Category", "BOTH" to "Both").forEach { (k, l) ->
-                            LumaFilterPill(
-                                label = l,
-                                selected = settings.mascotTaskMode == k,
-                                onClick = {
-                                    onUpdateMascotTaskLabel(null, k, null, null, null, null, null, null, null, null, null, null, null)
-                                }
-                            )
-                        }
-                    }
-
-                    Spacer(Modifier.height(8.dp))
-                    Text("Position & Alignment", style = MaterialTheme.typography.labelLarge)
-                    Spacer(Modifier.height(4.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        listOf("BOTTOM" to "Below", "TOP" to "Above").forEach { (k, l) ->
-                            LumaFilterPill(
-                                label = l,
-                                selected = settings.mascotTaskPosition == k,
-                                onClick = {
-                                    onUpdateMascotTaskLabel(null, null, k, null, null, null, null, null, null, null, null, null, null)
-                                }
-                            )
-                        }
-                        Spacer(Modifier.width(4.dp))
-                        listOf("START" to "L", "CENTER" to "C", "END" to "R").forEach { (k, l) ->
-                            LumaFilterPill(
-                                label = l,
-                                selected = settings.mascotTaskAlign == k,
-                                onClick = {
-                                    onUpdateMascotTaskLabel(null, null, null, k, null, null, null, null, null, null, null, null, null)
-                                }
-                            )
-                        }
-                    }
-
-                    Spacer(Modifier.height(8.dp))
-                    Text("Text Size (${settings.mascotTaskTextSp}sp) & Spacing (${settings.mascotTaskGapDp}dp)", style = MaterialTheme.typography.labelLarge)
-                    Slider(
-                        value = settings.mascotTaskTextSp.toFloat(),
-                        onValueChange = {
-                            onUpdateMascotTaskLabel(null, null, null, null, it.toInt(), null, null, null, null, null, null, null, null)
-                        },
-                        valueRange = 9f..18f,
-                        steps = 8
-                    )
-                    Slider(
-                        value = settings.mascotTaskGapDp.toFloat(),
-                        onValueChange = {
-                            onUpdateMascotTaskLabel(null, null, null, null, null, null, null, null, null, it.toInt(), null, null, null)
-                        },
-                        valueRange = 0f..14f,
-                        steps = 13
-                    )
-
-                    Text("Max Lines", style = MaterialTheme.typography.labelLarge)
-                    Spacer(Modifier.height(4.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        listOf(1, 2, 3).forEach { lines ->
-                            LumaFilterPill(
-                                label = "$lines",
-                                selected = settings.mascotTaskMaxLines == lines,
-                                onClick = {
-                                    onUpdateMascotTaskLabel(null, null, null, null, null, lines, null, null, null, null, null, null, null)
-                                }
-                            )
-                        }
-                    }
-
-                    Spacer(Modifier.height(8.dp))
-                    Text("Text Color", style = MaterialTheme.typography.labelLarge)
-                    Spacer(Modifier.height(4.dp))
-                    val swatchOptions = listOf(
-                        "" to "Auto",
-                        "#172026" to "Ink",
-                        "#FFFFFF" to "White",
-                        "#2D6A4F" to "Sage",
-                        "#1E5F9E" to "Ocean",
-                        "#B45309" to "Amber",
-                        "#9D174D" to "Berry"
-                    )
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        items(swatchOptions) { (hex, label) ->
-                            LumaFilterPill(
-                                label = label,
-                                selected = settings.mascotTaskTextColorHex.equals(hex, ignoreCase = true),
-                                onClick = {
-                                    onUpdateMascotTaskLabel(null, null, null, null, null, null, null, null, hex, null, null, null, null)
-                                }
-                            )
-                        }
-                    }
-
-                    SettingsSwitchRow(
-                        title = "Bold Label Text",
-                        subtitle = "Easier to read over busy wallpapers",
-                        checked = settings.mascotTaskBold,
-                        onCheckedChange = {
-                            onUpdateMascotTaskLabel(null, null, null, null, null, null, it, null, null, null, null, null, null)
-                        }
-                    )
-                    SettingsSwitchRow(
-                        title = "Soft Pill Background",
-                        subtitle = "Adds a crisp translucent backdrop behind the text",
-                        checked = settings.mascotTaskBgEnabled,
-                        onCheckedChange = {
-                            onUpdateMascotTaskLabel(null, null, null, null, null, null, null, it, null, null, null, null, null)
-                        }
-                    )
-                    SettingsSwitchRow(
-                        title = "Show Time Range",
-                        subtitle = "Append start–end time next to active task",
-                        checked = settings.mascotTaskShowTime,
-                        onCheckedChange = {
-                            onUpdateMascotTaskLabel(null, null, null, null, null, null, null, null, null, null, null, null, it)
-                        }
-                    )
-                    SettingsSwitchRow(
-                        title = "Hide When Idle",
-                        subtitle = "Hide label when no task or Freestyle is running",
-                        checked = settings.mascotTaskHideIdle,
-                        onCheckedChange = {
-                            onUpdateMascotTaskLabel(null, null, null, null, null, null, null, null, null, null, it, null, null)
-                        }
-                    )
-                    if (!settings.mascotTaskHideIdle) {
-                        var idleDraft by remember(settings.mascotTaskIdleText) { mutableStateOf(settings.mascotTaskIdleText) }
-                        OutlinedTextField(
-                            value = idleDraft,
-                            onValueChange = {
-                                idleDraft = it
-                                onUpdateMascotTaskLabel(null, null, null, null, null, null, null, null, null, null, null, it, null)
-                            },
-                            label = { Text("Idle text") },
-                            singleLine = true,
-                            modifier = Modifier.fillMaxWidth()
-                        )
-                    }
-                }
-
-                Spacer(Modifier.height(12.dp))
-                LumaTonalButton(
-                    text = "Pin Companion Widget to Home",
-                    onClick = { pinWidget(MascotWidgetProvider::class.java, "Companion Mascot") },
-                    icon = Icons.Rounded.AddToHomeScreen,
                     modifier = Modifier.fillMaxWidth()
                 )
             }
@@ -670,10 +267,10 @@ fun SettingsWidgetsScreen(
         // 3. Configurable Agenda Widget
         item {
             LumaCard {
-                SettingsSectionHeading(icon = Icons.Rounded.ViewAgenda, title = "Configurable Agenda Widget")
+                SettingsSectionHeading(icon = Icons.Rounded.ViewAgenda, title = "College Agenda Widget")
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    text = "Dual-tab College & Personal agenda widget. Toggle individual sections, upcoming horizon, and item density.",
+                    text = "College-only agenda widget showing your live attendance banner, today's lectures, and upcoming exams & submissions.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -681,19 +278,7 @@ fun SettingsWidgetsScreen(
                 LumaDivider()
                 Spacer(Modifier.height(10.dp))
 
-                Text("Active / Default Tab", style = MaterialTheme.typography.labelLarge)
-                Spacer(Modifier.height(6.dp))
-                LumaSegmentedControl(
-                    items = listOf(AgendaWidgetProvider.SECTION_COLLEGE, AgendaWidgetProvider.SECTION_PERSONAL),
-                    selected = settings.widgetAgendaDefaultSection,
-                    labelFor = { if (it == AgendaWidgetProvider.SECTION_COLLEGE) "College Tab" else "Personal Tab" },
-                    onSelect = { sec ->
-                        onUpdateWidgetSettings(null, null, null, null, null, null, sec, null, null, null, null, null, null, null)
-                    }
-                )
-
-                Spacer(Modifier.height(10.dp))
-                Text("Visible Agenda Sections", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                Text("Visible College Sections", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                 Spacer(Modifier.height(4.dp))
 
                 SettingsSwitchRow(
@@ -714,18 +299,10 @@ fun SettingsWidgetsScreen(
                 )
                 SettingsSwitchRow(
                     title = "Upcoming College Events & Exams",
-                    subtitle = "Show exams, assignments & academic deadlines in College tab",
+                    subtitle = "Show exams, assignments & academic deadlines",
                     checked = settings.widgetAgendaShowCollegeEvents,
                     onCheckedChange = {
                         onUpdateWidgetSettings(null, null, null, null, null, null, null, null, null, it, null, null, null, null)
-                    }
-                )
-                SettingsSwitchRow(
-                    title = "Personal Tasks & Events",
-                    subtitle = "Show tasks, projects, reading & custom items in Personal tab",
-                    checked = settings.widgetAgendaShowPersonalEvents,
-                    onCheckedChange = {
-                        onUpdateWidgetSettings(null, null, null, null, null, null, null, null, null, null, it, null, null, null)
                     }
                 )
                 SettingsSwitchRow(
@@ -810,532 +387,11 @@ fun SettingsWidgetsScreen(
 
                 Spacer(Modifier.height(12.dp))
                 LumaTonalButton(
-                    text = "Pin Agenda Widget to Home",
-                    onClick = { pinWidget(AgendaWidgetProvider::class.java, "College & Personal Agenda") },
+                    text = "Pin College Agenda Widget to Home",
+                    onClick = { pinWidget(AgendaWidgetProvider::class.java, "College Agenda") },
                     icon = Icons.Rounded.AddToHomeScreen,
                     modifier = Modifier.fillMaxWidth()
                 )
-            }
-        }
-
-        // 4. Customizable Wallpaper Quotes Widget (Real 9 TTF Fonts + Backgrounds + Solid/Gradient + Moods)
-        item {
-            val density = LocalDensity.current.density
-            val quoteMode = CustomStore.quoteMode.value
-            val customLineCount = CustomStore.customLines.value.count { it.enabled }
-            val moodQuotesOn = CustomStore.moodBasedQuotesEnabled.value
-            val activeMood = CustomStore.activeQuoteMood.value
-            val sourceSummary = buildString {
-                append(
-                    when (quoteMode) {
-                        QuoteMode.BUILT_IN -> "Built-in quotes"
-                        QuoteMode.BOTH -> "Built-in + $customLineCount custom"
-                        QuoteMode.MINE -> if (customLineCount > 0) "$customLineCount custom lines" else "My lines"
-                        QuoteMode.OFF -> if (customLineCount > 0) "$customLineCount custom lines" else "Built-in lines"
-                    }
-                )
-                if (moodQuotesOn) append(" · Mood: $activeMood")
-            }
-
-            val previewBitmap = remember(previewQuote.text, previewQuote.speaker, quoteStyle, density) {
-                QuoteWidgetRenderer.renderQuoteBitmap(
-                    context = context,
-                    quoteText = previewQuote.text,
-                    speaker = previewQuote.speaker,
-                    style = quoteStyle,
-                    widthPx = (320 * density).toInt().coerceIn(480, 960),
-                    heightPx = (180 * density).toInt().coerceIn(270, 540),
-                    density = density
-                )
-            }
-
-            val backdropBrush = remember(previewBackdrop) {
-                when (previewBackdrop) {
-                    "bright" -> Brush.linearGradient(
-                        listOf(Color(0xFFE0F2FE), Color(0xFFFEF3C7), Color(0xFFFCE7F3))
-                    )
-                    "night" -> Brush.linearGradient(
-                        listOf(Color(0xFF0F172A), Color(0xFF1E1B4B), Color(0xFF312E81))
-                    )
-                    else -> Brush.linearGradient(
-                        listOf(Color(0xFF3B1D5E), Color(0xFF9D3C72), Color(0xFFE88D67))
-                    )
-                }
-            }
-
-            LumaCard {
-                SettingsSectionHeading(icon = Icons.Rounded.FormatQuote, title = "Wallpaper Quotes Widget")
-                Spacer(Modifier.height(6.dp))
-                Text(
-                    text = "Every font, color, glass card, outline, shadow, author & mood setting updates your real home-screen Quotes Widget immediately.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Spacer(Modifier.height(6.dp))
-                LumaPillBadge(
-                    label = sourceSummary,
-                    color = MaterialTheme.colorScheme.primary
-                )
-
-                Spacer(Modifier.height(12.dp))
-
-                // Live WYSIWYG widget preview over switchable wallpaper backdrops
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(192.dp)
-                        .clip(RoundedCornerShape(18.dp))
-                        .background(backdropBrush)
-                        .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.5f), RoundedCornerShape(18.dp))
-                        .padding(10.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Image(
-                        bitmap = previewBitmap.asImageBitmap(),
-                        contentDescription = "Quotes widget preview",
-                        contentScale = ContentScale.Fit,
-                        modifier = Modifier.fillMaxSize()
-                    )
-                }
-
-                Spacer(Modifier.height(8.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = "Backdrop:",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    listOf("bright" to "Bright", "sunset" to "Colorful", "night" to "Dark").forEach { (key, label) ->
-                        LumaFilterPill(
-                            label = label,
-                            selected = previewBackdrop == key,
-                            onClick = { previewBackdrop = key }
-                        )
-                    }
-                }
-
-                Spacer(Modifier.height(12.dp))
-                LumaDivider()
-                Spacer(Modifier.height(10.dp))
-
-                // 9 Genuinely Distinct Bundled TTF Fonts
-                Text("Font Family (${QuoteFontStyle.entries.size} Real Fonts)", style = MaterialTheme.typography.labelLarge)
-                Spacer(Modifier.height(8.dp))
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    items(QuoteFontStyle.entries) { fontOpt ->
-                        val selected = quoteStyle.font == fontOpt
-                        val composeFamily = remember(fontOpt) { FontFamily(Font(fontOpt.fontRes)) }
-                        Surface(
-                            shape = RoundedCornerShape(14.dp),
-                            color = if (selected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f) else ext.cardSoftBg,
-                            border = BorderStroke(
-                                width = if (selected) 2.dp else 1.dp,
-                                color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline.copy(alpha = 0.6f)
-                            ),
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(14.dp))
-                                .clickable { updateQuoteStyle(quoteStyle.copy(font = fontOpt)) }
-                        ) {
-                            Column(
-                                modifier = Modifier
-                                    .width(108.dp)
-                                    .padding(horizontal = 10.dp, vertical = 10.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(3.dp)
-                            ) {
-                                Text(
-                                    text = "Aa",
-                                    fontFamily = composeFamily,
-                                    style = MaterialTheme.typography.headlineSmall,
-                                    color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
-                                )
-                                Text(
-                                    text = fontOpt.label,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                                    maxLines = 1
-                                )
-                                Text(
-                                    text = fontOpt.sampleTag,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 1
-                                )
-                            }
-                        }
-                    }
-                }
-
-                Spacer(Modifier.height(12.dp))
-                Text("Widget Card Background", style = MaterialTheme.typography.labelLarge)
-                Spacer(Modifier.height(6.dp))
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    items(QuoteBackgroundStyle.entries) { bg ->
-                        LumaFilterPill(
-                            label = bg.label,
-                            selected = quoteStyle.backgroundStyle == bg,
-                            onClick = { updateQuoteStyle(quoteStyle.copy(backgroundStyle = bg)) }
-                        )
-                    }
-                }
-                if (quoteStyle.backgroundStyle != QuoteBackgroundStyle.TRANSPARENT) {
-                    Spacer(Modifier.height(8.dp))
-                    Text(
-                        text = "Card Opacity: ${(quoteStyle.backgroundOpacity * 100f).toInt()}%",
-                        style = MaterialTheme.typography.labelMedium
-                    )
-                    Slider(
-                        value = quoteStyle.backgroundOpacity,
-                        onValueChange = { raw ->
-                            val snapped = (kotlin.math.round(raw * 20f) / 20f).coerceIn(0.15f, 0.92f)
-                            updateQuoteStyle(quoteStyle.copy(backgroundOpacity = snapped))
-                        },
-                        valueRange = 0.15f..0.92f
-                    )
-                }
-
-                Spacer(Modifier.height(10.dp))
-                Text("Color Mode", style = MaterialTheme.typography.labelLarge)
-                Spacer(Modifier.height(6.dp))
-                val colorMode = when {
-                    quoteStyle.useSolidColor -> "solid"
-                    quoteStyle.useCustomBlend -> "custom"
-                    else -> "palette"
-                }
-                LumaSegmentedControl(
-                    items = listOf("palette", "custom", "solid"),
-                    selected = colorMode,
-                    labelFor = {
-                        when (it) {
-                            "solid" -> "Solid"
-                            "custom" -> "2-Color"
-                            else -> "Palettes"
-                        }
-                    },
-                    onSelect = { mode ->
-                        when (mode) {
-                            "solid" -> updateQuoteStyle(quoteStyle.copy(useSolidColor = true, useCustomBlend = false))
-                            "custom" -> updateQuoteStyle(quoteStyle.copy(useSolidColor = false, useCustomBlend = true))
-                            else -> updateQuoteStyle(quoteStyle.copy(useSolidColor = false, useCustomBlend = false))
-                        }
-                    }
-                )
-
-                Spacer(Modifier.height(10.dp))
-                when (colorMode) {
-                    "solid" -> {
-                        Text("Solid Text Color", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Spacer(Modifier.height(6.dp))
-                        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            items(QuoteWidgetRenderer.CUSTOM_COLOR_SWATCHES) { (_, argb) ->
-                                val selected = quoteStyle.solidColor == argb
-                                Box(
-                                    modifier = Modifier
-                                        .size(32.dp)
-                                        .clip(CircleShape)
-                                        .background(Color(argb))
-                                        .border(
-                                            width = if (selected) 3.dp else 1.dp,
-                                            color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
-                                            shape = CircleShape
-                                        )
-                                        .clickable {
-                                            updateQuoteStyle(quoteStyle.copy(solidColor = argb, useSolidColor = true))
-                                        }
-                                )
-                            }
-                        }
-                    }
-                    "custom" -> {
-                        Text("Top Blend Color", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Spacer(Modifier.height(6.dp))
-                        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            items(QuoteWidgetRenderer.CUSTOM_COLOR_SWATCHES) { (_, argb) ->
-                                val selected = quoteStyle.customStartColor == argb
-                                Box(
-                                    modifier = Modifier
-                                        .size(30.dp)
-                                        .clip(CircleShape)
-                                        .background(Color(argb))
-                                        .border(
-                                            width = if (selected) 3.dp else 1.dp,
-                                            color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
-                                            shape = CircleShape
-                                        )
-                                        .clickable {
-                                            updateQuoteStyle(quoteStyle.copy(customStartColor = argb, useCustomBlend = true, useSolidColor = false))
-                                        }
-                                )
-                            }
-                        }
-                        Spacer(Modifier.height(8.dp))
-                        Text("Bottom Blend Color", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Spacer(Modifier.height(6.dp))
-                        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            items(QuoteWidgetRenderer.CUSTOM_COLOR_SWATCHES) { (_, argb) ->
-                                val selected = quoteStyle.customEndColor == argb
-                                Box(
-                                    modifier = Modifier
-                                        .size(30.dp)
-                                        .clip(CircleShape)
-                                        .background(Color(argb))
-                                        .border(
-                                            width = if (selected) 3.dp else 1.dp,
-                                            color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
-                                            shape = CircleShape
-                                        )
-                                        .clickable {
-                                            updateQuoteStyle(quoteStyle.copy(customEndColor = argb, useCustomBlend = true, useSolidColor = false))
-                                        }
-                                )
-                            }
-                        }
-                    }
-                    else -> {
-                        LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            items(QuoteBlendPalette.entries) { palette ->
-                                val selected = !quoteStyle.useCustomBlend && !quoteStyle.useSolidColor && quoteStyle.palette == palette
-                                val swatchColors = palette.colors.map { Color(it) }
-                                Surface(
-                                    shape = RoundedCornerShape(14.dp),
-                                    color = if (selected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f) else ext.cardSoftBg,
-                                    border = BorderStroke(
-                                        width = if (selected) 2.dp else 1.dp,
-                                        color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline.copy(alpha = 0.6f)
-                                    ),
-                                    modifier = Modifier
-                                        .clip(RoundedCornerShape(14.dp))
-                                        .clickable {
-                                            updateQuoteStyle(quoteStyle.copy(palette = palette, useCustomBlend = false, useSolidColor = false))
-                                        }
-                                ) {
-                                    Column(
-                                        modifier = Modifier
-                                            .width(96.dp)
-                                            .padding(8.dp),
-                                        horizontalAlignment = Alignment.CenterHorizontally,
-                                        verticalArrangement = Arrangement.spacedBy(6.dp)
-                                    ) {
-                                        Box(
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .height(22.dp)
-                                                .clip(RoundedCornerShape(8.dp))
-                                                .background(Brush.horizontalGradient(swatchColors))
-                                                .border(1.dp, Color(palette.darkOutline).copy(alpha = 0.7f), RoundedCornerShape(8.dp))
-                                        )
-                                        Text(
-                                            text = palette.label,
-                                            style = MaterialTheme.typography.labelSmall,
-                                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                                            maxLines = 1
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-
-                Spacer(Modifier.height(12.dp))
-                Text("Text Outline", style = MaterialTheme.typography.labelLarge)
-                Spacer(Modifier.height(6.dp))
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    items(QuoteOutlineStyle.entries) { outline ->
-                        LumaFilterPill(
-                            label = outline.label,
-                            selected = quoteStyle.outline == outline,
-                            onClick = { updateQuoteStyle(quoteStyle.copy(outline = outline)) }
-                        )
-                    }
-                }
-
-                if (quoteStyle.outline != QuoteOutlineStyle.NONE) {
-                    Spacer(Modifier.height(8.dp))
-                    Text(
-                        text = "Outline Thickness: ${(quoteStyle.outlineWidthScale * 100f).toInt()}%",
-                        style = MaterialTheme.typography.labelMedium
-                    )
-                    Slider(
-                        value = quoteStyle.outlineWidthScale,
-                        onValueChange = { raw ->
-                            val snapped = (kotlin.math.round(raw * 20f) / 20f).coerceIn(0.60f, 1.80f)
-                            updateQuoteStyle(quoteStyle.copy(outlineWidthScale = snapped))
-                        },
-                        valueRange = 0.60f..1.80f
-                    )
-                }
-
-                Spacer(Modifier.height(8.dp))
-                Text("Layout Alignment", style = MaterialTheme.typography.labelLarge)
-                Spacer(Modifier.height(6.dp))
-                LumaSegmentedControl(
-                    items = QuoteLayoutStyle.entries,
-                    selected = quoteStyle.layout,
-                    labelFor = {
-                        when (it) {
-                            QuoteLayoutStyle.STAGGERED -> "Staggered"
-                            QuoteLayoutStyle.CENTERED -> "Centered"
-                            QuoteLayoutStyle.LEFT_EDITORIAL -> "Editorial"
-                        }
-                    },
-                    onSelect = { updateQuoteStyle(quoteStyle.copy(layout = it)) }
-                )
-
-                Spacer(Modifier.height(10.dp))
-                SettingsSwitchRow(
-                    title = "Show Author / Speaker",
-                    subtitle = "Display \"— Speaker\" neatly beneath the quote",
-                    checked = quoteStyle.showSpeaker,
-                    onCheckedChange = { updateQuoteStyle(quoteStyle.copy(showSpeaker = it)) }
-                )
-                SettingsSwitchRow(
-                    title = "Italic Slant",
-                    subtitle = "Apply expressive italic tilt to the quote text",
-                    checked = quoteStyle.italicize,
-                    onCheckedChange = { updateQuoteStyle(quoteStyle.copy(italicize = it)) }
-                )
-                SettingsSwitchRow(
-                    title = "ALL CAPS Display",
-                    subtitle = "Transform quote text to bold uppercase poster style",
-                    checked = quoteStyle.uppercase,
-                    onCheckedChange = { updateQuoteStyle(quoteStyle.copy(uppercase = it)) }
-                )
-                SettingsSwitchRow(
-                    title = "Ambient Drop Shadow",
-                    subtitle = "Boost contrast over busy wallpapers",
-                    checked = quoteStyle.dropShadow,
-                    onCheckedChange = { updateQuoteStyle(quoteStyle.copy(dropShadow = it)) }
-                )
-
-                Spacer(Modifier.height(8.dp))
-                Text("Text Size Preset", style = MaterialTheme.typography.labelLarge)
-                Spacer(Modifier.height(6.dp))
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    items(QuoteTextSize.entries) { sz ->
-                        LumaFilterPill(
-                            label = sz.label,
-                            selected = quoteStyle.textSize == sz,
-                            onClick = { updateQuoteStyle(quoteStyle.copy(textSize = sz)) }
-                        )
-                    }
-                }
-
-                Spacer(Modifier.height(10.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Text(
-                        text = "Quote Scale: ${(quoteStyle.textScale * 100f).toInt()}%",
-                        style = MaterialTheme.typography.labelLarge
-                    )
-                    if ((quoteStyle.textScale * 100f).toInt() != 100) {
-                        TextButton(
-                            onClick = { updateQuoteStyle(quoteStyle.copy(textScale = 1.0f)) },
-                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
-                        ) {
-                            Text("Reset", style = MaterialTheme.typography.labelMedium)
-                        }
-                    }
-                }
-                Slider(
-                    value = quoteStyle.textScale,
-                    onValueChange = { raw ->
-                        val snapped = (kotlin.math.round(raw * 20f) / 20f).coerceIn(0.60f, 1.80f)
-                        updateQuoteStyle(quoteStyle.copy(textScale = snapped))
-                    },
-                    valueRange = 0.60f..1.80f
-                )
-
-                Text(
-                    text = "Line Spacing: ${(quoteStyle.lineSpacingScale * 100f).toInt()}%",
-                    style = MaterialTheme.typography.labelLarge
-                )
-                Slider(
-                    value = quoteStyle.lineSpacingScale,
-                    onValueChange = { raw ->
-                        val snapped = (kotlin.math.round(raw * 20f) / 20f).coerceIn(0.85f, 1.45f)
-                        updateQuoteStyle(quoteStyle.copy(lineSpacingScale = snapped))
-                    },
-                    valueRange = 0.85f..1.45f
-                )
-
-                Text(
-                    text = "Letter Spacing: +${(quoteStyle.letterSpacingExtra * 100f).toInt()}%",
-                    style = MaterialTheme.typography.labelLarge
-                )
-                Slider(
-                    value = quoteStyle.letterSpacingExtra,
-                    onValueChange = { raw ->
-                        val snapped = (kotlin.math.round(raw * 50f) / 50f).coerceIn(0.0f, 0.16f)
-                        updateQuoteStyle(quoteStyle.copy(letterSpacingExtra = snapped))
-                    },
-                    valueRange = 0.0f..0.16f
-                )
-
-                Spacer(Modifier.height(8.dp))
-                LumaDivider()
-                Spacer(Modifier.height(8.dp))
-
-                SettingsSwitchRow(
-                    title = "Mascot Mood Quotes",
-                    subtitle = "Show quotes matched to your live Mascot mood (full checklist in Freestyle & Quotes)",
-                    checked = moodQuotesOn,
-                    onCheckedChange = {
-                        CustomStore.setMoodBasedQuotesEnabled(it)
-                        previewQuote = QuoteWidgetProvider.shuffleAndRefresh(context)
-                    }
-                )
-                if (moodQuotesOn) {
-                    Spacer(Modifier.height(6.dp))
-                    val moodChoices = remember { listOf(QUOTE_MOOD_AUTO) + QUOTE_MOODS.filter { it != QUOTE_MOOD_ANY } }
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        items(moodChoices) { m ->
-                            LumaFilterPill(
-                                label = if (m == QUOTE_MOOD_AUTO) "Auto (Live Mascot)" else m,
-                                selected = activeMood.equals(m, ignoreCase = true),
-                                onClick = {
-                                    CustomStore.setActiveQuoteMood(m)
-                                    previewQuote = QuoteWidgetProvider.shuffleAndRefresh(context)
-                                }
-                            )
-                        }
-                    }
-                }
-
-                Spacer(Modifier.height(10.dp))
-                Text("Tap Action", style = MaterialTheme.typography.labelLarge)
-                Spacer(Modifier.height(6.dp))
-                LumaSegmentedControl(
-                    items = listOf(QuoteWidgetStyle.TAP_SHUFFLE, QuoteWidgetStyle.TAP_HOME),
-                    selected = quoteStyle.tapAction,
-                    labelFor = { if (it == QuoteWidgetStyle.TAP_SHUFFLE) "Next Quote" else "Open Luma" },
-                    onSelect = { updateQuoteStyle(quoteStyle.copy(tapAction = it)) }
-                )
-
-                Spacer(Modifier.height(14.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                    LumaSecondaryButton(
-                        text = "Next Quote",
-                        onClick = {
-                            previewQuote = QuoteWidgetProvider.shuffleAndRefresh(context)
-                        },
-                        icon = Icons.Rounded.Shuffle,
-                        modifier = Modifier.weight(1f)
-                    )
-                    LumaTonalButton(
-                        text = "Pin Widget",
-                        onClick = { pinWidget(QuoteWidgetProvider::class.java, "Wallpaper Quotes") },
-                        icon = Icons.Rounded.AddToHomeScreen,
-                        modifier = Modifier.weight(1f)
-                    )
-                }
             }
         }
 

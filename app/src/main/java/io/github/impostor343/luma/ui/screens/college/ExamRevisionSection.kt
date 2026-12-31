@@ -258,12 +258,15 @@ fun ExamRevisionModeDialog(
 
     Dialog(
         onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false)
+        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
     ) {
         Surface(
             modifier = Modifier
                 .fillMaxWidth(0.95f)
-                .fillMaxHeight(0.90f),
+                .fillMaxHeight(0.90f)
+                .statusBarsPadding()
+                .navigationBarsPadding()
+                .imePadding(),
             shape = RoundedCornerShape(28.dp),
             color = ext.cardBg,
             border = BorderStroke(1.dp, ext.cardBorder)

@@ -1,6 +1,18 @@
 package io.github.impostor343.luma.ui
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -14,33 +26,40 @@ import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.automirrored.rounded.Assignment
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.outlined.CalendarViewWeek
-import androidx.compose.material.icons.outlined.FileUpload
 import androidx.compose.material.icons.outlined.Grade
+import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.impostor343.luma.data.db.CalendarEventEntity
 import io.github.impostor343.luma.data.model.AttendanceStatus
-import io.github.impostor343.luma.data.model.EventCategory
 import io.github.impostor343.luma.share.IncomingSharePayload
 import io.github.impostor343.luma.sync.LumaCollegeConnectionStatus
-import io.github.impostor343.luma.ui.components.LumaCard
+import io.github.impostor343.luma.ui.components.bringIntoViewOnFocus
+import io.github.impostor343.luma.ui.components.rememberReducedMotion
 import io.github.impostor343.luma.ui.screens.calendar.EventEditorDialog
 import io.github.impostor343.luma.ui.screens.college.*
 import io.github.impostor343.luma.ui.screens.settings.CollegeSettingsScreen
 import io.github.impostor343.luma.ui.screens.settings.SettingsWidgetsScreen
 import io.github.impostor343.luma.ui.theme.LocalLumaColors
+import io.github.impostor343.luma.ui.theme.LumaExtendedColors
 import io.github.impostor343.luma.ui.theme.LumaTheme
-import java.util.UUID
+import io.github.impostor343.luma.widgets.AgendaWidgetClassifier
+import java.time.LocalDate
+import java.time.temporal.ChronoUnit
 
 data class LaunchDeepLink(
     val openTab: String? = null,
@@ -59,13 +78,22 @@ data class LaunchDeepLink(
 enum class CollegeNavTab(
     val label: String,
     val selectedIcon: ImageVector,
-    val unselectedIcon: ImageVector
+    val unselectedIcon: ImageVector,
+    val collegeSubTabIndex: Int?
 ) {
-    TIMETABLE("Timetable", Icons.Rounded.CalendarViewWeek, Icons.Outlined.CalendarViewWeek),
-    SUBJECTS("Subjects", Icons.AutoMirrored.Rounded.MenuBook, Icons.AutoMirrored.Outlined.MenuBook),
-    EXAMS("Exams", Icons.AutoMirrored.Rounded.Assignment, Icons.AutoMirrored.Rounded.Assignment),
-    RESULTS("Results", Icons.Rounded.Grade, Icons.Outlined.Grade),
-    IMPORT("Import", Icons.Rounded.AutoAwesome, Icons.Outlined.FileUpload)
+    HOME("Home", Icons.Rounded.Home, Icons.Outlined.Home, null),
+    TIMETABLE("Schedule", Icons.Rounded.CalendarViewWeek, Icons.Outlined.CalendarViewWeek, 0),
+    SUBJECTS("Subjects", Icons.AutoMirrored.Rounded.MenuBook, Icons.AutoMirrored.Outlined.MenuBook, 1),
+    EXAMS("Exams", Icons.AutoMirrored.Rounded.Assignment, Icons.AutoMirrored.Rounded.Assignment, 2),
+    RESULTS("Results", Icons.Rounded.Grade, Icons.Outlined.Grade, 3);
+
+    fun accentColor(ext: LumaExtendedColors): Color = when (this) {
+        HOME -> ext.teal
+        TIMETABLE -> ext.dustyBlue
+        SUBJECTS -> ext.subtleLavender
+        EXAMS -> ext.mutedOrange
+        RESULTS -> ext.starGold
+    }
 }
 
 @Composable
@@ -90,11 +118,42 @@ fun LumaApp(
     val allSubjects by viewModel.allSubjects.collectAsStateWithLifecycle()
     val flashConfigs by viewModel.flashConfigs.collectAsStateWithLifecycle()
 
-    LaunchedEffect(Unit) {
-        viewModel.refreshLumaCollegeStatus()
+    // Strictly College-only calendar events everywhere inside Luma College
+    val collegeOnlyState = remember(state) {
+        state.copy(
+            events = state.events.filter { AgendaWidgetClassifier.isCollegeEvent(it) }
+        )
     }
 
-    var activeTab by remember { mutableStateOf(CollegeNavTab.TIMETABLE) }
+    // Silent automatic sync on launch & whenever local college data counts change
+    LaunchedEffect(Unit) {
+        viewModel.refreshLumaCollegeStatus()
+        viewModel.triggerSilentLumaCollegeSync(debounceMs = 800L)
+    }
+    LaunchedEffect(
+        state.semesters.size,
+        state.activeSubjects.size,
+        state.activeLectures.size,
+        state.activeAttendance.size,
+        collegeOnlyState.events.size
+    ) {
+        viewModel.triggerSilentLumaCollegeSync(debounceMs = 2_500L)
+    }
+
+    var activeTab by remember { mutableStateOf(CollegeNavTab.HOME) }
+    val tabBackStack = remember { mutableStateListOf<CollegeNavTab>() }
+    fun navigateToTab(target: CollegeNavTab) {
+        if (target == activeTab) return
+        if (target == CollegeNavTab.HOME) {
+            tabBackStack.clear()
+        } else {
+            tabBackStack.remove(activeTab)
+            tabBackStack.add(activeTab)
+        }
+        activeTab = target
+    }
+
+    var showAiImport by remember { mutableStateOf(false) }
     var showSettings by remember { mutableStateOf(false) }
     var showWidgets by remember { mutableStateOf(false) }
     var showExamPapersHub by remember { mutableStateOf(false) }
@@ -106,6 +165,28 @@ fun LumaApp(
 
     var editingEvent by remember { mutableStateOf<CalendarEventEntity?>(null) }
     var showEventEditor by remember { mutableStateOf(false) }
+
+    // Real system Back button handling at shell level (never exits abruptly from a tab/dialog)
+    val canPopShellBack = showGlobalSearch || showEventEditor || showSemesterDialog ||
+        state.integrityReport != null || openLecturePair != null || showWidgets ||
+        showSettings || showExamPapersHub || showAiImport || tabBackStack.isNotEmpty() ||
+        activeTab != CollegeNavTab.HOME
+
+    BackHandler(enabled = canPopShellBack) {
+        when {
+            state.integrityReport != null -> viewModel.dismissIntegrityReport()
+            showGlobalSearch -> showGlobalSearch = false
+            showEventEditor -> showEventEditor = false
+            showSemesterDialog -> showSemesterDialog = false
+            openLecturePair != null -> openLecturePair = null
+            showWidgets -> showWidgets = false
+            showSettings -> showSettings = false
+            showExamPapersHub -> showExamPapersHub = false
+            showAiImport -> showAiImport = false
+            tabBackStack.isNotEmpty() -> activeTab = tabBackStack.removeAt(tabBackStack.lastIndex)
+            activeTab != CollegeNavTab.HOME -> activeTab = CollegeNavTab.HOME
+        }
+    }
 
     val snackbarHostState = remember { SnackbarHostState() }
     LaunchedEffect(state.snackbarMessage) {
@@ -121,33 +202,44 @@ fun LumaApp(
         if (link.openLectureId != null) {
             showSettings = false
             showWidgets = false
+            showAiImport = false
             openLecturePair = link.openLectureId to (link.openLectureDateIso ?: state.todayIso)
         } else if (link.openSubjectId != null) {
             showSettings = false
             showWidgets = false
-            activeTab = CollegeNavTab.SUBJECTS
+            showAiImport = false
+            navigateToTab(CollegeNavTab.SUBJECTS)
             openSubjectId = link.openSubjectId
         } else if (link.openAddEvent) {
-            activeTab = CollegeNavTab.EXAMS
+            showAiImport = false
+            navigateToTab(CollegeNavTab.EXAMS)
             editingEvent = null
             showEventEditor = true
         } else if (link.openEventId != null) {
-            val found = state.events.firstOrNull { it.id == link.openEventId }
+            val found = collegeOnlyState.events.firstOrNull { it.id == link.openEventId }
             if (found != null) {
                 editingEvent = found
                 showEventEditor = true
             } else {
-                activeTab = CollegeNavTab.EXAMS
+                navigateToTab(CollegeNavTab.EXAMS)
             }
         } else if (link.incomingShare != null) {
             showSettings = false
             showWidgets = false
-            activeTab = CollegeNavTab.IMPORT
+            showAiImport = true
             incomingShare = link.incomingShare
         } else if (link.openTab == "settings") {
             showSettings = true
         } else if (link.openTab == "widgets") {
             showWidgets = true
+        } else if (link.openTab == "home") {
+            showSettings = false
+            showWidgets = false
+            showAiImport = false
+            navigateToTab(CollegeNavTab.HOME)
+        } else if (link.openTab == "exams") {
+            showAiImport = false
+            navigateToTab(CollegeNavTab.EXAMS)
         }
         onDeepLinkConsumed()
     }
@@ -169,17 +261,17 @@ fun LumaApp(
                 .fillMaxSize()
                 .background(MaterialTheme.colorScheme.background)
         ) {
-            // Full-screen routes (with BackHandler)
             when {
                 openLecturePair != null -> {
                     val (lecId, lecDate) = openLecturePair!!
                     LectureDetailScreen(
-                        state = state,
+                        state = collegeOnlyState,
                         lectureId = lecId,
                         initialDateIso = lecDate,
                         onBack = { openLecturePair = null },
                         onMarkAttendance = { semId, subId, lid, dIso, status, reason ->
                             viewModel.markAttendance(semId, subId, lid, dIso, status, reason)
+                            viewModel.triggerSilentLumaCollegeSync()
                         },
                         onWriteLectureReview = { _ -> openLecturePair = null }
                     )
@@ -194,12 +286,15 @@ fun LumaApp(
                         contentAlignment = Alignment.TopCenter
                     ) {
                         SettingsWidgetsScreen(
-                            state = state,
+                            state = collegeOnlyState,
                             onBack = { showWidgets = false },
                             onUpdateMascot = viewModel::updateMascotSettings,
                             onUpdateCalendarTime = viewModel::updateCalendarTimeSettings,
                             onUpdateWidgetSettings = viewModel::updateWidgetSettings,
-                            onRefreshWidgets = { viewModel.showMessage("All widgets refreshed.") },
+                            onRefreshWidgets = {
+                                viewModel.refreshAllWidgets()
+                                viewModel.showMessage("All 4 College widgets refreshed.")
+                            },
                             onShowMessage = viewModel::showMessage,
                             onSaveSubject = viewModel::saveSubject,
                             onUpdateMascotTaskLabel = viewModel::updateMascotTaskLabelSettings
@@ -209,7 +304,7 @@ fun LumaApp(
 
                 showSettings -> {
                     CollegeSettingsScreen(
-                        state = state,
+                        state = collegeOnlyState,
                         syncState = syncState,
                         onBack = { showSettings = false },
                         onOpenWidgets = { showWidgets = true },
@@ -268,7 +363,25 @@ fun LumaApp(
                 }
 
                 else -> {
-                    // Adaptive Spacious Main Shell (NavigationBar on Compact, NavigationRail on Medium/Expanded)
+                    val reducedMotion = rememberReducedMotion()
+                    val hasLowAttendance = remember(state.subjectAttendances) {
+                        state.subjectAttendances.any { it.summary.totalConducted > 0 && it.summary.isBelowThreshold }
+                    }
+                    val hasUrgentExam = remember(collegeOnlyState.events, state.todayIso) {
+                        val today = runCatching { LocalDate.parse(state.todayIso) }.getOrNull() ?: return@remember false
+                        collegeOnlyState.events.any { evt ->
+                            if (evt.isCompleted) return@any false
+                            val d = runCatching { LocalDate.parse(evt.dateIso) }.getOrNull() ?: return@any false
+                            val diff = ChronoUnit.DAYS.between(today, d)
+                            diff in 0L..3L
+                        }
+                    }
+                    val activeTabAccent by animateColorAsState(
+                        targetValue = if (showAiImport) ext.teal else activeTab.accentColor(ext),
+                        animationSpec = if (reducedMotion) tween(0) else tween(220),
+                        label = "active_tab_accent"
+                    )
+
                     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
                         val useRail = maxWidth >= 600.dp
 
@@ -278,34 +391,16 @@ fun LumaApp(
                             snackbarHost = { SnackbarHost(snackbarHostState) },
                             bottomBar = {
                                 if (!useRail) {
-                                    NavigationBar(
-                                        containerColor = MaterialTheme.colorScheme.surface,
-                                        tonalElevation = 2.dp
-                                    ) {
-                                        CollegeNavTab.entries.forEach { tab ->
-                                            val selected = activeTab == tab
-                                            NavigationBarItem(
-                                                selected = selected,
-                                                onClick = { activeTab = tab },
-                                                icon = {
-                                                    Icon(
-                                                        imageVector = if (selected) tab.selectedIcon else tab.unselectedIcon,
-                                                        contentDescription = tab.label
-                                                    )
-                                                },
-                                                label = {
-                                                    Text(
-                                                        text = tab.label,
-                                                        maxLines = 1,
-                                                        softWrap = false,
-                                                        overflow = TextOverflow.Ellipsis,
-                                                        style = MaterialTheme.typography.labelSmall
-                                                    )
-                                                },
-                                                modifier = Modifier.testTag("nav_tab_${tab.name.lowercase()}")
-                                            )
+                                    ColorfulCollegeBottomBar(
+                                        activeTab = if (showAiImport) null else activeTab,
+                                        hasLowAttendance = hasLowAttendance,
+                                        hasUrgentExam = hasUrgentExam,
+                                        reducedMotion = reducedMotion,
+                                        onSelectTab = { tab ->
+                                            showAiImport = false
+                                            navigateToTab(tab)
                                         }
-                                    }
+                                    )
                                 }
                             }
                         ) { innerPadding ->
@@ -320,10 +415,21 @@ fun LumaApp(
                                     ) {
                                         Spacer(Modifier.height(12.dp))
                                         CollegeNavTab.entries.forEach { tab ->
-                                            val selected = activeTab == tab
+                                            val selected = !showAiImport && activeTab == tab
+                                            val tint = tab.accentColor(ext)
                                             NavigationRailItem(
                                                 selected = selected,
-                                                onClick = { activeTab = tab },
+                                                onClick = {
+                                                    showAiImport = false
+                                                    navigateToTab(tab)
+                                                },
+                                                colors = NavigationRailItemDefaults.colors(
+                                                    selectedIconColor = tint,
+                                                    selectedTextColor = tint,
+                                                    indicatorColor = tint.copy(alpha = 0.16f),
+                                                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
+                                                ),
                                                 icon = {
                                                     Icon(
                                                         imageVector = if (selected) tab.selectedIcon else tab.unselectedIcon,
@@ -335,14 +441,22 @@ fun LumaApp(
                                                         text = tab.label,
                                                         maxLines = 1,
                                                         softWrap = false,
-                                                        overflow = TextOverflow.Ellipsis
+                                                        overflow = TextOverflow.Ellipsis,
+                                                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
                                                     )
                                                 }
                                             )
                                         }
                                         Spacer(Modifier.weight(1f))
+                                        IconButton(onClick = { showAiImport = true }) {
+                                            Icon(
+                                                Icons.Rounded.AutoAwesome,
+                                                contentDescription = "AI Import",
+                                                tint = if (showAiImport) ext.teal else MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                        }
                                         IconButton(onClick = { showWidgets = true }) {
-                                            Icon(Icons.Rounded.Widgets, contentDescription = "Widgets")
+                                            Icon(Icons.Rounded.Widgets, contentDescription = "Widgets", tint = ext.success)
                                         }
                                         IconButton(onClick = {
                                             viewModel.refreshLumaCollegeStatus()
@@ -365,13 +479,13 @@ fun LumaApp(
                                             .fillMaxSize()
                                             .widthIn(max = 760.dp)
                                     ) {
-                                        // Clean Spacious Top Utility Strip
+                                        // Clean Spacious Top Utility Strip tinted with the active tab color
                                         Row(
                                             modifier = Modifier
                                                 .fillMaxWidth()
                                                 .padding(horizontal = 16.dp, vertical = 6.dp),
                                             verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                            horizontalArrangement = Arrangement.spacedBy(4.dp)
                                         ) {
                                             Surface(
                                                 onClick = {
@@ -379,22 +493,22 @@ fun LumaApp(
                                                     showSettings = true
                                                 },
                                                 shape = RoundedCornerShape(14.dp),
-                                                color = MaterialTheme.colorScheme.surface,
-                                                border = BorderStroke(0.8.dp, ext.cardBorder),
+                                                color = activeTabAccent.copy(alpha = 0.08f),
+                                                border = BorderStroke(0.85.dp, activeTabAccent.copy(alpha = 0.30f)),
                                                 modifier = Modifier
-                                                    .defaultMinSize(minHeight = 40.dp)
+                                                    .defaultMinSize(minHeight = 48.dp)
                                                     .weight(1f, fill = false)
                                             ) {
                                                 Row(
                                                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                                                     verticalAlignment = Alignment.CenterVertically,
-                                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                                    horizontalArrangement = Arrangement.spacedBy(7.dp)
                                                 ) {
                                                     val dotColor = when (syncState.connectionStatus) {
                                                         LumaCollegeConnectionStatus.LINKED -> ext.success
-                                                        LumaCollegeConnectionStatus.PROVIDER_PENDING -> ext.warning
+                                                        LumaCollegeConnectionStatus.PROVIDER_PENDING -> activeTabAccent
                                                         LumaCollegeConnectionStatus.SIGNING_MISMATCH -> ext.danger
-                                                        LumaCollegeConnectionStatus.NOT_INSTALLED -> MaterialTheme.colorScheme.onSurfaceVariant
+                                                        LumaCollegeConnectionStatus.NOT_INSTALLED -> activeTabAccent
                                                     }
                                                     Box(
                                                         modifier = Modifier
@@ -403,15 +517,28 @@ fun LumaApp(
                                                             .background(dotColor)
                                                     )
                                                     Text(
-                                                        text = "Luma College",
+                                                        text = if (showAiImport) "AI Import"
+                                                        else if (activeTab == CollegeNavTab.HOME) "Luma College"
+                                                        else activeTab.label,
                                                         style = MaterialTheme.typography.labelLarge,
                                                         fontWeight = FontWeight.Bold,
+                                                        color = MaterialTheme.colorScheme.onSurface,
                                                         maxLines = 1,
                                                         overflow = TextOverflow.Ellipsis
                                                     )
                                                 }
                                             }
                                             Spacer(Modifier.weight(1f))
+                                            IconButton(
+                                                onClick = { showAiImport = !showAiImport },
+                                                modifier = Modifier.testTag("college_ai_import_btn")
+                                            ) {
+                                                Icon(
+                                                    Icons.Rounded.AutoAwesome,
+                                                    contentDescription = "AI Import",
+                                                    tint = if (showAiImport) ext.teal else MaterialTheme.colorScheme.onSurface
+                                                )
+                                            }
                                             IconButton(
                                                 onClick = { showGlobalSearch = true },
                                                 modifier = Modifier.testTag("college_global_search_btn")
@@ -444,78 +571,159 @@ fun LumaApp(
                                             }
                                         }
 
-                                        CollegeScreen(
-                                            state = state,
-                                            externalSubTabIndex = activeTab.ordinal,
-                                            onExternalSubTabChange = { idx ->
-                                                CollegeNavTab.entries.getOrNull(idx)?.let { activeTab = it }
+                                        // Smooth, lightweight tab switch transition (zero idle GPU/CPU cost)
+                                        val contentKey = if (showAiImport) -1 else activeTab.ordinal
+                                        AnimatedContent(
+                                            targetState = contentKey,
+                                            transitionSpec = {
+                                                if (reducedMotion) {
+                                                    fadeIn(tween(0)) togetherWith fadeOut(tween(0))
+                                                } else {
+                                                    val forward = targetState >= initialState
+                                                    (fadeIn(tween(180)) + slideInHorizontally(tween(200)) { w ->
+                                                        if (forward) w / 16 else -w / 16
+                                                    }) togetherWith (fadeOut(tween(140)) + slideOutHorizontally(tween(160)) { w ->
+                                                        if (forward) -w / 24 else w / 24
+                                                    })
+                                                }
                                             },
-                                            onOpenExamPapersHub = { showExamPapersHub = true },
-                                            onQuickMarkAttendance = { semId, subId, lecId, dIso, status ->
-                                                viewModel.markAttendance(semId, subId, lecId, dIso, status, "Quick timetable mark")
-                                            },
-                                            onSaveSemester = viewModel::saveSemester,
-                                            onSwitchSemester = viewModel::switchSemester,
-                                            onArchiveSemester = viewModel::archiveSemester,
-                                            onSaveSubject = viewModel::saveSubject,
-                                            onDeleteSubject = viewModel::deleteSubject,
-                                            onSaveLecture = viewModel::saveLecture,
-                                            onDeleteLecture = viewModel::deleteLecture,
-                                            onOpenLecture = { lid, dIso -> openLecturePair = lid to dIso },
-                                            onAddCollegeEvent = {
-                                                editingEvent = null
-                                                showEventEditor = true
-                                            },
-                                            onOpenEvent = { evt ->
-                                                editingEvent = evt
-                                                showEventEditor = true
-                                            },
-                                            onConfirmImport = viewModel::confirmCollegeImport,
-                                            chapters = chapters,
-                                            materials = materials,
-                                            questions = questions,
-                                            revisionSessions = revisionSessions,
-                                            examPlans = examPlans,
-                                            examPlanItems = examPlanItems,
-                                            examPlanExtras = examPlanExtras,
-                                            predictedPapers = predictedPapers,
-                                            onUpdateManualAttendance = viewModel::updateSubjectManualAttendance,
-                                            onQuickAdjustAttendance = viewModel::quickAdjustSubjectAttendance,
-                                            onSaveChapter = viewModel::saveSubjectChapter,
-                                            onToggleChapterRevised = viewModel::toggleChapterRevised,
-                                            onDeleteChapter = viewModel::deleteSubjectChapter,
-                                            onSaveMaterial = viewModel::saveChapterMaterial,
-                                            onSaveMaterials = viewModel::saveChapterMaterials,
-                                            onDeleteMaterial = viewModel::deleteChapterMaterial,
-                                            onSaveQuestion = viewModel::saveSubjectQuestion,
-                                            onImportQuestionBank = viewModel::importQuestionBank,
-                                            onDeleteQuestion = viewModel::deleteSubjectQuestion,
-                                            onSavePredictedPaper = viewModel::savePredictedPaper,
-                                            onDeletePredictedPaper = viewModel::deletePredictedPaper,
-                                            onLogRevisionSession = viewModel::logRevisionSession,
-                                            onSaveExamPlan = viewModel::saveExamPlan,
-                                            onSyncExamPlanDate = viewModel::syncExamPlanDate,
-                                            onToggleExamPlanItemPinned = viewModel::toggleExamPlanItemPinned,
-                                            onDeleteExamPlan = viewModel::deleteExamPlan,
-                                            onSaveExamPlanItem = viewModel::saveExamPlanItem,
-                                            onSaveExamPlanItems = viewModel::saveExamPlanItems,
-                                            onDeleteExamPlanItem = viewModel::deleteExamPlanItem,
-                                            onSetAllExamPlanItemsChecked = viewModel::setAllExamPlanItemsChecked,
-                                            onAutoScheduleExamPlan = viewModel::autoScheduleExamPlan,
-                                            openSubjectId = openSubjectId,
-                                            onOpenSubjectConsumed = { openSubjectId = null },
-                                            onShowMessage = viewModel::showMessage,
-                                            incomingCollegeShare = incomingShare,
-                                            onIncomingCollegeShareConsumed = { incomingShare = null },
-                                            aiImportBatches = aiImportBatches,
-                                            onDeleteAiImportSection = viewModel::deleteAiImportSection,
-                                            onDeleteAiImportBatch = viewModel::deleteAiImportBatch,
-                                            onDeleteAllAiImports = viewModel::deleteAllAiImports,
-                                            onRemoveDuplicateCollegeRecords = viewModel::removeDuplicateCollegeRecords,
-                                            onDeleteEvent = viewModel::deleteEvent,
-                                            onBatchUpdateSavedEvents = viewModel::batchUpdateSavedEvents,
-                                            onBatchDeleteAiImportedItems = viewModel::batchDeleteAiImportedItems
-                                        )
+                                            label = "college_tab_transition",
+                                            modifier = Modifier.weight(1f)
+                                        ) { key ->
+                                            if (key == CollegeNavTab.HOME.ordinal) {
+                                                CollegeHomeDashboard(
+                                                    state = collegeOnlyState,
+                                                    syncState = syncState,
+                                                    onOpenTimetable = { navigateToTab(CollegeNavTab.TIMETABLE) },
+                                                    onOpenSubjects = { navigateToTab(CollegeNavTab.SUBJECTS) },
+                                                    onOpenExams = { navigateToTab(CollegeNavTab.EXAMS) },
+                                                    onOpenResults = { navigateToTab(CollegeNavTab.RESULTS) },
+                                                    onOpenImport = { showAiImport = true },
+                                                    onOpenExamPapersHub = { showExamPapersHub = true },
+                                                    onOpenWidgets = { showWidgets = true },
+                                                    onOpenSettings = {
+                                                        viewModel.refreshLumaCollegeStatus()
+                                                        showSettings = true
+                                                    },
+                                                    onOpenSemesters = { showSemesterDialog = true },
+                                                    onOpenSearch = { showGlobalSearch = true },
+                                                    onAddCollegeEvent = {
+                                                        editingEvent = null
+                                                        showEventEditor = true
+                                                    },
+                                                    onOpenSubjectVault = { subId ->
+                                                        navigateToTab(CollegeNavTab.SUBJECTS)
+                                                        openSubjectId = subId
+                                                    },
+                                                    onOpenLecture = { lid, dIso -> openLecturePair = lid to dIso },
+                                                    onOpenEvent = { evt ->
+                                                        editingEvent = evt
+                                                        showEventEditor = true
+                                                    },
+                                                    onQuickMarkAttendance = { semId, subId, lecId, dIso, status ->
+                                                        viewModel.markAttendance(semId, subId, lecId, dIso, status, "Quick home mark")
+                                                        viewModel.triggerSilentLumaCollegeSync()
+                                                    },
+                                                    chapters = chapters,
+                                                    questions = questions,
+                                                    actualExamPapersCount = actualExamPapers.size,
+                                                    onShowMessage = viewModel::showMessage
+                                                )
+                                            } else {
+                                                val mappedIndex = if (key == -1) 4 else (CollegeNavTab.entries.getOrNull(key)?.collegeSubTabIndex ?: 0)
+                                                CollegeScreen(
+                                                    state = collegeOnlyState,
+                                                    externalSubTabIndex = mappedIndex,
+                                                    onExternalSubTabChange = { idx ->
+                                                        if (idx == 4) {
+                                                            showAiImport = true
+                                                        } else {
+                                                            showAiImport = false
+                                                            CollegeNavTab.entries.firstOrNull { it.collegeSubTabIndex == idx }
+                                                                ?.let { navigateToTab(it) }
+                                                        }
+                                                    },
+                                                onOpenExamPapersHub = { showExamPapersHub = true },
+                                                onQuickMarkAttendance = { semId, subId, lecId, dIso, status ->
+                                                    viewModel.markAttendance(semId, subId, lecId, dIso, status, "Quick timetable mark")
+                                                    viewModel.triggerSilentLumaCollegeSync()
+                                                },
+                                                onSaveSemester = { sem, active ->
+                                                    viewModel.saveSemester(sem, active)
+                                                    viewModel.triggerSilentLumaCollegeSync()
+                                                },
+                                                onSwitchSemester = viewModel::switchSemester,
+                                                onArchiveSemester = viewModel::archiveSemester,
+                                                onSaveSubject = { sub ->
+                                                    viewModel.saveSubject(sub)
+                                                    viewModel.triggerSilentLumaCollegeSync()
+                                                },
+                                                onDeleteSubject = viewModel::deleteSubject,
+                                                onSaveLecture = { lec ->
+                                                    viewModel.saveLecture(lec)
+                                                    viewModel.triggerSilentLumaCollegeSync()
+                                                },
+                                                onDeleteLecture = viewModel::deleteLecture,
+                                                onOpenLecture = { lid, dIso -> openLecturePair = lid to dIso },
+                                                onAddCollegeEvent = {
+                                                    editingEvent = null
+                                                    showEventEditor = true
+                                                },
+                                                onOpenEvent = { evt ->
+                                                    editingEvent = evt
+                                                    showEventEditor = true
+                                                },
+                                                onConfirmImport = { payload, sem ->
+                                                    viewModel.confirmCollegeImport(payload, sem)
+                                                    viewModel.triggerSilentLumaCollegeSync()
+                                                },
+                                                chapters = chapters,
+                                                materials = materials,
+                                                questions = questions,
+                                                revisionSessions = revisionSessions,
+                                                examPlans = examPlans,
+                                                examPlanItems = examPlanItems,
+                                                examPlanExtras = examPlanExtras,
+                                                predictedPapers = predictedPapers,
+                                                onUpdateManualAttendance = viewModel::updateSubjectManualAttendance,
+                                                onQuickAdjustAttendance = viewModel::quickAdjustSubjectAttendance,
+                                                onSaveChapter = viewModel::saveSubjectChapter,
+                                                onToggleChapterRevised = viewModel::toggleChapterRevised,
+                                                onDeleteChapter = viewModel::deleteSubjectChapter,
+                                                onSaveMaterial = viewModel::saveChapterMaterial,
+                                                onSaveMaterials = viewModel::saveChapterMaterials,
+                                                onDeleteMaterial = viewModel::deleteChapterMaterial,
+                                                onSaveQuestion = viewModel::saveSubjectQuestion,
+                                                onImportQuestionBank = viewModel::importQuestionBank,
+                                                onDeleteQuestion = viewModel::deleteSubjectQuestion,
+                                                onSavePredictedPaper = viewModel::savePredictedPaper,
+                                                onDeletePredictedPaper = viewModel::deletePredictedPaper,
+                                                onLogRevisionSession = viewModel::logRevisionSession,
+                                                onSaveExamPlan = viewModel::saveExamPlan,
+                                                onSyncExamPlanDate = viewModel::syncExamPlanDate,
+                                                onToggleExamPlanItemPinned = viewModel::toggleExamPlanItemPinned,
+                                                onDeleteExamPlan = viewModel::deleteExamPlan,
+                                                onSaveExamPlanItem = viewModel::saveExamPlanItem,
+                                                onSaveExamPlanItems = viewModel::saveExamPlanItems,
+                                                onDeleteExamPlanItem = viewModel::deleteExamPlanItem,
+                                                onSetAllExamPlanItemsChecked = viewModel::setAllExamPlanItemsChecked,
+                                                onAutoScheduleExamPlan = viewModel::autoScheduleExamPlan,
+                                                openSubjectId = openSubjectId,
+                                                onOpenSubjectConsumed = { openSubjectId = null },
+                                                onShowMessage = viewModel::showMessage,
+                                                incomingCollegeShare = incomingShare,
+                                                onIncomingCollegeShareConsumed = { incomingShare = null },
+                                                aiImportBatches = aiImportBatches,
+                                                onDeleteAiImportSection = viewModel::deleteAiImportSection,
+                                                onDeleteAiImportBatch = viewModel::deleteAiImportBatch,
+                                                onDeleteAllAiImports = viewModel::deleteAllAiImports,
+                                                onRemoveDuplicateCollegeRecords = viewModel::removeDuplicateCollegeRecords,
+                                                onDeleteEvent = viewModel::deleteEvent,
+                                                onBatchUpdateSavedEvents = viewModel::batchUpdateSavedEvents,
+                                                    onBatchDeleteAiImportedItems = viewModel::batchDeleteAiImportedItems
+                                                )
+                                            }
+                                        }
                                     }
                                 }
                             }
@@ -524,12 +732,14 @@ fun LumaApp(
                 }
             }
 
-            // Semester Dialog accessible from Settings too
             if (showSemesterDialog) {
                 SemesterManagerDialog(
                     semesters = state.semesters,
                     onDismiss = { showSemesterDialog = false },
-                    onSaveSemester = { sem, makeActive -> viewModel.saveSemester(sem, makeActive) },
+                    onSaveSemester = { sem, makeActive ->
+                        viewModel.saveSemester(sem, makeActive)
+                        viewModel.triggerSilentLumaCollegeSync()
+                    },
                     onSwitchSemester = { id ->
                         viewModel.switchSemester(id)
                         showSemesterDialog = false
@@ -538,7 +748,6 @@ fun LumaApp(
                 )
             }
 
-            // Event Editor Dialog (College Exams, Assignments, Holidays, Study blocks)
             if (showEventEditor) {
                 val initEvt = editingEvent
                 val initReminders = remember(initEvt?.id, state.reminders) {
@@ -551,33 +760,30 @@ fun LumaApp(
                     customColors = state.settings.customCategoryColors,
                     subjects = state.activeSubjects,
                     activeSemesterId = state.activeSemester?.id,
-                    existingEvents = state.events,
+                    existingEvents = collegeOnlyState.events,
                     flashConfigs = flashConfigs,
                     onSaveFlashConfig = viewModel::saveFlashConfig,
                     onDeleteFlashConfig = viewModel::deleteFlashConfig,
                     onDismiss = { showEventEditor = false },
                     onSave = { evt, rems ->
                         viewModel.saveEvent(evt, rems)
+                        viewModel.triggerSilentLumaCollegeSync()
                         showEventEditor = false
                     }
                 )
             }
 
-            // Global College Quick Search Dialog
             if (showGlobalSearch) {
                 CollegeQuickSearchDialog(
-                    state = state,
+                    state = collegeOnlyState,
                     chapters = chapters,
                     questions = questions,
                     onDismiss = { showGlobalSearch = false },
                     onOpenSubject = { subId ->
                         showGlobalSearch = false
-                        activeTab = CollegeNavTab.SUBJECTS
+                        showAiImport = false
+                        navigateToTab(CollegeNavTab.SUBJECTS)
                         openSubjectId = subId
-                    },
-                    onOpenLecture = { lecId, dateIso ->
-                        showGlobalSearch = false
-                        openLecturePair = lecId to dateIso
                     },
                     onOpenEvent = { evt ->
                         showGlobalSearch = false
@@ -615,22 +821,163 @@ fun LumaApp(
     }
 }
 
+/**
+ * Colorful, spacious bottom navigation bar with battery-friendly one-shot animations:
+ * - Each tab has its own semantic accent color.
+ * - A tinted pill indicator smoothly slides & recolors on tap via a settled spring.
+ * - Selected icon pops briefly (1.0 -> 1.12 -> settle).
+ * - Static alert dots indicate low attendance (Home) or exam within 3 days (Exams) with ZERO idle looping.
+ */
+@Composable
+private fun ColorfulCollegeBottomBar(
+    activeTab: CollegeNavTab?,
+    hasLowAttendance: Boolean,
+    hasUrgentExam: Boolean,
+    reducedMotion: Boolean,
+    onSelectTab: (CollegeNavTab) -> Unit
+) {
+    val ext = LocalLumaColors.current
+    val tabs = CollegeNavTab.entries
+    val selectedIndex = activeTab?.ordinal ?: -1
+    val pillColor by animateColorAsState(
+        targetValue = activeTab?.accentColor(ext)?.copy(alpha = 0.16f) ?: Color.Transparent,
+        animationSpec = if (reducedMotion) tween(0) else tween(200),
+        label = "nav_pill_color"
+    )
+
+    Surface(
+        color = MaterialTheme.colorScheme.surface,
+        tonalElevation = 3.dp,
+        shadowElevation = 6.dp,
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column {
+            HorizontalDivider(thickness = 0.6.dp, color = ext.cardBorder)
+            BoxWithConstraints(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .navigationBarsPadding()
+                    .padding(horizontal = 8.dp, vertical = 6.dp)
+            ) {
+                val tabWidth = maxWidth / tabs.size
+                if (selectedIndex >= 0) {
+                    val pillOffset by animateDpAsState(
+                        targetValue = tabWidth * selectedIndex,
+                        animationSpec = if (reducedMotion) tween(0) else spring(
+                            dampingRatio = Spring.DampingRatioNoBouncy,
+                            stiffness = Spring.StiffnessMedium
+                        ),
+                        label = "nav_pill_offset"
+                    )
+                    Box(
+                        modifier = Modifier
+                            .offset(x = pillOffset)
+                            .width(tabWidth)
+                            .padding(horizontal = 6.dp)
+                            .height(54.dp)
+                            .clip(RoundedCornerShape(18.dp))
+                            .background(pillColor)
+                    )
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    tabs.forEach { tab ->
+                        val selected = activeTab == tab
+                        val accent = tab.accentColor(ext)
+                        val iconTint by animateColorAsState(
+                            targetValue = if (selected) accent else accent.copy(alpha = 0.58f),
+                            animationSpec = if (reducedMotion) tween(0) else tween(180),
+                            label = "nav_icon_${tab.name}"
+                        )
+                        val labelColor by animateColorAsState(
+                            targetValue = if (selected) accent else MaterialTheme.colorScheme.onSurfaceVariant,
+                            animationSpec = if (reducedMotion) tween(0) else tween(180),
+                            label = "nav_label_${tab.name}"
+                        )
+                        val iconScale by animateFloatAsState(
+                            targetValue = if (selected) 1.12f else 1.0f,
+                            animationSpec = if (reducedMotion) tween(0) else spring(
+                                dampingRatio = Spring.DampingRatioMediumBouncy,
+                                stiffness = Spring.StiffnessMediumLow
+                            ),
+                            label = "nav_scale_${tab.name}"
+                        )
+                        val showDot = (tab == CollegeNavTab.HOME && hasLowAttendance) ||
+                            (tab == CollegeNavTab.EXAMS && hasUrgentExam)
+
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .heightIn(min = 54.dp)
+                                .clip(RoundedCornerShape(18.dp))
+                                .clickable { onSelectTab(tab) }
+                                .testTag("nav_tab_${tab.name.lowercase()}"),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(2.dp),
+                                modifier = Modifier.padding(vertical = 6.dp)
+                            ) {
+                                Box(contentAlignment = Alignment.TopEnd) {
+                                    Icon(
+                                        imageVector = if (selected) tab.selectedIcon else tab.unselectedIcon,
+                                        contentDescription = tab.label,
+                                        tint = iconTint,
+                                        modifier = Modifier
+                                            .size(22.dp)
+                                            .graphicsLayer {
+                                                scaleX = iconScale
+                                                scaleY = iconScale
+                                            }
+                                    )
+                                    if (showDot) {
+                                        Box(
+                                            modifier = Modifier
+                                                .offset(x = 4.dp, y = (-2).dp)
+                                                .size(7.dp)
+                                                .clip(CircleShape)
+                                                .background(ext.danger)
+                                        )
+                                    }
+                                }
+                                Text(
+                                    text = tab.label,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                    color = labelColor,
+                                    maxLines = 1,
+                                    softWrap = false,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+
 @Composable
 private fun CollegeQuickSearchDialog(
-    state: io.github.impostor343.luma.ui.LumaUiState,
+    state: LumaUiState,
     chapters: List<io.github.impostor343.luma.data.db.SubjectChapterEntity>,
     questions: List<io.github.impostor343.luma.data.db.SubjectQuestionEntity>,
     onDismiss: () -> Unit,
     onOpenSubject: (String) -> Unit,
-    onOpenLecture: (String, String) -> Unit,
     onOpenEvent: (CalendarEventEntity) -> Unit
 ) {
+    val ext = LocalLumaColors.current
     var query by remember { mutableStateOf("") }
     val q = query.trim().lowercase()
-    val subjectsById = remember(state.activeSubjects) { state.activeSubjects.associateBy { it.id } }
 
     val matchingSubjects = remember(q, state.activeSubjects) {
-        if (q.isEmpty()) state.activeSubjects.take(5)
+        if (q.isEmpty()) state.activeSubjects.take(6)
         else state.activeSubjects.filter {
             it.name.lowercase().contains(q) || it.code.lowercase().contains(q) || it.teacher.lowercase().contains(q)
         }.take(8)
@@ -644,22 +991,41 @@ private fun CollegeQuickSearchDialog(
         else questions.filter { it.question.lowercase().contains(q) || it.answer.lowercase().contains(q) }.take(6)
     }
     val matchingEvents = remember(q, state.events) {
-        val col = state.events.filter { EventCategory.fromNameOrDefault(it.category).isCollegeRelated }
         if (q.isEmpty()) emptyList()
-        else col.filter { it.title.lowercase().contains(q) || it.description.lowercase().contains(q) }.take(6)
+        else state.events.filter { it.title.lowercase().contains(q) || it.description.lowercase().contains(q) }.take(6)
     }
 
-    AlertDialog(
+    Dialog(
         onDismissRequest = onDismiss,
-        shape = RoundedCornerShape(24.dp),
-        title = { Text("Quick Search") },
-        text = {
+        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
+    ) {
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth(0.94f)
+                .statusBarsPadding()
+                .navigationBarsPadding()
+                .imePadding()
+                .heightIn(max = 560.dp),
+            shape = RoundedCornerShape(26.dp),
+            color = ext.cardBg,
+            border = BorderStroke(1.dp, ext.cardBorder)
+        ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(max = 420.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                    .padding(18.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text("Quick Search", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                    IconButton(onClick = onDismiss) {
+                        Icon(Icons.Rounded.Close, contentDescription = "Close search")
+                    }
+                }
                 OutlinedTextField(
                     value = query,
                     onValueChange = { query = it },
@@ -667,9 +1033,16 @@ private fun CollegeQuickSearchDialog(
                     leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
                     singleLine = true,
                     shape = RoundedCornerShape(14.dp),
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .bringIntoViewOnFocus()
                 )
-                LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f, fill = false),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
                     if (matchingSubjects.isNotEmpty()) {
                         item {
                             Text("Subjects", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
@@ -736,7 +1109,7 @@ private fun CollegeQuickSearchDialog(
                     }
                     if (matchingEvents.isNotEmpty()) {
                         item {
-                            Text("Exams & Events", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                            Text("Exams & Deadlines", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                         }
                         items(matchingEvents, key = { "e_${it.id}" }) { evt ->
                             Surface(
@@ -758,7 +1131,7 @@ private fun CollegeQuickSearchDialog(
                     if (q.isNotEmpty() && matchingSubjects.isEmpty() && matchingChapters.isEmpty() && matchingQuestions.isEmpty() && matchingEvents.isEmpty()) {
                         item {
                             Text(
-                                text = "No matching records found.",
+                                text = "No matching college records found.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(vertical = 12.dp)
@@ -767,9 +1140,148 @@ private fun CollegeQuickSearchDialog(
                     }
                 }
             }
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss) { Text("Close") }
         }
-    )
+    }
 }
+
+/**
+ * Colorful, spacious bottom navigation bar with battery-friendly one-shot animations:
+ * - Each tab has its own semantic accent color.
+ * - A tinted pill indicator smoothly slides & recolors on tap via a settled spring.
+ * - Selected icon pops briefly (1.0 -> 1.12 -> settle).
+ * - Static alert dots indicate low attendance (Home) or exam within 3 days (Exams) with ZERO idle looping.
+ */
+@Composable
+private fun ColorfulCollegeBottomBar(
+    activeTab: CollegeNavTab?,
+    hasLowAttendance: Boolean,
+    hasUrgentExam: Boolean,
+    reducedMotion: Boolean,
+    onSelectTab: (CollegeNavTab) -> Unit
+) {
+    val ext = LocalLumaColors.current
+    val tabs = CollegeNavTab.entries
+    val selectedIndex = activeTab?.ordinal ?: -1
+    val pillColor by animateColorAsState(
+        targetValue = activeTab?.accentColor(ext)?.copy(alpha = 0.16f) ?: Color.Transparent,
+        animationSpec = if (reducedMotion) tween(0) else tween(200),
+        label = "nav_pill_color"
+    )
+
+    Surface(
+        color = MaterialTheme.colorScheme.surface,
+        tonalElevation = 3.dp,
+        shadowElevation = 6.dp,
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column {
+            HorizontalDivider(thickness = 0.6.dp, color = ext.cardBorder)
+            BoxWithConstraints(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .navigationBarsPadding()
+                    .padding(horizontal = 8.dp, vertical = 6.dp)
+            ) {
+                val tabWidth = maxWidth / tabs.size
+                if (selectedIndex >= 0) {
+                    val pillOffset by animateDpAsState(
+                        targetValue = tabWidth * selectedIndex,
+                        animationSpec = if (reducedMotion) tween(0) else spring(
+                            dampingRatio = Spring.DampingRatioNoBouncy,
+                            stiffness = Spring.StiffnessMedium
+                        ),
+                        label = "nav_pill_offset"
+                    )
+                    Box(
+                        modifier = Modifier
+                            .offset(x = pillOffset)
+                            .width(tabWidth)
+                            .padding(horizontal = 6.dp)
+                            .height(54.dp)
+                            .clip(RoundedCornerShape(18.dp))
+                            .background(pillColor)
+                    )
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    tabs.forEach { tab ->
+                        val selected = activeTab == tab
+                        val accent = tab.accentColor(ext)
+                        val iconTint by animateColorAsState(
+                            targetValue = if (selected) accent else accent.copy(alpha = 0.58f),
+                            animationSpec = if (reducedMotion) tween(0) else tween(180),
+                            label = "nav_icon_${tab.name}"
+                        )
+                        val labelColor by animateColorAsState(
+                            targetValue = if (selected) accent else MaterialTheme.colorScheme.onSurfaceVariant,
+                            animationSpec = if (reducedMotion) tween(0) else tween(180),
+                            label = "nav_label_${tab.name}"
+                        )
+                        val iconScale by animateFloatAsState(
+                            targetValue = if (selected) 1.12f else 1.0f,
+                            animationSpec = if (reducedMotion) tween(0) else spring(
+                                dampingRatio = Spring.DampingRatioMediumBouncy,
+                                stiffness = Spring.StiffnessMediumLow
+                            ),
+                            label = "nav_scale_${tab.name}"
+                        )
+                        val showDot = (tab == CollegeNavTab.HOME && hasLowAttendance) ||
+                            (tab == CollegeNavTab.EXAMS && hasUrgentExam)
+
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .heightIn(min = 54.dp)
+                                .clip(RoundedCornerShape(18.dp))
+                                .clickable { onSelectTab(tab) }
+                                .testTag("nav_tab_${tab.name.lowercase()}"),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(2.dp),
+                                modifier = Modifier.padding(vertical = 6.dp)
+                            ) {
+                                Box(contentAlignment = Alignment.TopEnd) {
+                                    Icon(
+                                        imageVector = if (selected) tab.selectedIcon else tab.unselectedIcon,
+                                        contentDescription = tab.label,
+                                        tint = iconTint,
+                                        modifier = Modifier
+                                            .size(22.dp)
+                                            .graphicsLayer {
+                                                scaleX = iconScale
+                                                scaleY = iconScale
+                                            }
+                                    )
+                                    if (showDot) {
+                                        Box(
+                                            modifier = Modifier
+                                                .offset(x = 4.dp, y = (-2).dp)
+                                                .size(7.dp)
+                                                .clip(CircleShape)
+                                                .background(ext.danger)
+                                        )
+                                    }
+                                }
+                                Text(
+                                    text = tab.label,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                    color = labelColor,
+                                    maxLines = 1,
+                                    softWrap = false,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+

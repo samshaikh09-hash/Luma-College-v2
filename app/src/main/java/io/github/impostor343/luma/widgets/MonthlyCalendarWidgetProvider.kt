@@ -15,7 +15,6 @@ import io.github.impostor343.luma.data.db.LumaDatabase
 import io.github.impostor343.luma.data.model.EventCategory
 import io.github.impostor343.luma.data.prefs.LumaPreferences
 import io.github.impostor343.luma.domain.LumaTime
-import io.github.impostor343.luma.sync.BytewisePlansParser
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -102,14 +101,8 @@ class MonthlyCalendarWidgetProvider : AppWidgetProvider() {
                 val db = LumaDatabase.getInstance(appCtx)
                 val customColors = prefs.getCustomCategoryColorsSync()
                 val eventsInRange = db.calendarEventDao().getInRange(gridStart.toString(), gridEnd.toString())
+                    .filter { AgendaWidgetClassifier.isCollegeEvent(it) }
                     .filter { !hideCompleted || !it.isCompleted }
-                val plannedInRange = db.bytewiseSyncDao().getPlannedLecturesInRange(gridStart.toString(), gridEnd.toString())
-                val activeCompletions = if (plannedInRange.isNotEmpty()) {
-                    db.bytewiseSyncDao().getAllCompletionsSnapshot().filter { it.isActive }
-                } else emptyList()
-                val completedDays = activeCompletions.map { it.day }.toSet()
-                val completedSessionIds = activeCompletions.mapNotNull { it.sessionId.ifBlank { null } }.toSet()
-                val studyColorInt = parseEventColor(null, EventCategory.READING.name, customColors)
 
                 val chipsByDate = mutableMapOf<String, MutableList<CalendarWidgetChip>>()
                 eventsInRange.forEach { evt ->
@@ -120,18 +113,6 @@ class MonthlyCalendarWidgetProvider : AppWidgetProvider() {
                             completed = evt.isCompleted
                         )
                     )
-                }
-                plannedInRange.forEach { plan ->
-                    val done = BytewisePlansParser.isCompleted(plan, completedDays, completedSessionIds)
-                    if (!hideCompleted || !done) {
-                        chipsByDate.getOrPut(plan.scheduledDate) { mutableListOf() }.add(
-                            CalendarWidgetChip(
-                                title = if (plan.day > 0) "D${plan.day}: ${plan.title}" else plan.title,
-                                colorInt = studyColorInt,
-                                completed = done
-                            )
-                        )
-                    }
                 }
 
                 val monthLabel = displayedMonth.month.getDisplayName(TextStyle.FULL, Locale.getDefault())

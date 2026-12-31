@@ -123,13 +123,16 @@ fun QuestionBankAiImportDialog(
 
     Dialog(
         onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false)
+        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
     ) {
         Surface(
             modifier = Modifier
-                .fillMaxWidth(0.94f)
-                .heightIn(max = 680.dp)
-                .imePadding(),
+                .fillMaxWidth(0.95f)
+                .statusBarsPadding()
+                .navigationBarsPadding()
+                .imePadding()
+                .padding(vertical = 12.dp)
+                .heightIn(max = 720.dp),
             shape = RoundedCornerShape(26.dp),
             color = ext.cardBg,
             border = BorderStroke(1.dp, ext.cardBorder)

@@ -7,39 +7,18 @@
     android:orientation="vertical"
     android:padding="10dp">
 
-    <!-- Strictly two mutually exclusive tabs: COLLEGE and PERSONAL -->
-    <LinearLayout
+    <!-- College-only agenda header badge -->
+    <TextView
+        android:id="@+id/agenda_tab_college"
         android:layout_width="match_parent"
-        android:layout_height="38dp"
-        android:orientation="horizontal"
-        android:paddingBottom="4dp">
-
-        <TextView
-            android:id="@+id/agenda_tab_college"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_marginEnd="4dp"
-            android:layout_weight="1"
-            android:background="@drawable/widget_tab_active_college"
-            android:gravity="center"
-            android:text="COLLEGE"
-            android:textColor="#0F3566"
-            android:textSize="12sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/agenda_tab_personal"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_marginStart="4dp"
-            android:layout_weight="1"
-            android:background="@drawable/widget_tab_inactive"
-            android:gravity="center"
-            android:text="PERSONAL"
-            android:textColor="#475569"
-            android:textSize="12sp"
-            android:textStyle="bold" />
-    </LinearLayout>
+        android:layout_height="34dp"
+        android:layout_marginBottom="4dp"
+        android:background="@drawable/widget_tab_active_college"
+        android:gravity="center"
+        android:text="COLLEGE AGENDA"
+        android:textColor="#0F3566"
+        android:textSize="11.5sp"
+        android:textStyle="bold" />
 
     <LinearLayout
         android:layout_width="match_parent"
